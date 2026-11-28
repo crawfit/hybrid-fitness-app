@@ -81,7 +81,7 @@ export default function ExerciseHistory() {
         <Text style={styles.section}>History</Text>
         {sessions.length === 0 ? <Text style={styles.sub}>Not logged yet.</Text> : null}
         {sessions.slice(0, 20).map((s) => (
-          <Pressable key={s.log.id} onPress={() => router.push(`/workout/complete?log=${s.log.id}`)} style={({ pressed }) => [styles.session, pressed && { backgroundColor: logColors.surface2 }]}>
+          <Pressable key={s.log.id} onPress={() => router.push(`/workout/complete?log=${s.log.id}`)} style={({ pressed }) => [styles.session, pressed && { opacity: 0.7 }]}>
             <Text style={styles.sessionName}>{s.log.name}</Text>
             <Text style={styles.sessionDate}>{formatDay(s.log.date)}</Text>
             {s.ex.sets.map((x, i) => (

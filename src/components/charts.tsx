@@ -25,7 +25,7 @@ export function Ring({
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.fill} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.border} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}
@@ -76,7 +76,7 @@ export function MacroRings({
 
 export function ProgressBar({ progress, color = colors.red, height = 8 }: { progress: number; color?: string; height?: number }) {
   return (
-    <View style={{ height, backgroundColor: colors.fill, borderRadius: height, overflow: 'hidden' }}>
+    <View style={{ height, backgroundColor: colors.border, borderRadius: height, overflow: 'hidden' }}>
       <View style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, height, backgroundColor: color, borderRadius: height }} />
     </View>
   );
@@ -113,7 +113,7 @@ export function BarChart({
           const isLast = highlightLast && i === data.length - 1;
           return (
             <React.Fragment key={i}>
-              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.red : colors.fillHigh) : colors.fill} />
+              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.red : colors.chart) : colors.border} />
               {d.value > 0 && data.length <= 14 ? (
                 <SvgText fontFamily={fontFamily ?? "System"} x={x + bw / 2} y={chartH - h - 4} fontSize={10} fontWeight="500" fill={colors.textDim} textAnchor="middle">
                   {`${Math.round(d.value * 10) / 10}${valueSuffix}`}
@@ -209,7 +209,7 @@ export function CalendarGrid({
           {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
             if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 1 }} />;
             const s = status(iso(d));
-            const bg = s === 'full' ? colors.text : s === 'partial' ? colors.fillHigh : 'transparent';
+            const bg = s === 'full' ? colors.red : 'transparent';
             const isToday = iso(d) === todayISO;
             return (
               <View key={i} style={{ flex: 1, aspectRatio: 1, padding: 3 }}>
@@ -220,10 +220,10 @@ export function CalendarGrid({
                     backgroundColor: bg,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderWidth: isToday ? 2 : 0,
-                    borderColor: colors.red,
+                    borderWidth: isToday ? 2 : s === 'partial' ? 1 : 0,
+                    borderColor: isToday ? colors.text : colors.textDim,
                   }}>
-                  <Text style={{ color: s === 'full' ? colors.bg : s === 'future' ? colors.textMuted : colors.text, fontWeight: font.semibold, fontSize: 13, fontFamily }}>{d}</Text>
+                  <Text style={{ color: s === 'future' ? colors.textMuted : colors.text, fontWeight: font.semibold, fontSize: 13, fontFamily }}>{d}</Text>
                 </View>
               </View>
             );
@@ -231,17 +231,17 @@ export function CalendarGrid({
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: spacing.lg, marginTop: 4 }}>
-        <Legend color={colors.text} label="All 5 done" />
-        <Legend color={colors.fillHigh} label="Partial" />
+        <Legend color={colors.red} label="All 5 done" />
+        <Legend color={colors.textDim} label="Partial" hollow />
       </View>
     </View>
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+function Legend({ color, label, hollow }: { color: string; label: string; hollow?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: hollow ? 'transparent' : color, borderWidth: hollow ? 1 : 0, borderColor: color }} />
       <Txt v="caption">{label}</Txt>
     </View>
   );

@@ -106,7 +106,7 @@ function Rule({ label, pts }: { label: string; pts: string }) {
 const styles = StyleSheet.create({
   breakdown: { flexDirection: 'row', borderTopWidth: hairline, borderTopColor: colors.hairline, paddingTop: spacing.md },
   row: { paddingVertical: 11, paddingHorizontal: spacing.lg },
-  rowMe: { backgroundColor: colors.cardHigh },
+  rowMe: { backgroundColor: colors.redSoft },
   rank: { width: 22, color: colors.textDim, fontWeight: font.semibold, fontSize: 15, textAlign: 'center', fontFamily, fontVariant: ['tabular-nums'] },
 });
 

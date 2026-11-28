@@ -8,7 +8,7 @@ import { formatClock, formatElapsed } from '@/lib/format';
 import { useTicker } from '@/lib/useTicker';
 import { elapsedSec, updateWorkout, useActiveWorkout, type ActiveWorkout } from '@/state/workout';
 import { useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 import { Icon } from '../ui';
 
 /**
@@ -109,16 +109,16 @@ const styles = StyleSheet.create({
   track: { height: 2, backgroundColor: logColors.hairline },
   trackFill: { height: 2, backgroundColor: logColors.accent },
   restInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, height: 56, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  adj: { height: 38, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  adj: { height: 38, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
   adjText: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
   clock: { flex: 1, textAlign: 'center', color: colors.text, fontSize: 26, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
   skip: { height: 38, paddingHorizontal: 18, borderRadius: radius.sm, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center' },
-  skipText: { color: '#fff', fontSize: 15, fontWeight: font.bold, fontFamily },
-  banner: { position: 'absolute', top: 8, left: spacing.lg, right: spacing.lg, zIndex: 20, flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: logColors.surface2, borderRadius: radius.md, padding: spacing.md, borderWidth: hairline, borderColor: logColors.prSoft, maxWidth: 608, alignSelf: 'center' },
+  skipText: { color: colors.text, fontSize: 15, fontWeight: font.bold, fontFamily },
+  banner: { position: 'absolute', top: 8, left: spacing.lg, right: spacing.lg, zIndex: 20, flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: logColors.surface2, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: logColors.pr, maxWidth: 608, alignSelf: 'center' },
   bannerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: logColors.prSoft, alignItems: 'center', justifyContent: 'center' },
   bannerTitle: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
   bannerLabel: { color: logColors.pr, fontSize: 14, fontWeight: font.semibold, fontFamily },
-  resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.md, marginBottom: spacing.sm, paddingHorizontal: spacing.lg, height: 54, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: hairline, borderColor: logColors.hairline },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.md, marginBottom: spacing.sm, paddingHorizontal: spacing.lg, height: 54, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.line },
   resumeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: logColors.done },
   resumeName: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
   resumeTime: { color: logColors.accent, fontSize: 13, fontWeight: font.medium, fontFamily, fontVariant: ['tabular-nums'] },

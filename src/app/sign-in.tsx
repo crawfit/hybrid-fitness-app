@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar, Icon, ListGroup, Row, Screen, Txt } from '@/components/ui';
 import { backend } from '@/data';
 import { useQuery, useSession } from '@/state';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, outline } from '@/theme';
 
 /**
  * Mock sign-in: pick a demo account. With the Supabase backend this screen
@@ -64,5 +64,5 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   row: { minHeight: 60, justifyContent: 'center', paddingVertical: 10 },
-  mark: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  mark: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.card, ...outline, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
 });

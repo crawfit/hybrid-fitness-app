@@ -10,7 +10,7 @@ import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { prsInLog } from '@/lib/prs';
 import { workoutVolume } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 /** Workout history: newest first, Hevy-style cards. */
 export default function History() {
@@ -29,7 +29,7 @@ export default function History() {
           const prs = prsInLog(l, data.logs, kindOf).length;
           const sets = l.exercises.reduce((s, e) => s + e.sets.length, 0);
           return (
-            <Pressable key={l.id} onPress={() => router.push(`/workout/complete?log=${l.id}`)} style={({ pressed }) => [styles.card, pressed && { backgroundColor: logColors.surface2 }]}>
+            <Pressable key={l.id} onPress={() => router.push(`/workout/complete?log=${l.id}`)} style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}>
               <Text style={styles.date}>
                 {formatDay(l.date)} · {new Date(l.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </Text>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   prChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: logColors.prSoft, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginLeft: 'auto' },
   prText: { color: logColors.pr, fontSize: 12, fontWeight: font.semibold, fontFamily },
   exRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
   exText: { flex: 1, color: colors.text, fontSize: 14, fontFamily },
   more: { color: colors.textDim, fontSize: 13, fontFamily, marginTop: 2 },
 });
