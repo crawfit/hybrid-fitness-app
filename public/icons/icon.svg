@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(40.96,40.96)">
+    <rect x="60.2112" y="326.8608" width="309.6576" height="30.1056" rx="15.0528" fill="#E10600"/>
+    <text x="215.04" y="292.45439999999996" font-family="Arial Black, Helvetica, Arial, sans-serif" font-weight="900"
+      font-size="197.83679999999998" fill="#fff" text-anchor="middle" letter-spacing="-8.6016">HF</text>
+    <polyline points="60.2112,94.6176 137.6256,94.6176 163.4304,51.6096 193.536,124.72319999999999 219.34079999999997,77.4144 369.86879999999996,77.4144"
+      fill="none" stroke="#E10600" stroke-width="17.2032" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

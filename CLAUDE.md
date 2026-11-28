@@ -1,0 +1,79 @@
+# CLAUDE.md — Hybrid Fitness
+
+Coaching app for online coach AJ Craw: hybrid running + lifting, an "ALL-IN" Day X/N challenge, daily non-negotiables, and a coach dashboard. Expo SDK 58 · React Native 0.88 · React 19 · TypeScript (strict) · expo-router. One codebase targets iOS, Android and the web (PWA on GitHub Pages).
+
+## Commands
+
+```bash
+npm start                 # dev server (Expo Go QR / press w for web)
+npm run typecheck         # must pass before committing
+npm run build:web         # expo export (web) + scripts/postexport.js → dist/
+npx expo install <pkg>    # ALWAYS use this for new deps (SDK-compatible versions)
+```
+
+If `expo install` can't reach the Expo API (sandboxed network), take the version from `node_modules/expo/bundledNativeModules.json` and `npm install pkg@<that version>`.
+
+Expo changes between SDKs. Check versioned docs (https://docs.expo.dev/versions/v58.0.0/) rather than relying on memory.
+
+## Architecture
+
+```
+src/
+  app/                    expo-router routes (every file = a screen; no non-route exports)
+    _layout.tsx           root Stack + SessionProvider + dark theme
+    index.tsx             redirects by session role → /today or /coach
+    sign-in.tsx           mock: pick a demo user
+    (client)/             bottom tabs: today, train, run, food, ranks
+    workout/[id].tsx      set logger (id = AssignedWorkout id, or "new?template=")
+    workout/complete.tsx  summary + PRs (?log=<id>&fresh=1)
+    workout/history.tsx
+    run-log.tsx food-add.tsx checkin.tsx progress.tsx timer.tsx
+    notifications.tsx settings.tsx share.tsx
+    coach/index.tsx       client list with flags
+    coach/client/[id].tsx client detail
+    coach/assign/[id].tsx Program / Runs / Macros tabs (?tab=program|runs|macros)
+  components/             ui.tsx (design-system primitives), charts.tsx (SVG), RestTimer, ProgressView
+  data/
+    types.ts              domain model (backend-agnostic)
+    repository.ts         `Repository` interface: the ONLY data contract
+    index.ts              picks the backend from EXPO_PUBLIC_DATA_BACKEND → exports `repo`
+    mock/                 MockRepository (in-memory + AsyncStorage), catalog.ts (static), seed.ts (generated history)
+    supabase/             client.ts (lazy client, null without keys), supabaseRepository.ts (partial stub)
+    food/                 FoodProvider interface + MockFoodProvider + RemoteFoodProvider stub
+  lib/                    pure logic: dates, format, scoring (points, streaks, PRs, flags), runs
+  state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks
+  theme/                  colors, spacing, radius, type scale
+supabase/schema.sql       target tables + RLS
+public/                   PWA manifest, service worker, icons (copied into dist/)
+scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-icons.js
+```
+
+### Data flow
+
+- Screens read with `useQuery((r) => r.someMethod(...), [deps])` and write with `mutate((r) => r.someWrite(...))`. `mutate` calls `invalidate()`, which re-runs every mounted query. There is no other cache.
+- Screens **never** import `MockRepository`, `getSupabase` or `@supabase/supabase-js` directly; go through `Repository`.
+- Business rules (points, streaks, PR detection, coach flags, compliance, challenge day) live in `src/lib/scoring.ts` as pure functions, so the mock and Supabase implementations (or SQL views) agree. Tune numbers via `POINTS` and `FLAG_RULES`.
+- `SessionProvider` renders nothing until the stored session has loaded. `useUserId()` is therefore safe in any screen.
+- Adding a data capability: add it to `types.ts`, then the `Repository` method, then `MockRepository` (and the seed if needed), then a `todo()` stub (or a real query) in `SupabaseRepository`, then the column in `schema.sql`.
+
+### Conventions
+
+- Dates are local `YYYY-MM-DD` strings (`ISODate`). Use the helpers in `lib/dates.ts`; never `new Date('YYYY-MM-DD')` (that parses as UTC).
+- Units are stored metric (kg, km, seconds; pace is seconds per km). Format only at the edge (`lib/format.ts`).
+- Styling: colors, spacing and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`…). The look is a black background, red (`colors.red`) accents, and heavy/black weights with uppercase labels.
+- Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
+- Route files export only the default component (move shared pieces into `components/`).
+- Imports use the `@/` alias for `src/`.
+- Charts are hand-rolled with `react-native-svg` (no chart library) so they work in Expo Go and on the web.
+- Only use native modules bundled in Expo Go (see `node_modules/expo/bundledNativeModules.json`) unless the project moves to dev builds.
+- Web is a single-page export (`web.output: 'single'`). GitHub Pages serves deep links via the `404.html` copy. `EXPO_PUBLIC_BASE_URL` drives both `experiments.baseUrl` and the PWA paths.
+
+### Demo accounts (mock)
+
+`coach-aj` (coach) and clients `client-jordan` (default, diligent), `client-maya`, `client-tom`, `client-priya` (lapsing on food and steps), `client-sam`, and `client-leo` (flagged on everything; opted out of the leaderboard).
+
+## Verifying changes
+
+1. `npm run typecheck`
+2. `CI=1 EXPO_PUBLIC_BASE_URL=/hybrid-fitness-app npm run build:web` (catches bundling errors)
+3. For UI work: serve `dist/` under `/hybrid-fitness-app/` and drive it with Playwright at iPhone size. The pre-installed Chromium works with `require('playwright')`.
