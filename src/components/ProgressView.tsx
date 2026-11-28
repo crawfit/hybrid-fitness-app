@@ -6,7 +6,6 @@ import { addDays, formatShort, monthLabel, today } from '@/lib/dates';
 import { round1 } from '@/lib/format';
 import { HABITS_PER_DAY } from '@/lib/scoring';
 import { useQuery } from '@/state';
-import { colors } from '@/theme';
 
 /** Body-weight trend + habit calendar. Also reused by the coach via `clientId`. */
 export function ProgressView({ clientId }: { clientId: string }) {
@@ -42,7 +41,7 @@ export function ProgressView({ clientId }: { clientId: string }) {
     <>
       <Card>
         <Row>
-          <Stat label="Current" value={last ?? '–'} unit="kg" color={colors.red} />
+          <Stat label="Current" value={last ?? '–'} unit="kg" />
           <Stat label={`${range}d change`} value={first && last ? `${last - first > 0 ? '+' : ''}${round1(last - first)}` : '–'} unit="kg" />
           <Stat label="Since start" value={start && last ? `${last - start > 0 ? '+' : ''}${round1(last - start)}` : '–'} unit="kg" />
         </Row>
@@ -53,7 +52,7 @@ export function ProgressView({ clientId }: { clientId: string }) {
           <LineChart data={weights} unit=" kg" />
         </Card>
       </Section>
-      <Section title="Non-negotiables calendar">
+      <Section title="Non-negotiables">
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
             <IconButton name="chevron-back" onPress={() => shift(-1)} />

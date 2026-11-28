@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, Card, Icon, Loading, Row, Screen, Section, Stat, Txt } from '@/components/ui';
+import { Button, Card, Icon, ListGroup, Loading, Row, Screen, Section, Stat, Thumb, Txt } from '@/components/ui';
 import { formatDay } from '@/lib/dates';
 import { formatDuration } from '@/lib/format';
 import { POINTS, detectPRs, e1rm, workoutVolume } from '@/lib/scoring';
@@ -21,7 +21,12 @@ export default function WorkoutComplete() {
   );
   if (!data) return <Loading />;
   const { log, history, exercises } = data;
-  if (!log) return <Screen title="Not found"><Button label="Back" onPress={() => router.replace('/train')} /></Screen>;
+  if (!log)
+    return (
+      <Screen title="Not found">
+        <Button label="Back to Train" onPress={() => router.replace('/train')} />
+      </Screen>
+    );
 
   const name = (id: string) => exercises.find((e) => e.id === id)?.name ?? id;
   const prs = detectPRs(log, history, name).filter((p) => p.previous != null || history.length <= 1);
@@ -30,63 +35,75 @@ export default function WorkoutComplete() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl }}>
-        <Icon name={prs.length ? 'trophy' : 'checkmark-circle'} size={56} color={prs.length ? colors.amber : colors.red} />
-        <Txt v="label" color={colors.red}>{isFresh ? 'Workout complete' : formatDay(log.date)}</Txt>
-        <Txt v="display" style={{ textAlign: 'center', fontSize: 34 }}>{log.name.toUpperCase()}</Txt>
-        {isFresh ? <Txt v="h3" color={colors.green}>+{POINTS.workout} pts · non-negotiable ticked</Txt> : null}
+      <View style={{ gap: spacing.sm, marginTop: spacing.xl }}>
+        <Txt v="caption">{isFresh ? 'Workout complete' : formatDay(log.date)}</Txt>
+        <Txt v="title">{log.name}</Txt>
+        {isFresh ? <Txt v="small">+{POINTS.workout} points · “Train” non-negotiable ticked</Txt> : null}
       </View>
 
       <Card>
         <Row>
-          <Stat label="Time" value={formatDuration(log.durationSec)} />
+          <Stat label="Duration" value={formatDuration(log.durationSec)} />
           <Stat label="Volume" value={Math.round(workoutVolume(log)).toLocaleString()} unit="kg" />
           <Stat label="Sets" value={sets} />
         </Row>
       </Card>
 
-      <Section title={prs.length ? `Personal records · ${prs.length}` : 'Personal records'}>
+      <Section title={prs.length ? `Personal records (${prs.length})` : 'Personal records'}>
         {prs.length === 0 ? (
           <Card>
             <Txt v="small">No PRs this time — consistency is the PR. Keep stacking sessions.</Txt>
           </Card>
         ) : (
-          prs.map((p) => (
-            <Card key={p.exerciseId} accent>
-              <Row>
-                <Icon name="medal" color={colors.amber} />
-                <View style={{ flex: 1 }}>
+          <ListGroup>
+            {prs.map((p) => (
+              <Row key={p.exerciseId} gap={spacing.md} style={{ paddingVertical: 13 }}>
+                <Icon name="trophy" size={20} color={colors.red} />
+                <View style={{ flex: 1, gap: 2 }}>
                   <Txt v="h3">{name(p.exerciseId)}</Txt>
-                  <Txt v="small">{p.detail.split(': ')[1]}</Txt>
+                  <Txt v="caption">
+                    {p.kind === 'weight' ? 'Heaviest weight' : 'Best estimated 1RM'}
+                    {p.previous ? ` · previous ${p.previous} kg` : ''}
+                  </Txt>
                 </View>
-                <Text style={{ color: colors.amber, fontWeight: '900', fontSize: 18 }}>{p.value} kg</Text>
+                <Txt v="h3">{p.value} kg</Txt>
               </Row>
-            </Card>
-          ))
+            ))}
+          </ListGroup>
         )}
       </Section>
 
       <Section title="Exercises">
-        <Card style={{ gap: spacing.md }}>
+        <ListGroup>
           {log.exercises.map((e) => {
             const best = Math.max(...e.sets.map((s) => e1rm(s.weightKg, s.reps)));
             return (
-              <View key={e.exerciseId} style={{ gap: 2 }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Txt v="h3">{name(e.exerciseId)}</Txt>
-                  <Txt v="small">e1RM {Math.round(best)} kg</Txt>
-                </Row>
-                <Txt v="small">
-                  {e.sets.map((s) => `${s.type === 'drop' ? 'D ' : s.type === 'warmup' ? 'W ' : ''}${s.weightKg}×${s.reps}${s.rpe ? ` @${s.rpe}` : ''}`).join('  ·  ')}
-                </Txt>
-              </View>
+              <Row key={e.exerciseId} gap={spacing.md} style={{ paddingVertical: 13, alignItems: 'flex-start' }}>
+                <Thumb size={36} />
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <Txt v="h3">{name(e.exerciseId)}</Txt>
+                    <Txt v="caption">e1RM {Math.round(best)} kg</Txt>
+                  </Row>
+                  {e.sets.map((s, i) => (
+                    <Txt key={i} v="small">
+                      {s.type === 'drop' ? 'Drop' : s.type === 'warmup' ? 'Warm-up' : `Set ${e.sets.slice(0, i + 1).filter((x) => x.type === 'normal').length}`}
+                      {'  '}
+                      <Txt v="small" color={colors.text}>
+                        {s.weightKg} kg × {s.reps}
+                      </Txt>
+                      {s.rpe ? `  @ ${s.rpe}` : ''}
+                    </Txt>
+                  ))}
+                </View>
+              </Row>
             );
           })}
-        </Card>
+        </ListGroup>
       </Section>
 
       <Row gap={spacing.sm}>
-        <Button style={{ flex: 1 }} variant="secondary" icon="share-social" label="Share" onPress={() => router.push(`/share?workout=${log.id}`)} />
+        <Button style={{ flex: 1 }} variant="secondary" icon="share-outline" label="Share" onPress={() => router.push(`/share?workout=${log.id}`)} />
         <Button style={{ flex: 1 }} label="Done" onPress={() => (router.canGoBack() && !isFresh ? router.back() : router.replace('/train'))} />
       </Row>
     </Screen>

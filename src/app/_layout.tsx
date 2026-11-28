@@ -4,11 +4,11 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider } from '@/state';
-import { colors } from '@/theme';
+import { colors, font, fontFamily } from '@/theme';
 
 const theme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.red, text: colors.text, border: colors.border },
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.text, text: colors.text, border: colors.hairline, notification: colors.red },
 };
 
 export default function RootLayout() {
@@ -21,10 +21,10 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg },
-                headerTintColor: colors.red,
-                headerTitleStyle: { color: colors.text, fontWeight: '900' },
+                headerTintColor: colors.text,
+                headerTitleStyle: { color: colors.text, fontWeight: font.semibold, fontSize: 17, fontFamily },
                 headerShadowVisible: false,
-                headerBackTitle: 'Back',
+                headerBackButtonDisplayMode: 'minimal',
                 contentStyle: { backgroundColor: colors.bg },
               }}>
               <Stack.Screen name="index" options={{ headerShown: false }} />

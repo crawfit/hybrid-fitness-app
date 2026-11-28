@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Avatar, Card, Pill, Row, Screen, Txt } from '@/components/ui';
+import { Avatar, Icon, ListGroup, Row, Screen, Txt } from '@/components/ui';
 import { backend } from '@/data';
 import { useQuery, useSession } from '@/state';
 import { colors, spacing } from '@/theme';
@@ -18,28 +18,47 @@ export default function SignIn() {
     await signIn(id);
     router.replace('/');
   };
+  const coach = users?.filter((u) => u.role === 'coach') ?? [];
+  const clients = users?.filter((u) => u.role === 'client') ?? [];
+
+  const row = (u: NonNullable<typeof users>[number]) => (
+    <Pressable key={u.id} onPress={() => go(u.id)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
+      <Row gap={spacing.md}>
+        <Avatar name={u.name} color={u.avatarColor} size={38} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt v="h3">{u.name}</Txt>
+          <Txt v="caption">{u.role === 'coach' ? 'Coach dashboard' : u.goal}</Txt>
+        </View>
+        <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+      </Row>
+    </Pressable>
+  );
 
   return (
     <Screen>
-      <View style={{ gap: spacing.sm, marginTop: spacing.xxl, marginBottom: spacing.lg }}>
-        <Txt v="label" color={colors.red}>AJ Craw Coaching</Txt>
-        <Txt v="display">HYBRID{'\n'}FITNESS</Txt>
-        <Txt v="small">Run. Lift. No days off from the non-negotiables.</Txt>
+      <View style={{ gap: spacing.sm, marginTop: spacing.xxl * 1.5, marginBottom: spacing.sm }}>
+        <View style={styles.mark}>
+          <Icon name="pulse" size={26} color={colors.red} />
+        </View>
+        <Txt v="title">Hybrid Fitness</Txt>
+        <Txt v="small">Run. Lift. Coached by AJ Craw.</Txt>
       </View>
-      <Txt v="label">Choose a demo account</Txt>
-      {users?.map((u) => (
-        <Card key={u.id} onPress={() => go(u.id)} accent={u.role === 'coach'}>
-          <Row gap={spacing.md}>
-            <Avatar name={u.name} color={u.avatarColor} />
-            <View style={{ flex: 1 }}>
-              <Txt v="h3">{u.name}</Txt>
-              <Txt v="small">{u.role === 'coach' ? 'Coach dashboard' : u.goal}</Txt>
-            </View>
-            <Pill label={u.role} filled={u.role === 'coach'} />
-          </Row>
-        </Card>
-      ))}
-      <Txt v="small" style={{ textAlign: 'center' }}>Backend: {backend} · data is stored on this device</Txt>
+      <View style={{ gap: spacing.sm }}>
+        <Txt v="label">Coach</Txt>
+        <ListGroup>{coach.map(row)}</ListGroup>
+      </View>
+      <View style={{ gap: spacing.sm }}>
+        <Txt v="label">Clients</Txt>
+        <ListGroup>{clients.map(row)}</ListGroup>
+      </View>
+      <Txt v="caption" style={{ textAlign: 'center' }}>
+        Demo accounts · {backend} data stored on this device
+      </Txt>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { paddingVertical: 12 },
+  mark: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+});

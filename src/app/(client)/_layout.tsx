@@ -1,16 +1,18 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
+import { StyleSheet } from 'react-native';
 
 import { Icon, Loading, type IconName } from '@/components/ui';
 import { useSession } from '@/state';
-import { colors } from '@/theme';
+import { colors, font, fontFamily } from '@/theme';
 
-const TABS: { name: string; title: string; icon: IconName }[] = [
-  { name: 'today', title: 'Today', icon: 'flame' },
-  { name: 'train', title: 'Train', icon: 'barbell' },
-  { name: 'run', title: 'Run', icon: 'walk' },
-  { name: 'food', title: 'Food', icon: 'restaurant' },
-  { name: 'ranks', title: 'Ranks', icon: 'trophy' },
+// [inactive outline, active filled]
+const TABS: { name: string; title: string; icon: [IconName, IconName] }[] = [
+  { name: 'today', title: 'Today', icon: ['home-outline', 'home'] },
+  { name: 'train', title: 'Train', icon: ['barbell-outline', 'barbell'] },
+  { name: 'run', title: 'Run', icon: ['walk-outline', 'walk'] },
+  { name: 'food', title: 'Food', icon: ['nutrition-outline', 'nutrition'] },
+  { name: 'ranks', title: 'Ranks', icon: ['trophy-outline', 'trophy'] },
 ];
 
 export default function ClientTabs() {
@@ -23,17 +25,20 @@ export default function ClientTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.red,
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontWeight: '800', fontSize: 11 },
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
+        tabBarLabelStyle: { fontWeight: font.medium, fontSize: 10, fontFamily },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       {TABS.map((t) => (
         <Tabs.Screen
           key={t.name}
           name={t.name}
-          options={{ title: t.title, tabBarIcon: ({ color, size }) => <Icon name={t.icon} color={color as string} size={size} /> }}
+          options={{
+            title: t.title,
+            tabBarIcon: ({ color, focused }) => <Icon name={t.icon[focused ? 1 : 0]} color={color as string} size={24} />,
+          }}
         />
       ))}
     </Tabs>

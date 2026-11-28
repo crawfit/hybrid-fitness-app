@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
-import { colors, spacing } from '@/theme';
+import { colors, font, fontFamily, spacing } from '@/theme';
 import { Txt } from './ui';
 
 /** Circular progress ring. `progress` 0..1 (values >1 show full ring in bright red). */
@@ -25,12 +25,12 @@ export function Ring({
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.surfaceHigh} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.fill} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={progress > 1.05 ? colors.amber : color}
+          stroke={color}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
@@ -54,20 +54,20 @@ export function MacroRings({
   size?: number;
 }) {
   const items = [
-    { label: 'KCAL', v: totals.kcal, t: targets.kcal, color: colors.kcal, unit: '' },
-    { label: 'PROTEIN', v: totals.proteinG, t: targets.proteinG, color: colors.protein, unit: 'g' },
-    { label: 'CARBS', v: totals.carbsG, t: targets.carbsG, color: colors.carbs, unit: 'g' },
-    { label: 'FAT', v: totals.fatG, t: targets.fatG, color: colors.fat, unit: 'g' },
+    { label: 'Calories', v: totals.kcal, t: targets.kcal, color: colors.kcal, unit: '' },
+    { label: 'Protein', v: totals.proteinG, t: targets.proteinG, color: colors.protein, unit: 'g' },
+    { label: 'Carbs', v: totals.carbsG, t: targets.carbsG, color: colors.carbs, unit: 'g' },
+    { label: 'Fat', v: totals.fatG, t: targets.fatG, color: colors.fat, unit: 'g' },
   ];
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {items.map((i) => (
         <View key={i.label} style={{ alignItems: 'center', gap: 6 }}>
           <Ring progress={i.t ? i.v / i.t : 0} size={size} stroke={7} color={i.color}>
-            <Text style={{ color: colors.text, fontWeight: '900', fontSize: 15 }}>{Math.round(i.v)}</Text>
-            <Text style={{ color: colors.textMuted, fontSize: 10, fontWeight: '700' }}>/{Math.round(i.t)}{i.unit}</Text>
+            <Text style={{ color: colors.text, fontWeight: font.bold, fontSize: 16, fontFamily }}>{Math.round(i.v)}</Text>
+            <Text style={{ color: colors.textDim, fontSize: 11, fontWeight: font.medium, fontFamily }}>/ {Math.round(i.t)}{i.unit}</Text>
           </Ring>
-          <Txt v="label" style={{ fontSize: 10 }}>{i.label}</Txt>
+          <Txt v="caption">{i.label}</Txt>
         </View>
       ))}
     </View>
@@ -76,7 +76,7 @@ export function MacroRings({
 
 export function ProgressBar({ progress, color = colors.red, height = 8 }: { progress: number; color?: string; height?: number }) {
   return (
-    <View style={{ height, backgroundColor: colors.surfaceHigh, borderRadius: height, overflow: 'hidden' }}>
+    <View style={{ height, backgroundColor: colors.fill, borderRadius: height, overflow: 'hidden' }}>
       <View style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, height, backgroundColor: color, borderRadius: height }} />
     </View>
   );
@@ -113,13 +113,13 @@ export function BarChart({
           const isLast = highlightLast && i === data.length - 1;
           return (
             <React.Fragment key={i}>
-              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.redBright : colors.red) : colors.surfaceHigh} />
+              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.red : colors.fillHigh) : colors.fill} />
               {d.value > 0 && data.length <= 14 ? (
-                <SvgText fontFamily="Helvetica, Arial, sans-serif" x={x + bw / 2} y={chartH - h - 4} fontSize={9} fontWeight="700" fill={colors.textDim} textAnchor="middle">
+                <SvgText fontFamily={fontFamily ?? "System"} x={x + bw / 2} y={chartH - h - 4} fontSize={10} fontWeight="500" fill={colors.textDim} textAnchor="middle">
                   {`${Math.round(d.value * 10) / 10}${valueSuffix}`}
                 </SvgText>
               ) : null}
-              <SvgText fontFamily="Helvetica, Arial, sans-serif" x={x + bw / 2} y={height - 4} fontSize={9} fontWeight="700" fill={colors.textMuted} textAnchor="middle">
+              <SvgText fontFamily={fontFamily ?? "System"} x={x + bw / 2} y={height - 4} fontSize={10} fontWeight="500" fill={colors.textMuted} textAnchor="middle">
                 {d.label}
               </SvgText>
             </React.Fragment>
@@ -155,24 +155,24 @@ export function LineChart({ data, height = 160, unit = '' }: { data: { label: st
       <Svg width={w} height={height}>
         {ticks.map((t, i) => (
           <React.Fragment key={i}>
-            <Line x1={padL} x2={w - 8} y1={y(t)} y2={y(t)} stroke={colors.border} strokeDasharray="3 4" />
-            <SvgText fontFamily="Helvetica, Arial, sans-serif" x={padL - 6} y={y(t) + 3} fontSize={9} fill={colors.textMuted} textAnchor="end" fontWeight="700">
+            <Line x1={padL} x2={w - 8} y1={y(t)} y2={y(t)} stroke={colors.hairline} strokeWidth={1} />
+            <SvgText fontFamily={fontFamily ?? "System"} x={padL - 6} y={y(t) + 3} fontSize={10} fill={colors.textMuted} textAnchor="end" fontWeight="500">
               {`${t.toFixed(1)}`}
             </SvgText>
           </React.Fragment>
         ))}
-        <Path d={area} fill={colors.red} opacity={0.12} />
-        <Path d={d} stroke={colors.red} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
-        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={4.5} fill={colors.redBright} stroke={colors.bg} strokeWidth={2} />
+        <Path d={area} fill={colors.text} opacity={0.05} />
+        <Path d={d} stroke={colors.text} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={4.5} fill={colors.red} stroke={colors.bg} strokeWidth={2} />
         {data.map((p, i) =>
           (i % labelEvery === 0 && data.length - 1 - i >= labelEvery / 2) || i === data.length - 1 ? (
-            <SvgText fontFamily="Helvetica, Arial, sans-serif" key={i} x={x(i)} y={height - 4} fontSize={9} fill={colors.textMuted} textAnchor="middle" fontWeight="700">
+            <SvgText fontFamily={fontFamily ?? "System"} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle" fontWeight="500">
               {p.label}
             </SvgText>
           ) : null,
         )}
       </Svg>
-      <Txt v="small" style={{ position: 'absolute', right: 8, top: 0 }}>{`${vals[vals.length - 1]}${unit}`}</Txt>
+      
     </View>
   );
 }
@@ -199,7 +199,7 @@ export function CalendarGrid({
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row' }}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontWeight: '800', fontSize: 11 }}>
+          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontWeight: font.medium, fontSize: 12, fontFamily }}>
             {d}
           </Text>
         ))}
@@ -209,7 +209,7 @@ export function CalendarGrid({
           {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
             if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 1 }} />;
             const s = status(iso(d));
-            const bg = s === 'full' ? colors.red : s === 'partial' ? colors.redDim : 'transparent';
+            const bg = s === 'full' ? colors.text : s === 'partial' ? colors.fillHigh : 'transparent';
             const isToday = iso(d) === todayISO;
             return (
               <View key={i} style={{ flex: 1, aspectRatio: 1, padding: 3 }}>
@@ -221,9 +221,9 @@ export function CalendarGrid({
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: isToday ? 2 : 0,
-                    borderColor: colors.text,
+                    borderColor: colors.red,
                   }}>
-                  <Text style={{ color: s === 'future' ? colors.textMuted : colors.text, fontWeight: '800', fontSize: 12 }}>{d}</Text>
+                  <Text style={{ color: s === 'full' ? colors.bg : s === 'future' ? colors.textMuted : colors.text, fontWeight: font.semibold, fontSize: 13, fontFamily }}>{d}</Text>
                 </View>
               </View>
             );
@@ -231,8 +231,8 @@ export function CalendarGrid({
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: spacing.lg, marginTop: 4 }}>
-        <Legend color={colors.red} label="All 5 done" />
-        <Legend color={colors.redDim} label="Partial" />
+        <Legend color={colors.text} label="All 5 done" />
+        <Legend color={colors.fillHigh} label="Partial" />
       </View>
     </View>
   );
@@ -242,7 +242,7 @@ function Legend({ color, label }: { color: string; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-      <Txt v="small">{label}</Txt>
+      <Txt v="caption">{label}</Txt>
     </View>
   );
 }

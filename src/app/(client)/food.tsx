@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MacroRings } from '@/components/charts';
 import { Card, Divider, Icon, IconButton, Loading, Row, Screen, Section, Txt } from '@/components/ui';
@@ -8,7 +8,7 @@ import type { Meal } from '@/data';
 import { addDays, relativeDay, today } from '@/lib/dates';
 import { sumMacros } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, spacing } from '@/theme';
+import { colors, font, hairline, radius, spacing } from '@/theme';
 
 const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -29,12 +29,11 @@ export default function Food() {
 
   return (
     <Screen
-      title="FOOD"
-      subtitle="Macro targets set by your coach"
+      title="Food"
+      subtitle={relativeDay(date, t) === 'Today' ? 'Targets set by your coach' : relativeDay(date, t)}
       right={
         <Row gap={0}>
           <IconButton name="chevron-back" onPress={() => setDate(addDays(date, -1))} />
-          <Txt v="h3" style={{ minWidth: 84, textAlign: 'center' }}>{relativeDay(date, t)}</Txt>
           <IconButton name="chevron-forward" onPress={() => date < t && setDate(addDays(date, 1))} color={date < t ? colors.text : colors.textMuted} />
         </Row>
       }>
@@ -42,9 +41,9 @@ export default function Food() {
         <MacroRings totals={totals} targets={targets} />
         <Divider />
         <Row style={{ justifyContent: 'space-between' }}>
-          <Txt v="small">Daily totals</Txt>
+          <Txt v="small">Remaining</Txt>
           <Txt v="h3" color={remaining >= 0 ? colors.text : colors.amber}>
-            {remaining >= 0 ? `${remaining} kcal left` : `${-remaining} kcal over`}
+            {remaining >= 0 ? `${remaining} kcal` : `${-remaining} kcal over`}
           </Txt>
         </Row>
       </Card>
@@ -53,36 +52,37 @@ export default function Food() {
         const items = data.entries.filter((e) => e.meal === m.id);
         const mt = sumMacros(items);
         return (
-          <Section key={m.id} title={`${m.label} · ${Math.round(mt.kcal)} kcal`} action="+ Add" onAction={() => router.push(`/food-add?meal=${m.id}&date=${date}`)}>
-            <Card style={{ gap: spacing.sm }}>
-              {items.length === 0 ? (
-                <Pressable onPress={() => router.push(`/food-add?meal=${m.id}&date=${date}`)}>
-                  <Row>
-                    <Icon name="add-circle" color={colors.red} />
-                    <Txt v="small">Nothing logged yet</Txt>
-                  </Row>
-                </Pressable>
-              ) : (
-                items.map((e) => (
-                  <Row key={e.id}>
+          <Section key={m.id} title={m.label} action={`${Math.round(mt.kcal)} kcal`} onAction={() => router.push(`/food-add?meal=${m.id}&date=${date}`)}>
+            <View style={styles.group}>
+              {items.map((e) => (
+                  <Row key={e.id} style={styles.item}>
                     <View style={{ flex: 1 }}>
-                      <Txt v="h3">
+                      <Txt v="body">
                         {e.name}
                         {e.servings !== 1 ? ` ×${e.servings}` : ''}
                       </Txt>
-                      <Txt v="small">
+                      <Txt v="caption">
                         {Math.round(e.proteinG * e.servings)}P · {Math.round(e.carbsG * e.servings)}C · {Math.round(e.fatG * e.servings)}F
                       </Txt>
                     </View>
-                    <Txt v="h3">{Math.round(e.kcal * e.servings)}</Txt>
-                    <IconButton name="close" size={18} color={colors.textMuted} onPress={() => mutate((r) => r.removeFoodEntry(e.id))} />
+                    <Txt v="body">{Math.round(e.kcal * e.servings)}</Txt>
+                    <IconButton name="close" size={16} color={colors.textMuted} onPress={() => mutate((r) => r.removeFoodEntry(e.id))} />
                   </Row>
-                ))
-              )}
-            </Card>
+                ))}
+              <Pressable onPress={() => router.push(`/food-add?meal=${m.id}&date=${date}`)} style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]}>
+                <Icon name="add" size={18} color={colors.text} />
+                <Txt v="body" style={{ fontWeight: font.medium }}>Add food</Txt>
+              </Pressable>
+            </View>
           </Section>
         );
       })}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  group: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, paddingHorizontal: spacing.lg },
+  item: { paddingVertical: 11, borderBottomWidth: hairline, borderBottomColor: colors.hairline },
+  add: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 13 },
+});

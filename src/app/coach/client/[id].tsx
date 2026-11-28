@@ -55,30 +55,30 @@ export default function ClientDetail() {
         </Row>
         <Row>
           <Stat label="Day" value={`${s.challengeDay}/${s.challengeLength}`} />
-          <Stat label="Streak" value={s.streak} color={colors.red} />
-          <Stat label="7d" value={`${Math.round(s.compliance7d * 100)}%`} />
+          <Stat label="Streak" value={s.streak} />
+          <Stat label="7-day" value={`${Math.round(s.compliance7d * 100)}%`} />
         </Row>
         {s.flags.length ? (
           <Row gap={6} style={{ flexWrap: 'wrap' }}>
             {s.flags.map((f) => (
-              <Pill key={f.kind} label={f.label} />
+              <Pill key={f.kind} label={f.label} color={colors.red} />
             ))}
           </Row>
         ) : null}
       </Card>
 
       <Row gap={spacing.sm}>
-        <Button style={{ flex: 1 }} icon="calendar" label="Assign" onPress={() => router.push(`/coach/assign/${id}?tab=program`)} />
-        <Button style={{ flex: 1 }} variant="secondary" icon="walk" label="Runs" onPress={() => router.push(`/coach/assign/${id}?tab=runs`)} />
+        <Button style={{ flex: 1 }} label="Assign program" onPress={() => router.push(`/coach/assign/${id}?tab=program`)} />
+        <Button style={{ flex: 1 }} variant="secondary" label="Assign runs" onPress={() => router.push(`/coach/assign/${id}?tab=runs`)} />
       </Row>
 
       <Section title="This week">
-        <Card style={{ gap: spacing.sm }}>
+        <Card style={{ gap: spacing.md }}>
           {sessions.map((x) => (
             <Row key={x.id}>
-              <Icon name={x.done ? 'checkmark-circle' : x.date < t ? 'close-circle' : 'ellipse-outline'} color={x.done ? colors.green : x.date < t ? colors.redBright : colors.textMuted} size={18} />
-              <Txt v="h3" style={{ flex: 1 }} numberOfLines={1}>{x.label}</Txt>
-              <Txt v="small">{relativeDay(x.date, t)}</Txt>
+              <Icon name={x.done ? 'checkmark-circle' : x.date < t ? 'close-circle-outline' : 'ellipse-outline'} color={x.done ? colors.green : x.date < t ? colors.red : colors.textMuted} size={18} />
+              <Txt v="body" style={{ flex: 1 }} numberOfLines={1}>{x.label}</Txt>
+              <Txt v="caption">{relativeDay(x.date, t)}</Txt>
             </Row>
           ))}
         </Card>
@@ -95,11 +95,11 @@ export default function ClientDetail() {
             <Txt v="small">No targets set.</Txt>
           )}
           <Row>
-            <Stat label="Logged" value={`${loggedDays.size}/7`} unit="days" color={loggedDays.size < 4 ? colors.redBright : undefined} />
+            <Stat label="Logged" value={`${loggedDays.size}/7`} unit="days" color={loggedDays.size < 4 ? colors.red : undefined} />
             <Stat label="Avg kcal" value={Math.round(avg.kcal / n)} />
             <Stat label="Avg protein" value={Math.round(avg.proteinG / n)} unit="g" />
           </Row>
-          <Button small variant="secondary" icon="create-outline" label="Edit macros" onPress={() => router.push(`/coach/assign/${id}?tab=macros`)} />
+          <Button variant="secondary" label="Edit macros" onPress={() => router.push(`/coach/assign/${id}?tab=macros`)} />
         </Card>
       </Section>
 
@@ -112,7 +112,7 @@ export default function ClientDetail() {
             </Row>
             {lastCi.answers.map((a) => (
               <View key={a.question}>
-                <Txt v="small">{a.question}</Txt>
+                <Txt v="caption">{a.question}</Txt>
                 <Txt v="body">{a.answer || '—'}</Txt>
               </View>
             ))}

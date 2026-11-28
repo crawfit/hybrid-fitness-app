@@ -283,7 +283,7 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
           weightKg: Math.round((weightBase + trend) * 10) / 10,
           photoCount: 3,
           answers: CHECKIN_QUESTIONS.map((q, qi) => ({ question: q, answer: ['8', 'Felt strong, slight calf tightness', '90%', '7.5 h', 'Hit all sessions', 'Keep the volume'][qi] })),
-          coachReply: rand() < 0.7 ? 'Great week. Keep easy runs EASY — let threshold day do the work. 💪' : undefined,
+          coachReply: rand() < 0.7 ? 'Great week. Keep easy runs EASY — let threshold day do the work.' : undefined,
         });
       }
     }

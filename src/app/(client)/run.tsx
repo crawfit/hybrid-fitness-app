@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { BarChart, ProgressBar } from '@/components/charts';
-import { Button, Card, Empty, Loading, Pill, Row, Screen, Section, Stat, Txt } from '@/components/ui';
+import { Button, Card, Empty, Icon, ListGroup, Loading, Row, Screen, Section, Stat, Txt } from '@/components/ui';
+import type { AssignedRun } from '@/data';
 import { addDays, dowShort, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { formatDuration, formatPace, paceFrom, round1 } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
@@ -26,7 +27,7 @@ export default function Run() {
   const weekKm = round1(weekLogs.reduce((s, l) => s + l.distanceKm, 0));
   const plannedKm = round1(data.assigned.filter((a) => a.date <= addDays(wk, 6)).reduce((s, a) => s + a.targetKm, 0));
   const last14 = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13)).map((d) => ({
-    label: i14label(d),
+    label: dowShort(d)[0],
     value: round1(data.logs.filter((l) => l.date === d).reduce((s, l) => s + l.distanceKm, 0)),
   }));
   const avgPace = weekLogs.length ? paceFrom(weekKm, weekLogs.reduce((s, l) => s + l.durationSec, 0)) : 0;
@@ -34,87 +35,94 @@ export default function Run() {
   const nextWeek = data.assigned.filter((a) => a.date > addDays(wk, 6));
 
   return (
-    <Screen title="RUN" subtitle="Weekly volume" right={<Button small icon="add" label="Log run" onPress={() => router.push('/run-log')} />}>
+    <Screen title="Run" subtitle={`${weekKm} of ${plannedKm} km this week`} right={<Button small label="Log run" icon="add" onPress={() => router.push('/run-log')} />}>
       <Card>
         <Row>
-          <Stat label="This week" value={weekKm} unit={`/ ${plannedKm} km`} color={colors.red} />
+          <Stat label="This week" value={weekKm} unit="km" />
           <Stat label="Runs" value={weekLogs.length} />
           <Stat label="Avg pace" value={formatPace(avgPace)} unit="/km" />
         </Row>
-        <ProgressBar progress={plannedKm ? weekKm / plannedKm : 0} />
+        <ProgressBar progress={plannedKm ? weekKm / plannedKm : 0} height={4} />
       </Card>
 
-      <Section title="Last 14 days (km)">
+      <Section title="Last 14 days">
         <Card>
           <BarChart data={last14} />
         </Card>
       </Section>
 
-      <Section title="Assigned this week">
-        {thisWeek.length === 0 ? <Empty icon="walk" title="No runs assigned" /> : null}
-        {thisWeek.map((a) => {
-          const meta = RUN_TYPE_META[a.type];
-          const missed = a.date < t && !a.completedRunId;
-          return (
-            <Card key={a.id} accent={a.date === t && !a.completedRunId} onPress={() => (a.completedRunId ? undefined : router.push(`/run-log?assigned=${a.id}`))}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Row>
-                  <Pill label={meta.label} color={meta.color} />
-                  <Txt v="label">{relativeDay(a.date, t)}</Txt>
-                </Row>
-                {a.completedRunId ? <Pill label="Done" color={colors.green} filled /> : missed ? <Pill label="Missed" color={colors.textMuted} /> : null}
-              </Row>
-              <Txt v="h2">
-                {a.targetKm} km{a.targetPaceSec ? ` @ ${formatPace(a.targetPaceSec)}/km` : ''}
-              </Txt>
-              <Txt v="small">{a.notes ?? meta.hint}</Txt>
-            </Card>
-          );
-        })}
+      <Section title="This week">
+        {thisWeek.length === 0 ? <Empty icon="walk-outline" title="No runs assigned" /> : null}
+        {thisWeek.length ? (
+          <ListGroup>
+            {thisWeek.map((a) => (
+              <PlannedRun key={a.id} a={a} t={t} />
+            ))}
+          </ListGroup>
+        ) : null}
       </Section>
 
       {nextWeek.length ? (
         <Section title="Next week">
-          <Card style={{ gap: spacing.sm }}>
+          <ListGroup>
             {nextWeek.map((a) => (
-              <Row key={a.id} style={{ justifyContent: 'space-between' }}>
-                <Row>
-                  <Pill label={RUN_TYPE_META[a.type].label} color={RUN_TYPE_META[a.type].color} />
-                  <Txt v="h3">{a.targetKm} km</Txt>
-                </Row>
-                <Txt v="small">{relativeDay(a.date, t)}</Txt>
-              </Row>
+              <PlannedRun key={a.id} a={a} t={t} />
             ))}
-          </Card>
+          </ListGroup>
         </Section>
       ) : null}
 
       <Section title="Recent runs">
-        {data.logs.slice(0, 6).map((l) => (
-          <Card key={l.id}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <View style={{ gap: 2 }}>
-                <Row>
-                  <Pill label={RUN_TYPE_META[l.type].label} color={RUN_TYPE_META[l.type].color} />
-                  <Txt v="label">{relativeDay(l.date, t)}</Txt>
-                </Row>
-                <Txt v="h2">{l.distanceKm} km</Txt>
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <Txt v="h3">{formatPace(paceFrom(l.distanceKm, l.durationSec))}/km</Txt>
-                <Txt v="small">
-                  {formatDuration(l.durationSec)}
+        <ListGroup>
+          {data.logs.slice(0, 6).map((l) => (
+            <Row key={l.id} gap={spacing.md} style={{ paddingVertical: 13 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="h3">
+                  {l.distanceKm} km <Txt v="small">· {RUN_TYPE_META[l.type].label}</Txt>
+                </Txt>
+                <Txt v="caption">
+                  {relativeDay(l.date, t)} · {formatDuration(l.durationSec)}
                   {l.avgHr ? ` · ${l.avgHr} bpm` : ''}
                 </Txt>
               </View>
+              <Txt v="h3">
+                {formatPace(paceFrom(l.distanceKm, l.durationSec))} <Txt v="caption">/km</Txt>
+              </Txt>
             </Row>
-          </Card>
-        ))}
+          ))}
+        </ListGroup>
       </Section>
     </Screen>
   );
 }
 
-function i14label(d: string) {
-  return dowShort(d)[0];
+function PlannedRun({ a, t }: { a: AssignedRun; t: string }) {
+  const meta = RUN_TYPE_META[a.type];
+  const missed = a.date < t && !a.completedRunId;
+  return (
+    <Pressable
+      disabled={!!a.completedRunId}
+      onPress={() => router.push(`/run-log?assigned=${a.id}`)}
+      style={({ pressed }) => [{ paddingVertical: 13, gap: 4 }, pressed && { opacity: 0.6 }]}>
+      <Row gap={spacing.md}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: meta.color }} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt v="h3">
+            {meta.label} · {a.targetKm} km
+          </Txt>
+          <Txt v="caption">
+            {relativeDay(a.date, t)}
+            {a.targetPaceSec ? ` · ${formatPace(a.targetPaceSec)} /km target` : ''}
+          </Txt>
+        </View>
+        {a.completedRunId ? (
+          <Icon name="checkmark-circle" size={20} color={colors.green} />
+        ) : missed ? (
+          <Txt v="caption" color={colors.textMuted}>Missed</Txt>
+        ) : (
+          <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+        )}
+      </Row>
+    </Pressable>
+  );
 }

@@ -17,10 +17,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radius, spacing, type } from '@/theme';
+import { colors, font, fontFamily, hairline, radius, spacing, type } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+/** Ionicons — prefer the `-outline` variants; use filled only for active/selected states. */
 export function Icon({ name, size = 20, color = colors.text }: { name: IconName; size?: number; color?: string }) {
   return <Ionicons name={name} size={size} color={color} />;
 }
@@ -49,9 +50,9 @@ export function Txt({
 
 // ---------------------------------------------------------------- layout
 /**
- * Standard screen: black background, safe-area aware, scrollable, max width on web.
- * Pass `title` to render a bold in-content header (tab screens), or use
- * `stackTitle` for pushed screens to set the native header title.
+ * Standard screen: black background, safe-area aware, scrollable, 640px max width on web.
+ * Tab screens pass `title` (large left-aligned title, Hevy-style) with optional
+ * `subtitle` and `right` actions. Pushed screens pass `stackTitle` to set the native header.
  */
 export function Screen({
   children,
@@ -74,11 +75,11 @@ export function Screen({
 }) {
   const header = title ? (
     <View style={styles.header}>
-      <View style={{ flex: 1 }}>
-        {subtitle ? <Txt v="label" color={colors.red}>{subtitle}</Txt> : null}
-        <Txt v="h1">{title}</Txt>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt v="title">{title}</Txt>
+        {subtitle ? <Txt v="small">{subtitle}</Txt> : null}
       </View>
-      {right}
+      {right ? <View style={styles.headerRight}>{right}</View> : null}
     </View>
   ) : null;
   const body = (
@@ -101,11 +102,12 @@ export function Screen({
   );
 }
 
+/** Rounded card. `accent` only lifts the border slightly — never a red glow. */
 export function Card({ children, style, onPress, accent }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accent?: boolean }) {
   const s = [styles.card, accent && styles.cardAccent, style];
   if (onPress)
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [s, pressed && styles.pressed]}>
+      <Pressable onPress={onPress} style={({ pressed }) => [s, pressed && styles.cardPressed]}>
         {children}
       </Pressable>
     );
@@ -119,15 +121,32 @@ export function Row({ children, style, gap = spacing.sm }: { children: React.Rea
 export function Section({ title, action, onAction, children }: { title: string; action?: string; onAction?: () => void; children: React.ReactNode }) {
   return (
     <View style={{ gap: spacing.sm }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Txt v="label">{title}</Txt>
+      <Row style={{ justifyContent: 'space-between', paddingHorizontal: 2 }}>
+        <Txt v="h3" style={{ fontSize: 17 }}>{title}</Txt>
         {action ? (
-          <Pressable onPress={onAction} hitSlop={8}>
-            <Txt v="label" color={colors.red}>{action}</Txt>
+          <Pressable onPress={onAction} hitSlop={10}>
+            <Txt v="small" color={colors.textDim} style={{ fontWeight: font.medium }}>
+              {action}
+            </Txt>
           </Pressable>
         ) : null}
       </Row>
       {children}
+    </View>
+  );
+}
+
+/** Inset-grouped list (iOS settings style): rows separated by hairlines, no per-row cards. */
+export function ListGroup({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[styles.group, style]}>
+      {items.map((c, i) => (
+        <View key={i}>
+          {c}
+          {i < items.length - 1 ? <View style={styles.groupDivider} /> : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -150,8 +169,8 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 }) {
-  const bg = variant === 'primary' ? colors.red : variant === 'secondary' ? colors.surfaceHigh : 'transparent';
-  const fg = variant === 'ghost' ? colors.red : variant === 'danger' ? colors.redBright : colors.text;
+  const bg = variant === 'primary' ? colors.red : variant === 'secondary' || variant === 'danger' ? colors.fill : 'transparent';
+  const fg = variant === 'danger' ? colors.red : variant === 'ghost' ? colors.textDim : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -160,37 +179,37 @@ export function Button({
       style={({ pressed }) => [
         styles.btn,
         small && styles.btnSmall,
-        { backgroundColor: bg, borderColor: variant === 'secondary' || variant === 'danger' ? colors.border : 'transparent' },
-        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 },
+        { backgroundColor: bg },
+        pressed && { opacity: 0.75 },
+        disabled && { opacity: 0.35 },
         style,
       ]}>
       {icon ? <Icon name={icon} size={small ? 16 : 18} color={fg} /> : null}
-      <Text style={[styles.btnText, small && { fontSize: 13 }, { color: fg }]}>{label}</Text>
+      <Text style={[styles.btnText, small && styles.btnTextSmall, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
 
 export function IconButton({ name, onPress, color = colors.text, size = 22, badge }: { name: IconName; onPress?: () => void; color?: string; size?: number; badge?: number }) {
   return (
-    <Pressable onPress={onPress} hitSlop={10} style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} hitSlop={10} style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.5 }]}>
       <Icon name={name} size={size} color={color} />
-      {badge ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
-        </View>
-      ) : null}
+      {badge ? <View style={styles.badgeDot} /> : null}
     </Pressable>
   );
 }
 
-export function Pill({ label, color = colors.red, filled }: { label: string; color?: string; filled?: boolean }) {
+/** Small tag. Neutral by default; `color` tints the text (use for status: done, missed, run type). */
+export function Pill({ label, color, filled }: { label: string; color?: string; filled?: boolean }) {
   return (
-    <View style={[styles.pill, { borderColor: color, backgroundColor: filled ? color : 'transparent' }]}>
-      <Text style={[styles.pillText, { color: filled ? colors.bg : color }]}>{label}</Text>
+    <View style={[styles.pill, filled && { backgroundColor: color ?? colors.text }]}>
+      {color && !filled ? <View style={[styles.pillDot, { backgroundColor: color }]} /> : null}
+      <Text style={[styles.pillText, { color: filled ? colors.bg : colors.text }]}>{label}</Text>
     </View>
   );
 }
 
+/** iOS-style segmented control: dark track, lighter thumb, white text. */
 export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
     <View style={styles.segment}>
@@ -198,7 +217,9 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
         const active = o.value === value;
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} style={[styles.segmentItem, active && styles.segmentActive]}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.segmentText, active && { color: colors.text }]}>{o.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.segmentText, active && styles.segmentTextActive]}>
+              {o.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -210,14 +231,14 @@ export function ToggleRow({ label, hint, value, onChange, icon }: { label: strin
   return (
     <Row style={styles.listRow} gap={spacing.md}>
       {icon ? <Icon name={icon} color={colors.textDim} /> : null}
-      <View style={{ flex: 1 }}>
-        <Txt v="h3">{label}</Txt>
-        {hint ? <Txt v="small">{hint}</Txt> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt v="body">{label}</Txt>
+        {hint ? <Txt v="caption">{hint}</Txt> : null}
       </View>
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: colors.border, true: colors.red }}
+        trackColor={{ false: colors.fillHigh, true: colors.red }}
         thumbColor={colors.text}
         {...({ activeThumbColor: colors.text } as object)}
       />
@@ -227,12 +248,12 @@ export function ToggleRow({ label, hint, value, onChange, icon }: { label: strin
 
 export function ListRow({ label, hint, icon, onPress, right }: { label: string; hint?: string; icon?: IconName; onPress?: () => void; right?: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.6 }]}>
       <Row gap={spacing.md}>
-        {icon ? <Icon name={icon} color={colors.red} /> : null}
-        <View style={{ flex: 1 }}>
-          <Txt v="h3">{label}</Txt>
-          {hint ? <Txt v="small">{hint}</Txt> : null}
+        {icon ? <Icon name={icon} color={colors.textDim} /> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt v="body">{label}</Txt>
+          {hint ? <Txt v="caption">{hint}</Txt> : null}
         </View>
         {right ?? (onPress ? <Icon name="chevron-forward" color={colors.textMuted} size={18} /> : null)}
       </Row>
@@ -243,8 +264,17 @@ export function ListRow({ label, hint, icon, onPress, right }: { label: string; 
 export function Field({ label, style, ...props }: TextInputProps & { label?: string }) {
   return (
     <View style={{ gap: 6, flex: (style as ViewStyle)?.flex }}>
-      {label ? <Txt v="label">{label}</Txt> : null}
+      {label ? <Txt v="caption">{label}</Txt> : null}
       <TextInput placeholderTextColor={colors.textMuted} style={[styles.input, style]} {...props} />
+    </View>
+  );
+}
+
+/** Rounded-square thumbnail placeholder (exercise images, avatars without photos). */
+export function Thumb({ icon = 'barbell-outline', size = 44 }: { icon?: IconName; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={size * 0.48} color={colors.textDim} />
     </View>
   );
 }
@@ -256,8 +286,8 @@ export function Avatar({ name, color, size = 40 }: { name: string; color: string
     .slice(0, 2)
     .join('');
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '900', fontSize: size * 0.38 }}>{initials}</Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color }}>
+      <Text style={{ color: colors.text, fontWeight: font.semibold, fontSize: size * 0.36, fontFamily }}>{initials}</Text>
     </View>
   );
 }
@@ -265,10 +295,12 @@ export function Avatar({ name, color, size = 40 }: { name: string; color: string
 export function Stat({ label, value, unit, color }: { label: string; value: string | number; unit?: string; color?: string }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Txt v="label">{label}</Txt>
-      <Row gap={4} style={{ alignItems: 'baseline' }}>
-        <Txt v="h1" color={color} style={{ fontSize: 24 }}>{value}</Txt>
-        {unit ? <Txt v="small">{unit}</Txt> : null}
+      <Txt v="caption">{label}</Txt>
+      <Row gap={3} style={{ alignItems: 'baseline' }}>
+        <Txt v="h2" color={color} style={{ fontSize: 20, fontWeight: font.bold }}>
+          {value}
+        </Txt>
+        {unit ? <Txt v="caption">{unit}</Txt> : null}
       </Row>
     </View>
   );
@@ -277,15 +309,15 @@ export function Stat({ label, value, unit, color }: { label: string; value: stri
 export function Loading() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl }}>
-      <ActivityIndicator color={colors.red} />
+      <ActivityIndicator color={colors.textDim} />
     </View>
   );
 }
 
-export function Empty({ icon = 'sparkles', title, body }: { icon?: IconName; title: string; body?: string }) {
+export function Empty({ icon = 'sparkles-outline', title, body }: { icon?: IconName; title: string; body?: string }) {
   return (
     <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-      <Icon name={icon} size={28} color={colors.textMuted} />
+      <Icon name={icon} size={26} color={colors.textMuted} />
       <Txt v="h3">{title}</Txt>
       {body ? <Txt v="small" style={{ textAlign: 'center' }}>{body}</Txt> : null}
     </Card>
@@ -293,7 +325,7 @@ export function Empty({ icon = 'sparkles', title, body }: { icon?: IconName; tit
 }
 
 export function Divider() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }} />;
+  return <View style={{ height: hairline, backgroundColor: colors.hairline }} />;
 }
 
 export function goBack(fallback: string) {
@@ -304,23 +336,28 @@ export function goBack(fallback: string) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginTop: spacing.sm },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
-  cardAccent: { borderColor: colors.red, backgroundColor: '#120302' },
-  pressed: { opacity: 0.75 },
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingVertical: 14, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
-  btnSmall: { paddingVertical: 8, paddingHorizontal: spacing.md },
-  btnText: { fontWeight: '900', fontSize: 15, letterSpacing: 0.5, textTransform: 'uppercase' },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl * 2, gap: spacing.xl, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.md, marginBottom: -spacing.sm },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingTop: 4 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
+  cardAccent: { borderColor: colors.fillHigh },
+  cardPressed: { backgroundColor: colors.cardHigh },
+  group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, paddingHorizontal: spacing.lg },
+  groupDivider: { height: hairline, backgroundColor: colors.hairline },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: spacing.lg, borderRadius: radius.md },
+  btnSmall: { minHeight: 34, paddingHorizontal: spacing.md, borderRadius: radius.sm, gap: 6 },
+  btnText: { fontFamily, fontWeight: font.semibold, fontSize: 16 },
+  btnTextSmall: { fontSize: 14 },
   iconBtn: { padding: 6 },
-  badge: { position: 'absolute', top: 0, right: 0, backgroundColor: colors.red, borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { color: '#fff', fontSize: 10, fontWeight: '900' },
-  pill: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
-  pillText: { fontSize: 11, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
-  segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 3 },
-  segmentItem: { flex: 1, paddingVertical: 9, paddingHorizontal: 2, alignItems: 'center', borderRadius: radius.sm },
-  segmentActive: { backgroundColor: colors.red },
-  segmentText: { color: colors.textDim, fontWeight: '800', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' },
-  listRow: { paddingVertical: spacing.md },
-  input: { backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.md, paddingVertical: 12, fontSize: 16, fontWeight: '600' },
+  badgeDot: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.bg },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
+  pillDot: { width: 6, height: 6, borderRadius: 3 },
+  pillText: { fontFamily, fontSize: 12, fontWeight: font.medium },
+  segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, padding: 3, borderWidth: hairline, borderColor: colors.border },
+  segmentItem: { flex: 1, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', borderRadius: 9 },
+  segmentActive: { backgroundColor: colors.fillHigh },
+  segmentText: { fontFamily, color: colors.textDim, fontWeight: font.medium, fontSize: 14 },
+  segmentTextActive: { color: colors.text, fontWeight: font.semibold },
+  listRow: { paddingVertical: 13 },
+  input: { fontFamily, backgroundColor: colors.card, borderWidth: hairline, borderColor: colors.border, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 13, fontSize: 16 },
 });

@@ -8,7 +8,7 @@ import { addDays, dowShort, formatShort, relativeDay, startOfWeek, today } from 
 import { formatPace, parseDuration } from '@/lib/format';
 import { RUN_TYPES, RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useQuery } from '@/state';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, radius, spacing } from '@/theme';
 
 type Tab = 'program' | 'runs' | 'macros';
 const TABS: Tab[] = ['program', 'runs', 'macros'];
@@ -59,16 +59,16 @@ function ProgramTab({ clientId }: { clientId: string }) {
         {data.programs.map((p) => {
           const on = programId === p.id;
           return (
-            <Card key={p.id} accent={on} onPress={() => setProgramId(p.id)}>
+            <Card key={p.id} accent={on} onPress={() => setProgramId(p.id)} style={on ? { borderColor: colors.text } : undefined}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Txt v="h3" style={{ flex: 1 }}>{p.name}</Txt>
-                <Icon name={on ? 'radio-button-on' : 'radio-button-off'} color={on ? colors.red : colors.textMuted} />
+                <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? colors.red : colors.textMuted} />
               </Row>
               <Txt v="small">{p.description}</Txt>
               <Row gap={6} style={{ flexWrap: 'wrap' }}>
                 <Pill label={`${p.weeks} weeks`} />
                 {Object.entries(p.schedule).map(([d, tpl]) => (
-                  <Pill key={d} label={`${DAY[Number(d)]}: ${tplName(tpl).split(' — ')[0]}`} color={colors.textDim} />
+                  <Pill key={d} label={`${DAY[Number(d)]} · ${tplName(tpl).split(' — ')[0]}`} />
                 ))}
               </Row>
             </Card>
@@ -80,7 +80,6 @@ function ProgramTab({ clientId }: { clientId: string }) {
       </Section>
       <Button
         label="Assign program"
-        icon="checkmark"
         disabled={!programId}
         onPress={async () => {
           const n = await mutate((r) => r.assignProgram(clientId, programId!, start));
@@ -93,14 +92,13 @@ function ProgramTab({ clientId }: { clientId: string }) {
         <Row gap={spacing.sm} style={{ flexWrap: 'wrap' }}>
           {data.templates.map((x) => (
             <Pressable key={x.id} onPress={() => setSingle((s) => ({ ...s, tpl: x.id }))} style={[styles.chip, single.tpl === x.id && styles.chipOn]}>
-              <Text style={styles.chipText}>{x.name.split(' — ')[0]}</Text>
+              <Text style={[styles.chipText, single.tpl === x.id && styles.chipTextOn]}>{x.name.split(' — ')[0]}</Text>
             </Pressable>
           ))}
         </Row>
         <DateChips value={single.date} onChange={(d) => setSingle((s) => ({ ...s, date: d }))} from={t} days={14} />
         <Button
           variant="secondary"
-          icon="add"
           label="Add workout"
           disabled={!single.tpl}
           onPress={async () => {
@@ -158,7 +156,7 @@ function RunsTab({ clientId }: { clientId: string }) {
           <Field label="Target pace (/km)" value={pace} onChangeText={setPace} placeholder="5:30" style={{ flex: 1 }} />
         </Row>
         <Field label="Session notes" value={notes} onChangeText={setNotes} placeholder={RUN_TYPE_META[type].hint} multiline />
-        <Button label="Assign run" icon="checkmark" onPress={save} />
+        <Button label="Assign run" onPress={save} />
         {msg ? <Txt v="small" color={colors.green}>{msg}</Txt> : null}
       </Section>
       <Section title="Upcoming runs">
@@ -197,7 +195,7 @@ function MacrosTab({ clientId }: { clientId: string }) {
   return (
     <View style={{ gap: spacing.lg }}>
       <Card>
-        <Txt v="label" color={colors.red}>Daily targets</Txt>
+        <Txt v="h3">Daily targets</Txt>
         <Field label="Calories (kcal)" value={form.kcal} onChangeText={(v) => setForm({ ...form, kcal: v })} keyboardType="number-pad" />
         <Row gap={spacing.sm}>
           <Field label="Protein g" value={form.p} onChangeText={(v) => setForm({ ...form, p: v })} keyboardType="number-pad" style={{ flex: 1 }} />
@@ -209,12 +207,11 @@ function MacrosTab({ clientId }: { clientId: string }) {
             Macros = {fromMacros} kcal ({diff >= 0 ? '+' : ''}
             {diff} vs target)
           </Txt>
-          <Button small variant="ghost" label="Use macro kcal" onPress={() => setForm({ ...form, kcal: String(fromMacros) })} />
+          <Button small variant="secondary" label="Use macro kcal" onPress={() => setForm({ ...form, kcal: String(fromMacros) })} />
         </Row>
       </Card>
       <Button
         label="Save macros"
-        icon="checkmark"
         disabled={!n(form.kcal)}
         onPress={async () => {
           await mutate((r) => r.setMacroTargets({ clientId, kcal: n(form.kcal), proteinG: n(form.p), carbsG: n(form.c), fatG: n(form.f), updatedAt: new Date().toISOString() }));
@@ -235,8 +232,8 @@ function DateChips({ value, onChange, from, days }: { value: string; onChange: (
         const on = d === value;
         return (
           <Pressable key={d} onPress={() => onChange(d)} style={[styles.date, on && styles.chipOn]}>
-            <Text style={[styles.dateDow, on && { color: colors.text }]}>{dowShort(d)}</Text>
-            <Text style={styles.dateNum}>{formatShort(d).split(' ')[0]}</Text>
+            <Text style={[styles.dateDow, on && { color: colors.bg }]}>{dowShort(d)}</Text>
+            <Text style={[styles.dateNum, on && { color: colors.bg }]}>{formatShort(d).split(' ')[0]}</Text>
           </Pressable>
         );
       })}
@@ -245,10 +242,11 @@ function DateChips({ value, onChange, from, days }: { value: string; onChange: (
 }
 
 const styles = StyleSheet.create({
-  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.red, borderColor: colors.red },
-  chipText: { color: colors.text, fontWeight: '800', fontSize: 13 },
-  date: { width: 52, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', backgroundColor: colors.surface },
-  dateDow: { color: colors.textDim, fontWeight: '800', fontSize: 11 },
-  dateNum: { color: colors.text, fontWeight: '900', fontSize: 18 },
+  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.fill },
+  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { color: colors.text, fontWeight: font.medium, fontSize: 14, fontFamily },
+  chipTextOn: { color: colors.bg },
+  date: { width: 50, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.card },
+  dateDow: { color: colors.textDim, fontWeight: font.medium, fontSize: 12, fontFamily },
+  dateNum: { color: colors.text, fontWeight: font.semibold, fontSize: 18, fontFamily },
 });
