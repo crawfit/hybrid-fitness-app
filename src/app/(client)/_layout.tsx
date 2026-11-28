@@ -1,11 +1,11 @@
 import { Redirect } from 'expo-router';
-import { BottomTabBar, Tabs } from 'expo-router/tabs';
+import { Tabs } from 'expo-router/tabs';
 import { StyleSheet } from 'react-native';
 
 import { Icon, Loading, type IconName } from '@/components/ui';
-import { ResumeBar } from '@/components/workout/LiveBars';
+import { PillTabBar } from '@/components/PillTabBar';
 import { useSession } from '@/state';
-import { colors, font, fontFamily } from '@/theme';
+import { colors, font, fontFamily, F } from '@/theme';
 
 // [inactive outline, active filled]
 const TABS: { name: string; title: string; icon: [IconName, IconName] }[] = [
@@ -24,19 +24,14 @@ export default function ClientTabs() {
 
   return (
     <Tabs
-      // Resume bar floats above the tab bar while a workout is minimised.
-      tabBar={(props) => (
-        <>
-          <ResumeBar />
-          <BottomTabBar {...props} />
-        </>
-      )}
+      // Floating glass pill (Strava-style); the Resume-workout bar sits above it.
+      tabBar={(props) => <PillTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.red,
         tabBarInactiveTintColor: colors.text,
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
-        tabBarLabelStyle: { fontWeight: font.medium, fontSize: 10, fontFamily },
+        tabBarLabelStyle: { ...F.medium, fontSize: 10 },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       {TABS.map((t) => (

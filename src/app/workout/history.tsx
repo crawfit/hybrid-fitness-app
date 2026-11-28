@@ -10,7 +10,7 @@ import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { prsInLog } from '@/lib/prs';
 import { workoutVolume } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 /** Workout history: newest first, Hevy-style cards. */
 export default function History() {
@@ -76,17 +76,17 @@ function Stat({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  empty: { color: colors.textDim, fontSize: 15, fontFamily, textAlign: 'center', padding: spacing.xl },
+  empty: { color: colors.textDim, fontSize: 15, ...F.regular, textAlign: 'center', padding: spacing.xl },
   card: { borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline, backgroundColor: logColors.surface, padding: spacing.lg, gap: 6 },
-  date: { color: colors.textDim, fontSize: 13, fontFamily },
-  name: { color: colors.text, fontSize: 17, fontWeight: font.bold, fontFamily },
+  date: { color: colors.textDim, fontSize: 13, ...F.regular },
+  name: { color: colors.text, fontSize: 17, ...F.bold },
   stats: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.lg, paddingVertical: 6 },
-  statLabel: { color: colors.textDim, fontSize: 12, fontFamily },
-  statValue: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
+  statLabel: { color: colors.textDim, fontSize: 12, ...F.regular },
+  statValue: { color: colors.text, fontSize: 15, ...F.semibold, fontVariant: ['tabular-nums'] },
   prChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: logColors.prSoft, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginLeft: 'auto' },
-  prText: { color: logColors.pr, fontSize: 12, fontWeight: font.semibold, fontFamily },
+  prText: { color: logColors.pr, fontSize: 12, ...F.semibold },
   exRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
-  exText: { flex: 1, color: colors.text, fontSize: 14, fontFamily },
-  more: { color: colors.textDim, fontSize: 13, fontFamily, marginTop: 2 },
+  exText: { flex: 1, color: colors.text, fontSize: 14, ...F.regular },
+  more: { color: colors.textDim, fontSize: 13, ...F.regular, marginTop: 2 },
 });

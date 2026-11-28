@@ -11,7 +11,7 @@ import { uid as makeId, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { draftOps, getActiveWorkout, liveExercise, previousFor, previousSets, updateWorkout, usePrefs, workoutOps, type LiveSet } from '@/state/workout';
 import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 /**
  * Add Exercise picker. Multi-select, then "Add (N)". With `?replace=<exerciseKey>`
@@ -249,24 +249,24 @@ function CreateExercise({ visible, onClose, onCreated }: { visible: boolean; onC
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
-  navText: { color: logColors.accent, fontSize: 17, fontFamily, paddingHorizontal: spacing.sm },
+  navText: { color: logColors.accent, fontSize: 17, ...F.regular, paddingHorizontal: spacing.sm },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 40, borderRadius: radius.md, backgroundColor: logColors.surface2, ...outline, paddingHorizontal: spacing.md },
-  searchInput: { flex: 1, color: colors.text, fontSize: 16, fontFamily, height: 40 },
+  searchInput: { flex: 1, color: colors.text, fontSize: 16, ...F.regular, height: 40 },
   chips: { flexDirection: 'row', gap: spacing.sm },
   chip: { height: 36, borderRadius: 10, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   chipGrow: { flexGrow: 1, flexBasis: 0 },
-  chipText: { color: colors.text, fontSize: 14, fontWeight: font.semibold, fontFamily },
-  section: { color: colors.textDim, fontSize: 14, fontFamily, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  chipText: { color: colors.text, fontSize: 14, ...F.semibold },
+  section: { color: colors.textDim, fontSize: 14, ...F.regular, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingRight: spacing.lg, height: 60, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   rowOn: { backgroundColor: logColors.accentSoft },
   selBar: { width: 4, alignSelf: 'stretch', backgroundColor: 'transparent', marginRight: spacing.md - 4 },
-  name: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
-  muscle: { color: colors.textDim, fontSize: 13, fontFamily },
+  name: { color: colors.text, fontSize: 16, ...F.semibold },
+  muscle: { color: colors.textDim, fontSize: 13, ...F.regular },
   clearBtn: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
   chartBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  none: { color: colors.textDim, fontSize: 15, fontFamily, textAlign: 'center', padding: spacing.xl },
+  none: { color: colors.textDim, fontSize: 15, ...F.regular, textAlign: 'center', padding: spacing.xl },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, paddingBottom: spacing.xl, backgroundColor: logColors.canvas, borderTopWidth: hairline, borderTopColor: logColors.hairline },
-  formLabel: { color: colors.textDim, fontSize: 13, fontFamily },
+  formLabel: { color: colors.textDim, fontSize: 13, ...F.regular },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

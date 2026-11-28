@@ -15,7 +15,7 @@ export function ProgressView({ clientId }: { clientId: string }) {
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const { data } = useQuery(
     async (r) => ({
-      metrics: await r.listDailyMetrics(clientId, addDays(t, -Number(range)), t),
+      metrics: await r.listDailyMetrics(clientId, addDays(t, -Number(range) * 2), t),
       habits: await r.listHabitLogs(clientId, addDays(t, -400), t),
       workouts: await r.listWorkoutLogs(clientId),
       runs: await r.listRunLogs(clientId),
@@ -25,7 +25,11 @@ export function ProgressView({ clientId }: { clientId: string }) {
   );
   if (!data) return <Loading />;
 
-  const weights = data.metrics.filter((m) => m.weightKg != null).map((m) => ({ label: formatShort(m.date), value: m.weightKg! }));
+  const cut = addDays(t, -Number(range));
+  const weighed = data.metrics.filter((m) => m.weightKg != null);
+  const weights = weighed.filter((m) => m.date >= cut).map((m) => ({ label: formatShort(m.date), value: m.weightKg! }));
+  // previous period of the same length, for the teal comparison line
+  const prior = weighed.filter((m) => m.date < cut).map((m) => ({ value: m.weightKg! }));
   const first = weights[0]?.value;
   const last = weights[weights.length - 1]?.value;
   const start = data.user?.startWeightKg;
@@ -49,7 +53,7 @@ export function ProgressView({ clientId }: { clientId: string }) {
       <Section title="Body weight">
         <Segmented value={range} onChange={setRange} options={[{ value: '30', label: '30 days' }, { value: '90', label: '90 days' }]} />
         <Card>
-          <LineChart data={weights} unit=" kg" />
+          <LineChart data={weights} compare={prior.length > 1 ? prior : undefined} unit=" kg" legend={['This period', 'Previous period']} />
         </Card>
       </Section>
       <Section title="Non-negotiables">

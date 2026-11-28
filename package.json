@@ -13,6 +13,7 @@
     "icons": "node scripts/make-icons.js"
   },
   "dependencies": {
+    "@expo-google-fonts/hanken-grotesk": "^0.4.3",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@supabase/supabase-js": "^2.119.2",
@@ -36,6 +37,8 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@dicebear/collection": "^9.4.2",
+    "@dicebear/core": "^9.4.2",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   }

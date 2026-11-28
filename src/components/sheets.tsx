@@ -7,7 +7,7 @@ import React, { createContext, useContext } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 import { Icon, type IconName } from './ui';
 
 /**
@@ -175,18 +175,18 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: colors.fillHigh, marginTop: 8, marginBottom: 4 },
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline, marginBottom: spacing.md },
   headRight: { position: 'absolute', right: spacing.lg },
-  title: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily },
-  subtitle: { color: colors.textDim, fontSize: 14, fontFamily, marginTop: 2 },
+  title: { color: colors.text, fontSize: 17, ...F.semibold },
+  subtitle: { color: colors.textDim, fontSize: 14, ...F.regular, marginTop: 2 },
   group: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, overflow: 'hidden', marginBottom: spacing.sm },
   action: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52 },
   actionDivider: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   actionIcon: { width: 24, alignItems: 'center' },
-  glyph: { fontSize: 17, fontWeight: font.bold, fontFamily },
-  actionText: { flex: 1, fontSize: 16, fontFamily },
+  glyph: { fontSize: 17, ...F.bold },
+  actionText: { flex: 1, fontSize: 16, ...F.regular },
   dialogWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', padding: spacing.xl },
   dialog: { width: '100%', maxWidth: 340, backgroundColor: logColors.canvas, borderRadius: 16, padding: spacing.xl, borderWidth: 1, borderColor: colors.line },
-  dialogTitle: { color: colors.text, fontSize: 18, fontWeight: font.semibold, textAlign: 'center', fontFamily },
-  dialogMsg: { color: colors.textDim, fontSize: 15, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21, fontFamily },
+  dialogTitle: { color: colors.text, fontSize: 18, ...F.semibold, textAlign: 'center' },
+  dialogMsg: { color: colors.textDim, fontSize: 15, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21, ...F.regular },
   dialogBtn: { height: 46, borderRadius: radius.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
-  dialogBtnText: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
+  dialogBtnText: { color: colors.text, fontSize: 16, ...F.semibold },
 });

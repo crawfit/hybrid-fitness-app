@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
-import { colors, font, fontFamily, spacing } from '@/theme';
+import { colors, font, fontFamily, spacing, F } from '@/theme';
 import { Txt } from './ui';
 
 /** Circular progress ring. `progress` 0..1 (values >1 show full ring in bright red). */
@@ -64,8 +64,8 @@ export function MacroRings({
       {items.map((i) => (
         <View key={i.label} style={{ alignItems: 'center', gap: 6 }}>
           <Ring progress={i.t ? i.v / i.t : 0} size={size} stroke={7} color={i.color}>
-            <Text style={{ color: colors.text, fontWeight: font.bold, fontSize: 16, fontFamily }}>{Math.round(i.v)}</Text>
-            <Text style={{ color: colors.textDim, fontSize: 11, fontWeight: font.medium, fontFamily }}>/ {Math.round(i.t)}{i.unit}</Text>
+            <Text style={{ color: colors.text, ...F.bold, fontSize: 16 }}>{Math.round(i.v)}</Text>
+            <Text style={{ color: colors.textDim, fontSize: 11, ...F.medium }}>/ {Math.round(i.t)}{i.unit}</Text>
           </Ring>
           <Txt v="caption">{i.label}</Txt>
         </View>
@@ -115,11 +115,11 @@ export function BarChart({
             <React.Fragment key={i}>
               <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.red : colors.chart) : colors.border} />
               {d.value > 0 && data.length <= 14 ? (
-                <SvgText fontFamily={fontFamily ?? "System"} x={x + bw / 2} y={chartH - h - 4} fontSize={10} fontWeight="500" fill={colors.textDim} textAnchor="middle">
+                <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={chartH - h - 4} fontSize={10} fill={colors.textDim} textAnchor="middle">
                   {`${Math.round(d.value * 10) / 10}${valueSuffix}`}
                 </SvgText>
               ) : null}
-              <SvgText fontFamily={fontFamily ?? "System"} x={x + bw / 2} y={height - 4} fontSize={10} fontWeight="500" fill={colors.textMuted} textAnchor="middle">
+              <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle">
                 {d.label}
               </SvgText>
             </React.Fragment>
@@ -131,12 +131,32 @@ export function BarChart({
 }
 
 /** Simple line chart with min/max gridlines. */
-export function LineChart({ data, height = 160, unit = '' }: { data: { label: string; value: number }[]; height?: number; unit?: string }) {
+/**
+ * Line + area chart (Strava Progress style): current series in brand red with a
+ * soft red area and point dots; optional comparison series in performance teal.
+ */
+export function LineChart({
+  data,
+  compare,
+  height = 160,
+  unit = '',
+  dots = true,
+  legend,
+}: {
+  data: { label: string; value: number }[];
+  compare?: { value: number }[];
+  height?: number;
+  unit?: string;
+  dots?: boolean;
+  legend?: [string, string];
+}) {
   const { w, onLayout } = useWidth();
   if (data.length < 2) return <Txt v="small">Not enough data yet.</Txt>;
   const vals = data.map((d) => d.value);
-  const min = Math.min(...vals);
-  const max = Math.max(...vals);
+  const cvals = (compare ?? []).map((d) => d.value);
+  const all = [...vals, ...cvals];
+  const min = Math.min(...all);
+  const max = Math.max(...all);
   const pad = Math.max(0.5, (max - min) * 0.15);
   const lo = min - pad;
   const hi = max + pad;
@@ -144,35 +164,58 @@ export function LineChart({ data, height = 160, unit = '' }: { data: { label: st
   const padB = 18;
   const iw = w - padL - 8;
   const ih = height - padB - 8;
-  const x = (i: number) => padL + (i / (data.length - 1)) * iw;
+  const x = (i: number, n = data.length) => padL + (i / (n - 1)) * iw;
   const y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * ih;
   const d = data.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const area = `${d} L${x(data.length - 1)},${8 + ih} L${x(0)},${8 + ih} Z`;
+  const cd = cvals.length > 1 ? cvals.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i, cvals.length).toFixed(1)},${y(v).toFixed(1)}`).join(' ') : null;
   const ticks = [hi - pad, (hi + lo) / 2, lo + pad];
   const labelEvery = Math.ceil(data.length / 5);
+  const dotEvery = Math.max(1, Math.ceil(data.length / 12));
   return (
-    <View onLayout={onLayout}>
+    <View onLayout={onLayout} style={{ gap: 8 }}>
+      {legend ? (
+        <View style={{ flexDirection: 'row', gap: 16 }}>
+          <LegendDot color={colors.red} label={legend[0]} />
+          {cd ? <LegendDot color={colors.performance} label={legend[1]} /> : null}
+        </View>
+      ) : null}
       <Svg width={w} height={height}>
         {ticks.map((t, i) => (
           <React.Fragment key={i}>
             <Line x1={padL} x2={w - 8} y1={y(t)} y2={y(t)} stroke={colors.hairline} strokeWidth={1} />
-            <SvgText fontFamily={fontFamily ?? "System"} x={padL - 6} y={y(t) + 3} fontSize={10} fill={colors.textMuted} textAnchor="end" fontWeight="500">
+            <SvgText fontFamily={F.medium.fontFamily} x={padL - 6} y={y(t) + 3} fontSize={10} fill={colors.textMuted} textAnchor="end">
               {`${t.toFixed(1)}`}
             </SvgText>
           </React.Fragment>
         ))}
-        <Path d={area} fill={colors.text} opacity={0.05} />
-        <Path d={d} stroke={colors.text} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={4.5} fill={colors.red} stroke={colors.bg} strokeWidth={2} />
+        <Path d={area} fill={colors.red} opacity={0.18} />
+        {cd ? <Path d={cd} stroke={colors.performance} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
+        <Path d={d} stroke={colors.red} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        {dots
+          ? data.map((p, i) =>
+              i % dotEvery === 0 && i !== data.length - 1 ? <Circle key={i} cx={x(i)} cy={y(p.value)} r={3} fill={colors.bg} stroke={colors.red} strokeWidth={1.8} /> : null,
+            )
+          : null}
+        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={5.5} fill={colors.red} stroke={colors.bg} strokeWidth={2} />
         {data.map((p, i) =>
           (i % labelEvery === 0 && data.length - 1 - i >= labelEvery / 2) || i === data.length - 1 ? (
-            <SvgText fontFamily={fontFamily ?? "System"} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle" fontWeight="500">
+            <SvgText fontFamily={F.medium.fontFamily} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle">
               {p.label}
             </SvgText>
           ) : null,
         )}
       </Svg>
-      
+      {unit ? null : null}
+    </View>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+      <Txt v="caption">{label}</Txt>
     </View>
   );
 }
@@ -199,7 +242,7 @@ export function CalendarGrid({
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row' }}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, fontWeight: font.medium, fontSize: 12, fontFamily }}>
+          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, ...F.medium, fontSize: 12 }}>
             {d}
           </Text>
         ))}
@@ -223,7 +266,7 @@ export function CalendarGrid({
                     borderWidth: isToday ? 2 : s === 'partial' ? 1 : 0,
                     borderColor: isToday ? colors.text : colors.textDim,
                   }}>
-                  <Text style={{ color: s === 'future' ? colors.textMuted : colors.text, fontWeight: font.semibold, fontSize: 13, fontFamily }}>{d}</Text>
+                  <Text style={{ color: s === 'future' ? colors.textMuted : colors.text, ...F.semibold, fontSize: 13 }}>{d}</Text>
                 </View>
               </View>
             );

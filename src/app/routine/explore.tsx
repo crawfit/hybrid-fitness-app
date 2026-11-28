@@ -9,7 +9,7 @@ import { RoutineCard } from '@/components/workout/RoutineCard';
 import type { WorkoutTemplate } from '@/data';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, fontFamily, logColors, spacing } from '@/theme';
+import { colors, fontFamily, logColors, spacing, F } from '@/theme';
 
 /** Explore: Coach AJ's routine library. Start one, or save a copy to My Routines. */
 export default function Explore() {
@@ -51,6 +51,6 @@ export default function Explore() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  sub: { color: colors.textDim, fontSize: 15, lineHeight: 21, fontFamily },
-  saved: { color: logColors.done, fontSize: 14, fontFamily },
+  sub: { color: colors.textDim, fontSize: 15, lineHeight: 21, ...F.regular },
+  saved: { color: logColors.done, fontSize: 14, ...F.regular },
 });

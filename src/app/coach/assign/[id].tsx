@@ -8,7 +8,7 @@ import { addDays, dowShort, formatShort, relativeDay, startOfWeek, today } from 
 import { formatPace, parseDuration } from '@/lib/format';
 import { RUN_TYPES, RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useQuery } from '@/state';
-import { colors, font, fontFamily, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, radius, spacing, outline, F } from '@/theme';
 
 type Tab = 'program' | 'runs' | 'macros';
 const TABS: Tab[] = ['program', 'runs', 'macros'];
@@ -24,6 +24,7 @@ export default function Assign() {
   return (
     <Screen stackTitle={user ? `Assign · ${user.name.split(' ')[0]}` : 'Assign'}>
       <Segmented
+        underline
         value={tab}
         onChange={(t) => {
           setTab(t);
@@ -244,9 +245,9 @@ function DateChips({ value, onChange, from, days }: { value: string; onChange: (
 const styles = StyleSheet.create({
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.fill, ...outline },
   chipOn: { backgroundColor: colors.text, borderColor: colors.text },
-  chipText: { color: colors.text, fontWeight: font.medium, fontSize: 14, fontFamily },
+  chipText: { color: colors.text, ...F.medium, fontSize: 14 },
   chipTextOn: { color: colors.bg },
   date: { width: 50, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line },
-  dateDow: { color: colors.textDim, fontWeight: font.medium, fontSize: 12, fontFamily },
-  dateNum: { color: colors.text, fontWeight: font.semibold, fontSize: 18, fontFamily },
+  dateDow: { color: colors.textDim, ...F.medium, fontSize: 12 },
+  dateNum: { color: colors.text, ...F.semibold, fontSize: 18 },
 });

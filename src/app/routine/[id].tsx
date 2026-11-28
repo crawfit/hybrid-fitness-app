@@ -11,7 +11,7 @@ import type { Exercise } from '@/data';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { draftFromRoutine, draftOps, routineFromDraft, setRoutineDraft, updateRoutineDraft, useRoutineDraft, type LiveExercise } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 const NO_PREV: never[] = [];
 
@@ -169,15 +169,15 @@ export default function RoutineEditor() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   navBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  navText: { color: logColors.accent, fontSize: 17, fontFamily },
+  navText: { color: logColors.accent, fontSize: 17, ...F.regular },
   saveBtn: { backgroundColor: logColors.accent, borderRadius: 9, minHeight: 34, paddingHorizontal: 16, marginRight: spacing.sm },
-  saveText: { color: colors.text, fontSize: 15, fontWeight: font.bold, fontFamily },
+  saveText: { color: colors.text, fontSize: 15, ...F.bold },
   scroll: { paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  title: { color: colors.text, fontSize: 24, fontWeight: font.bold, fontFamily, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: logColors.hairline, outlineStyle: 'none' } as object,
+  title: { color: colors.text, fontSize: 24, ...F.bold, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: logColors.hairline, outlineStyle: 'none' } as object,
   folderBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: logColors.surface2, ...outline },
-  folderText: { color: colors.textDim, fontSize: 14, fontFamily },
+  folderText: { color: colors.textDim, fontSize: 14, ...F.regular },
   emptyWrap: { alignItems: 'center', gap: spacing.md, paddingTop: 48, paddingHorizontal: spacing.xl },
-  empty: { color: colors.textDim, fontSize: 15, fontFamily, textAlign: 'center' },
+  empty: { color: colors.textDim, fontSize: 15, ...F.regular, textAlign: 'center' },
   blockSep: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline, paddingBottom: spacing.sm },
 });
