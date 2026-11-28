@@ -3,7 +3,7 @@
  * - Navigations are network-first, falling back to the cached app shell.
  * Bump CACHE when changing this file's logic.
  */
-const CACHE = 'hybrid-fitness-v1';
+const CACHE = 'hybrid-fitness-v2';
 const scope = self.registration.scope; // e.g. https://user.github.io/hybrid-fitness-app/
 
 self.addEventListener('install', (e) => {

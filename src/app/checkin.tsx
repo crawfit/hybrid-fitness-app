@@ -41,8 +41,8 @@ export default function CheckInScreen() {
   return (
     <Screen stackTitle="Weekly check-in">
       {sent || submittedToday ? (
-        <Card accent style={{ alignItems: 'center' }}>
-          <Icon name="checkmark-circle" size={44} color={colors.green} />
+        <Card style={{ alignItems: 'center' }}>
+          <Icon name="checkmark-circle" size={40} color={colors.text} />
           <Txt v="h2">Check-in sent to AJ</Txt>
           <Txt v="small" style={{ textAlign: 'center' }}>You'll get a reply in your notifications, usually within 24h.</Txt>
         </Card>
@@ -53,20 +53,20 @@ export default function CheckInScreen() {
             <Row gap={spacing.sm}>
               {POSES.map((p, i) => (
                 <Pressable key={p} onPress={() => setPhotos((ph) => ph.map((v, j) => (j === i ? !v : v)))} style={[styles.photo, photos[i] && styles.photoOn]}>
-                  <Icon name={photos[i] ? 'checkmark-circle' : 'camera'} size={28} color={photos[i] ? colors.green : colors.textMuted} />
-                  <Txt v="label">{p}</Txt>
+                  <Icon name={photos[i] ? 'checkmark-circle' : 'camera-outline'} size={26} color={photos[i] ? colors.text : colors.textMuted} />
+                  <Txt v="caption">{p}</Txt>
                 </Pressable>
               ))}
             </Row>
-            <Txt v="small">Photo upload is a placeholder for now (Supabase Storage + expo-image-picker next). Tap to mark as taken.</Txt>
+            <Txt v="caption">Photo upload is a placeholder for now (Supabase Storage + expo-image-picker next). Tap to mark as taken.</Txt>
           </Section>
           <Section title="Questions">
             {CHECKIN_QUESTIONS.map((q, i) => (
               <Field key={q} label={q} value={answers[i]} onChangeText={(t) => setAnswers((a) => a.map((v, j) => (j === i ? t : v)))} multiline />
             ))}
           </Section>
-          {err ? <Txt v="small" color={colors.redBright}>{err}</Txt> : null}
-          <Button label="Submit check-in" icon="send" onPress={submit} />
+          {err ? <Txt v="small" color={colors.red}>{err}</Txt> : null}
+          <Button label="Submit check-in" onPress={submit} />
         </>
       )}
 
@@ -75,16 +75,16 @@ export default function CheckInScreen() {
           <Card key={c.id}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Txt v="h3">{formatDay(c.date)}</Txt>
-              <Txt v="h3" color={colors.red}>{c.weightKg} kg</Txt>
+              <Txt v="h3">{c.weightKg} kg</Txt>
             </Row>
-            <Txt v="small">{c.photoCount} photos · energy {c.answers[0]?.answer || '–'}/10</Txt>
+            <Txt v="caption">{c.photoCount} photos · energy {c.answers[0]?.answer || '–'}/10</Txt>
             {c.coachReply ? (
               <View style={styles.reply}>
-                <Txt v="label" color={colors.red}>AJ replied</Txt>
+                <Txt v="caption">Reply from AJ</Txt>
                 <Txt v="body">{c.coachReply}</Txt>
               </View>
             ) : (
-              <Txt v="small">Awaiting coach reply</Txt>
+              <Txt v="caption">Awaiting coach reply</Txt>
             )}
           </Card>
         ))}
@@ -94,7 +94,7 @@ export default function CheckInScreen() {
 }
 
 const styles = StyleSheet.create({
-  photo: { flex: 1, aspectRatio: 0.75, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.surface },
-  photoOn: { borderColor: colors.green, borderStyle: 'solid' },
-  reply: { borderLeftWidth: 3, borderLeftColor: colors.red, paddingLeft: spacing.sm, gap: 2 },
+  photo: { flex: 1, aspectRatio: 0.75, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.card },
+  photoOn: { borderColor: colors.fillHigh, borderStyle: 'solid', backgroundColor: colors.cardHigh },
+  reply: { backgroundColor: colors.cardHigh, borderRadius: radius.sm, padding: spacing.md, gap: 4 },
 });

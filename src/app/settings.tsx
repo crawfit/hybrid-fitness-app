@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { Avatar, Button, Card, Divider, Loading, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
+import { Avatar, Button, Card, ListGroup, Loading, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { backend, type Settings } from '@/data';
 import { COACH_ID, DEFAULT_CLIENT_ID } from '@/data/mock/catalog';
 import { invalidate, mutate, useQuery, useSession, useUserId } from '@/state';
@@ -33,23 +33,19 @@ export default function SettingsScreen() {
       </Card>
 
       <Section title="Notifications">
-        <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
+        <ListGroup>
           <ToggleRow icon="barbell-outline" label="Workout reminders" hint="Morning nudge on training days" value={s.workoutReminders} onChange={(v) => set({ workoutReminders: v })} />
-          <Divider />
           <ToggleRow icon="checkbox-outline" label="Non-negotiable reminders" hint="8 pm if habits are unticked" value={s.habitReminders} onChange={(v) => set({ habitReminders: v })} />
-          <Divider />
           <ToggleRow icon="clipboard-outline" label="Check-in reminders" hint="Sundays" value={s.checkInReminders} onChange={(v) => set({ checkInReminders: v })} />
-          <Divider />
           <ToggleRow icon="chatbubble-outline" label="Coach messages" value={s.coachMessages} onChange={(v) => set({ coachMessages: v })} />
-          <Divider />
           <ToggleRow icon="trophy-outline" label="Leaderboard updates" value={s.leaderboardUpdates} onChange={(v) => set({ leaderboardUpdates: v })} />
-        </Card>
+        </ListGroup>
       </Section>
 
       <Section title="Privacy">
-        <Card style={{ paddingVertical: spacing.xs }}>
+        <ListGroup>
           <ToggleRow icon="eye-off-outline" label="Hide me from leaderboard" value={s.leaderboardOptOut} onChange={(v) => set({ leaderboardOptOut: v })} />
-        </Card>
+        </ListGroup>
       </Section>
 
       <Section title="Units">
@@ -57,22 +53,20 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Demo">
-        <Button variant="secondary" icon="swap-horizontal" label={isCoach ? 'Switch to client view' : 'Switch to coach mode'} onPress={switchRole} />
+        <Button variant="secondary" label={isCoach ? 'Switch to client view' : 'Switch to coach mode'} onPress={switchRole} />
         <Button
           variant="secondary"
-          icon="refresh"
           label="Reset demo data"
           onPress={async () => {
             await mutate((r) => r.resetDemoData());
             invalidate();
           }}
         />
-        <Txt v="small">Data backend: {backend}. Demo data lives on this device only.</Txt>
+        <Txt v="caption">Data backend: {backend}. Demo data lives on this device only.</Txt>
       </Section>
 
       <Button
         variant="danger"
-        icon="log-out-outline"
         label="Sign out"
         onPress={async () => {
           await signOut();

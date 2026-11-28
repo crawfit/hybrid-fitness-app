@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MacroRings, ProgressBar } from '@/components/charts';
-import { Button, Card, Icon, IconButton, Loading, Pill, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
-import { formatDay } from '@/lib/dates';
+import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Section, Thumb, Txt, type IconName } from '@/components/ui';
+import { parseISODate } from '@/lib/dates';
 import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, spacing } from '@/theme';
+
+const LONG_DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function Today() {
   const uid = useUserId();
@@ -21,45 +23,49 @@ export default function Today() {
 
   return (
     <Screen
-      title={formatDay(data.today).toUpperCase()}
-      subtitle={challenge?.name ?? 'Hybrid Fitness'}
+      title="Today"
+      subtitle={LONG_DATE.format(parseISODate(data.today))}
       right={
-        <Row gap={2}>
+        <>
           <IconButton name="notifications-outline" badge={data.unread} onPress={() => router.push('/notifications')} />
           <IconButton name="settings-outline" onPress={() => router.push('/settings')} />
-        </Row>
+        </>
       }>
-      {/* Day X of N counter */}
+      {/* Day X of N */}
       {challenge ? (
-        <Card accent style={{ gap: spacing.md }}>
+        <Card style={{ gap: spacing.lg }}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View>
-              <Txt v="label" color={colors.red}>{challenge.name} challenge</Txt>
-              <Row gap={8} style={{ alignItems: 'baseline' }}>
-                <Text style={styles.dayLabel}>DAY</Text>
-                <Text style={styles.dayNum}>{day}</Text>
-                <Text style={styles.dayOf}>/ {challenge.lengthDays}</Text>
+            <View style={{ gap: 2 }}>
+              <Txt v="caption">{challenge.name} challenge</Txt>
+              <Row gap={6} style={{ alignItems: 'baseline' }}>
+                <Text style={styles.day}>Day {day}</Text>
+                <Text style={styles.dayOf}>of {challenge.lengthDays}</Text>
               </Row>
             </View>
-            <Pressable onPress={() => router.push('/share')} style={styles.shareBtn}>
-              <Icon name="share-social" size={18} color={colors.text} />
-            </Pressable>
+            <View style={styles.streak}>
+              <Icon name="flame" size={16} color={colors.red} />
+              <Text style={styles.streakNum}>{streak}</Text>
+            </View>
           </Row>
-          <ProgressBar progress={day / challenge.lengthDays} />
+          <ProgressBar progress={day / challenge.lengthDays} height={4} />
           <Row style={{ justifyContent: 'space-between' }}>
-            <Row gap={6}>
-              <Icon name="flame" color={colors.red} size={18} />
-              <Txt v="h3">{streak} day streak</Txt>
-            </Row>
-            <Txt v="small">{challenge.lengthDays - day} days to go</Txt>
+            <Txt v="caption">
+              {streak}-day streak · {challenge.lengthDays - day} days to go
+            </Txt>
+            <Pressable onPress={() => router.push('/share')} hitSlop={10}>
+              <Row gap={4}>
+                <Icon name="share-outline" size={15} color={colors.textDim} />
+                <Txt v="caption">Share</Txt>
+              </Row>
+            </Pressable>
           </Row>
         </Card>
       ) : null}
 
       {/* Non-negotiables */}
-      <Section title={`Daily non-negotiables · ${done}/${habits.length}`}>
-        <Card style={{ gap: 0, paddingVertical: spacing.sm }}>
-          {habits.map((h, i) => {
+      <Section title="Non-negotiables" action={`${done} of ${habits.length}`}>
+        <ListGroup>
+          {habits.map((h) => {
             const on = completed.includes(h.id);
             return (
               <Pressable
@@ -67,19 +73,23 @@ export default function Today() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
                 onPress={() => mutate((r) => r.toggleHabit(uid, data.today, h.id))}
-                style={[styles.habit, i < habits.length - 1 && styles.habitBorder]}>
-                <View style={[styles.check, on && styles.checkOn]}>{on ? <Icon name="checkmark" size={18} color="#fff" /> : null}</View>
-                <Icon name={h.icon as IconName} size={18} color={on ? colors.red : colors.textMuted} />
-                <Txt v="h3" style={[{ flex: 1 }, on && { color: colors.textDim, textDecorationLine: 'line-through' }]}>{h.label}</Txt>
+                style={({ pressed }) => [styles.habit, pressed && { opacity: 0.6 }]}>
+                <View style={[styles.check, on && styles.checkOn]}>{on ? <Icon name="checkmark" size={16} color={colors.text} /> : null}</View>
+                <Txt v="body" style={{ flex: 1 }} color={on ? colors.textDim : colors.text}>
+                  {h.label}
+                </Txt>
+                <Icon name={`${h.icon}-outline` as IconName} size={18} color={colors.textMuted} />
               </Pressable>
             );
           })}
-        </Card>
+        </ListGroup>
         {allDone ? (
-          <Card style={{ borderColor: colors.green }}>
-            <Row>
-              <Icon name="trophy" color={colors.green} />
-              <Txt v="h3" style={{ flex: 1 }}>ALL-IN today. Day {day} locked.</Txt>
+          <Card>
+            <Row gap={spacing.md}>
+              <Icon name="checkmark-circle" color={colors.red} size={22} />
+              <Txt v="h3" style={{ flex: 1 }}>
+                All five done. Day {day} locked in.
+              </Txt>
               <Button small label="Share" variant="secondary" onPress={() => router.push('/share')} />
             </Row>
           </Card>
@@ -87,34 +97,42 @@ export default function Today() {
       </Section>
 
       {/* Training */}
-      <Section title="Today's training">
+      <Section title="Training">
         {workout?.template ? (
           <Card onPress={() => router.push(workout.completedLogId ? `/workout/complete?log=${workout.completedLogId}` : `/workout/${workout.id}`)}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Pill label="Lift" />
-              {workout.completedLogId ? <Pill label="Done" color={colors.green} filled /> : <Txt v="small">~{workout.template.estMinutes} min</Txt>}
+            <Row gap={spacing.md}>
+              <Thumb icon="barbell-outline" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="h3">{workout.template.name}</Txt>
+                <Txt v="small">
+                  {workout.template.exercises.length} exercises · ~{workout.template.estMinutes} min
+                </Txt>
+              </View>
+              {workout.completedLogId ? <Done /> : <Icon name="chevron-forward" size={18} color={colors.textMuted} />}
             </Row>
-            <Txt v="h2">{workout.template.name}</Txt>
-            <Txt v="small">{workout.template.exercises.length} exercises · {workout.template.focus}</Txt>
-            {!workout.completedLogId ? <Button label="Start workout" icon="play" onPress={() => router.push(`/workout/${workout.id}`)} /> : null}
+            {!workout.completedLogId ? <Button label="Start workout" onPress={() => router.push(`/workout/${workout.id}`)} /> : null}
           </Card>
         ) : null}
         {run ? (
           <Card onPress={() => router.push(`/run-log?assigned=${run.id}`)}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Pill label={RUN_TYPE_META[run.type].label} color={RUN_TYPE_META[run.type].color} />
-              {run.completedRunId ? <Pill label="Done" color={colors.green} filled /> : null}
+            <Row gap={spacing.md}>
+              <Thumb icon="walk-outline" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="h3">{RUN_TYPE_META[run.type].label} run</Txt>
+                <Txt v="small">
+                  {run.targetKm} km · {formatPace(run.targetPaceSec)} /km target
+                </Txt>
+              </View>
+              {run.completedRunId ? <Done /> : <Icon name="chevron-forward" size={18} color={colors.textMuted} />}
             </Row>
-            <Txt v="h2">{run.targetKm} km @ {formatPace(run.targetPaceSec)}/km</Txt>
             {run.notes ? <Txt v="small">{run.notes}</Txt> : null}
-            {!run.completedRunId ? <Button label="Log run" variant="secondary" icon="add" onPress={() => router.push(`/run-log?assigned=${run.id}`)} /> : null}
           </Card>
         ) : null}
         {!workout && !run ? (
           <Card>
-            <Row>
-              <Icon name="bed" color={colors.textDim} />
-              <View style={{ flex: 1 }}>
+            <Row gap={spacing.md}>
+              <Thumb icon="bed-outline" />
+              <View style={{ flex: 1, gap: 2 }}>
                 <Txt v="h3">Rest day</Txt>
                 <Txt v="small">Walk, mobility, sleep. Non-negotiables still count.</Txt>
               </View>
@@ -123,43 +141,38 @@ export default function Today() {
         ) : null}
       </Section>
 
-      {/* Macros */}
       {targets ? (
-        <Section title="Macros" action="Log food" onAction={() => router.push('/food')}>
+        <Section title="Nutrition" action="Log food" onAction={() => router.push('/food')}>
           <Card onPress={() => router.push('/food')}>
-            <MacroRings totals={totals} targets={targets} size={70} />
+            <MacroRings totals={totals} targets={targets} size={68} />
           </Card>
         </Section>
       ) : null}
 
-      <Section title="Check-in & progress">
-        <Row gap={spacing.sm}>
-          <QuickTile icon="clipboard" label="Weekly check-in" onPress={() => router.push('/checkin')} />
-          <QuickTile icon="trending-down" label="Progress" onPress={() => router.push('/progress')} />
-          <QuickTile icon="timer" label="Timer" onPress={() => router.push('/timer')} />
-        </Row>
-      </Section>
+      <ListGroup>
+        <ListRow icon="clipboard-outline" label="Weekly check-in" onPress={() => router.push('/checkin')} />
+        <ListRow icon="stats-chart-outline" label="Progress" onPress={() => router.push('/progress')} />
+        <ListRow icon="timer-outline" label="Interval timer" onPress={() => router.push('/timer')} />
+      </ListGroup>
     </Screen>
   );
 }
 
-function QuickTile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function Done() {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} color={colors.red} size={22} />
-      <Txt v="label" style={{ textAlign: 'center', color: colors.text }}>{label}</Txt>
-    </Pressable>
+    <Row gap={4}>
+      <Icon name="checkmark-circle" size={18} color={colors.green} />
+      <Txt v="caption" color={colors.textDim}>Done</Txt>
+    </Row>
   );
 }
 
 const styles = StyleSheet.create({
-  dayLabel: { color: colors.text, fontSize: 22, fontWeight: '900' },
-  dayNum: { color: colors.red, fontSize: 64, fontWeight: '900', letterSpacing: -2, lineHeight: 68 },
-  dayOf: { color: colors.textDim, fontSize: 22, fontWeight: '900' },
-  shareBtn: { backgroundColor: colors.surfaceHigh, borderRadius: radius.pill, padding: 10 },
+  day: { color: colors.text, fontSize: 40, fontWeight: font.bold, letterSpacing: -1, fontFamily },
+  dayOf: { color: colors.textDim, fontSize: 20, fontWeight: font.medium, fontFamily },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.fill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  streakNum: { color: colors.text, fontWeight: font.semibold, fontSize: 15, fontFamily },
   habit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
-  habitBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  check: { width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.red, borderColor: colors.red },
-  tile: { flex: 1, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', gap: spacing.sm, minHeight: 88, justifyContent: 'center' },
 });

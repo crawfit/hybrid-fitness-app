@@ -6,7 +6,7 @@ export const RUN_TYPE_META: Record<RunType, { label: string; color: string; hint
   threshold: { label: 'Threshold', color: colors.red, hint: 'Comfortably hard, ~1h race pace' },
   long: { label: 'Long', color: colors.blue, hint: 'Aerobic endurance, fuel it' },
   intervals: { label: 'Intervals', color: colors.amber, hint: 'Short reps, full focus' },
-  race: { label: 'Race', color: '#EC4899', hint: 'Send it' },
+  race: { label: 'Race', color: colors.fat, hint: 'Send it' },
 };
 
 export const RUN_TYPES = Object.keys(RUN_TYPE_META) as RunType[];

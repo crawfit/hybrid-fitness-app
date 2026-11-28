@@ -60,7 +60,14 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 
 - Dates are local `YYYY-MM-DD` strings (`ISODate`). Use the helpers in `lib/dates.ts`; never `new Date('YYYY-MM-DD')` (that parses as UTC).
 - Units are stored metric (kg, km, seconds; pace is seconds per km). Format only at the edge (`lib/format.ts`).
-- Styling: colors, spacing and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`…). The look is a black background, red (`colors.red`) accents, and heavy/black weights with uppercase labels.
+- Styling: colors, spacing, radius and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `ListGroup`, `ListRow`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`, `Thumb`…).
+- Visual direction (Hevy / Everfit-like, premium and quiet):
+  - Black and white. Surfaces: `bg` #000, `card` #1A1A1A, `fill` #2C2C2E for secondary buttons, chips and inputs. Hairline dividers, subtle borders; no glows, gradients or heavy shadows.
+  - **One red accent (`colors.red` #FF3B30), used sparingly:** the primary CTA, completed checks, the challenge progress bar, the active-timer number, streak/PR highlights, and problem flags. Don't use it for section headers, links, card borders or large fills.
+  - Text: white primary, `textDim` (#8E8E93) secondary. Sentence case everywhere: no uppercase labels and no letter-spaced caps. Weights 400/500/600/700 only. Use the system font (SF Pro / Roboto).
+  - Large left-aligned screen titles (`Screen title`). Lists use inset-grouped `ListGroup` rows rather than a stack of cards.
+  - Icons are Ionicons, `-outline` variants by default and filled for active states. No emoji in the UI.
+  - Status colors (`green` done, `amber`, `blue`/`fat` data viz) only as small dots, icons or chart series.
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.

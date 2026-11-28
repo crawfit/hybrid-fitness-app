@@ -5,7 +5,7 @@ import { Ring } from '@/components/charts';
 import { Button, Card, Row, Screen, Segmented, Txt } from '@/components/ui';
 import { formatDuration } from '@/lib/format';
 import { useTicker } from '@/lib/useTicker';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, radius, spacing } from '@/theme';
 
 type Mode = 'interval' | 'rest';
 
@@ -24,7 +24,8 @@ function buildPhases(work: number, rest: number, rounds: number): Phase[] {
   return p;
 }
 
-const PHASE_COLOR = { prep: colors.amber, work: colors.red, rest: colors.green, done: colors.text };
+const PHASE_COLOR = { prep: colors.textDim, work: colors.red, rest: colors.text, done: colors.text };
+const PHASE_LABEL = { prep: 'Get ready', work: 'Work', rest: 'Rest', done: 'Done' };
 
 /** Interval timer (work/rest/rounds — EMOMs, run reps, Hyrox stations) + simple rest timer. */
 export default function Timer() {
@@ -105,25 +106,25 @@ export default function Timer() {
       />
 
       <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
-        <Ring progress={idle ? 0 : finished ? 1 : 1 - left / phaseTotal} size={260} stroke={14} color={color}>
-          <Txt v="label" color={color}>{finished ? 'Done' : idle ? 'Ready' : kind === 'prep' ? 'Get ready' : kind}</Txt>
+        <Ring progress={idle ? 0 : finished ? 1 : 1 - left / phaseTotal} size={260} stroke={6} color={color}>
+          <Txt v="label" color={idle ? colors.textDim : color}>{idle ? 'Ready' : PHASE_LABEL[kind]}</Txt>
           <Text style={[styles.big, { color: colors.text }]}>{formatDuration(Math.ceil(display))}</Text>
-          {mode === 'interval' ? <Txt v="h3">Round {Math.max(1, current.round)}/{rounds}</Txt> : null}
+          {mode === 'interval' ? <Txt v="small">Round {Math.max(1, current.round)} of {rounds}</Txt> : null}
         </Ring>
-        <Txt v="small">Total {formatDuration(total)} · elapsed {formatDuration(Math.min(total, elapsed))}</Txt>
+        <Txt v="caption">Total {formatDuration(total)} · elapsed {formatDuration(Math.min(total, elapsed))}</Txt>
       </View>
 
       <Row gap={spacing.sm}>
         {running ? (
-          <Button style={{ flex: 1 }} label="Pause" icon="pause" variant="secondary" onPress={pause} />
+          <Button style={{ flex: 1 }} label="Pause" variant="secondary" onPress={pause} />
         ) : (
-          <Button style={{ flex: 1 }} label={idle || finished ? 'Start' : 'Resume'} icon="play" onPress={start} />
+          <Button style={{ flex: 1 }} label={idle || finished ? 'Start' : 'Resume'} onPress={start} />
         )}
-        <Button style={{ flex: 1 }} label="Reset" icon="refresh" variant="secondary" onPress={reset} />
+        <Button style={{ flex: 1 }} label="Reset" variant="secondary" onPress={reset} />
       </Row>
 
       {mode === 'interval' ? (
-        <Card>
+        <Card style={{ gap: spacing.lg }}>
           <Stepper label="Work" value={work} step={5} min={5} onChange={setWork} fmt={formatDuration} disabled={!idle} />
           <Stepper label="Rest" value={rest} step={5} min={0} onChange={setRest} fmt={formatDuration} disabled={!idle} />
           <Stepper label="Rounds" value={rounds} step={1} min={1} onChange={setRounds} disabled={!idle} />
@@ -144,7 +145,7 @@ export default function Timer() {
 function Stepper({ label, value, step, min, onChange, fmt = String, disabled }: { label: string; value: number; step: number; min: number; onChange: (v: number) => void; fmt?: (n: number) => string; disabled?: boolean }) {
   return (
     <Row style={{ justifyContent: 'space-between', opacity: disabled ? 0.5 : 1 }}>
-      <Txt v="h3">{label}</Txt>
+      <Txt v="body">{label}</Txt>
       <Row gap={spacing.md}>
         <Pressable disabled={disabled} onPress={() => onChange(Math.max(min, value - step))} style={styles.step}>
           <Text style={styles.stepText}>−</Text>
@@ -159,11 +160,11 @@ function Stepper({ label, value, step, min, onChange, fmt = String, disabled }: 
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 64, fontWeight: '900', fontVariant: ['tabular-nums'], letterSpacing: -2 },
-  step: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
-  stepText: { color: colors.text, fontSize: 22, fontWeight: '900' },
-  stepVal: { color: colors.text, fontSize: 18, fontWeight: '900', minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  preset: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexGrow: 1, alignItems: 'center' },
-  presetOn: { borderColor: colors.red, backgroundColor: colors.redDim },
-  presetText: { color: colors.text, fontWeight: '900', fontSize: 16 },
+  big: { fontSize: 64, fontWeight: font.semibold, fontVariant: ['tabular-nums'], letterSpacing: -1.5, fontFamily },
+  step: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  stepText: { color: colors.text, fontSize: 20, fontWeight: font.medium, fontFamily },
+  stepVal: { color: colors.text, fontSize: 17, fontWeight: font.semibold, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'], fontFamily },
+  preset: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.card, flexGrow: 1, flexBasis: '30%', alignItems: 'center' },
+  presetOn: { backgroundColor: colors.fillHigh },
+  presetText: { color: colors.text, fontWeight: font.semibold, fontSize: 16, fontFamily },
 });

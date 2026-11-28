@@ -1,17 +1,17 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Card, Empty, Icon, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
+import { Empty, Icon, ListGroup, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
 import type { AppNotification } from '@/data';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 const ICON: Record<AppNotification['kind'], IconName> = {
-  coach: 'chatbubble-ellipses',
-  workout: 'barbell',
-  habit: 'checkbox',
-  checkin: 'clipboard',
-  rank: 'trophy',
+  coach: 'chatbubble-ellipses-outline',
+  workout: 'barbell-outline',
+  habit: 'checkbox-outline',
+  checkin: 'clipboard-outline',
+  rank: 'trophy-outline',
 };
 
 function ago(iso: string) {
@@ -25,7 +25,7 @@ export default function Notifications() {
   const uid = useUserId();
   const { data } = useQuery((r) => r.listNotifications(uid), [uid]);
 
-  // Mark as read shortly after opening so unread styling is visible first.
+  // Mark as read shortly after opening so unread state is visible first.
   useEffect(() => {
     const h = setTimeout(() => mutate((r) => r.markNotificationsRead(uid)), 1500);
     return () => clearTimeout(h);
@@ -34,19 +34,32 @@ export default function Notifications() {
   if (!data) return <Loading />;
   return (
     <Screen stackTitle="Notifications">
-      {data.length === 0 ? <Empty icon="notifications-off" title="All caught up" /> : null}
-      {data.map((n) => (
-        <Card key={n.id} accent={!n.read}>
-          <Row style={{ alignItems: 'flex-start' }}>
-            <Icon name={ICON[n.kind]} color={n.read ? colors.textDim : colors.red} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h3">{n.title}</Txt>
-              <Txt v="small">{n.body}</Txt>
-            </View>
-            <Txt v="small">{ago(n.createdAt)}</Txt>
-          </Row>
-        </Card>
-      ))}
+      {data.length === 0 ? <Empty icon="notifications-off-outline" title="All caught up" /> : null}
+      {data.length ? (
+        <ListGroup>
+          {data.map((n) => (
+            <Row key={n.id} gap={spacing.md} style={styles.row}>
+              <View style={styles.icon}>
+                <Icon name={ICON[n.kind]} size={18} color={colors.text} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="h3">{n.title}</Txt>
+                <Txt v="small">{n.body}</Txt>
+              </View>
+              <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                <Txt v="caption">{ago(n.createdAt)}</Txt>
+                {!n.read ? <View style={styles.dot} /> : null}
+              </View>
+            </Row>
+          ))}
+        </ListGroup>
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { paddingVertical: 14, alignItems: 'flex-start' },
+  icon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red },
+});

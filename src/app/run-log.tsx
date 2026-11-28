@@ -56,8 +56,8 @@ export default function RunLogScreen() {
   return (
     <Screen stackTitle={plan ? 'Log assigned run' : 'Log a run'}>
       {plan ? (
-        <Card accent>
-          <Txt v="label" color={colors.red}>Coach target</Txt>
+        <Card>
+          <Txt v="caption">Coach target</Txt>
           <Txt v="h2">
             {RUN_TYPE_META[plan.type].label} · {plan.targetKm} km @ {formatPace(plan.targetPaceSec)}/km
           </Txt>
@@ -72,13 +72,13 @@ export default function RunLogScreen() {
       <Row gap={spacing.md}>
         <Field label="Avg HR (bpm)" value={hr} onChangeText={setHr} keyboardType="number-pad" placeholder="optional" style={{ flex: 1 }} />
         <Card style={{ flex: 1, padding: spacing.md }}>
-          <Stat label="Pace" value={formatPace(pace)} unit="/km" color={colors.red} />
+          <Stat label="Pace" value={formatPace(pace)} unit="/km" />
         </Card>
       </Row>
       <Field label="Notes" value={notes} onChangeText={setNotes} placeholder="How did it feel?" multiline style={{ minHeight: 80, textAlignVertical: 'top' }} />
-      {err ? <Txt v="small" color={colors.redBright}>{err}</Txt> : null}
-      <Button label="Save run" icon="checkmark" onPress={save} />
-      <Txt v="small" style={{ textAlign: 'center' }}>Strava / Apple Health / Garmin sync is on the roadmap.</Txt>
+      {err ? <Txt v="small" color={colors.red}>{err}</Txt> : null}
+      <Button label="Save run" onPress={save} />
+      <Txt v="caption" style={{ textAlign: 'center' }}>Strava / Apple Health / Garmin sync is on the roadmap.</Txt>
     </Screen>
   );
 }

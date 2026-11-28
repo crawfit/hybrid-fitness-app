@@ -8,7 +8,7 @@ import { foodProvider } from '@/data/food';
 import { today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useUserId } from '@/state';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, radius, spacing } from '@/theme';
 
 /** Add food: search via FoodProvider, or quick-add raw macros. */
 export default function FoodAdd() {
@@ -65,8 +65,8 @@ function Search({ onAdd }: { onAdd: (f: Food & { foodId?: string }, servings: nu
   return (
     <View style={{ gap: spacing.md }}>
       <Field value={q} onChangeText={setQ} placeholder="Search foods (e.g. chicken, oats)" autoFocus />
-      <Txt v="small">Source: {foodProvider.id === 'mock' ? 'built-in food list (FatSecret / Edamam coming)' : foodProvider.id}</Txt>
-      {error ? <Txt v="small" color={colors.redBright}>{error}</Txt> : null}
+      <Txt v="caption">Source: {foodProvider.id === 'mock' ? 'built-in food list (FatSecret / Edamam coming)' : foodProvider.id}</Txt>
+      {error ? <Txt v="small" color={colors.red}>{error}</Txt> : null}
       {results.map((f) => {
         const on = selected?.id === f.id;
         return (
@@ -79,14 +79,14 @@ function Search({ onAdd }: { onAdd: (f: Food & { foodId?: string }, servings: nu
                 </Txt>
               </View>
               <Txt v="h3">{f.kcal}</Txt>
-              <Icon name={on ? 'chevron-up' : 'add-circle'} color={colors.red} />
+              <Icon name={on ? 'chevron-up' : 'add-circle-outline'} size={22} color={on ? colors.textDim : colors.text} />
             </Row>
             {on ? (
               <Row style={{ justifyContent: 'space-between' }}>
                 <Row gap={spacing.sm}>
                   {[0.5, 1, 1.5, 2, 3].map((s) => (
                     <Pressable key={s} onPress={() => setServings(s)} style={[styles.chip, servings === s && styles.chipOn]}>
-                      <Text style={styles.chipText}>×{s}</Text>
+                      <Text style={[styles.chipText, servings === s && styles.chipTextOn]}>×{s}</Text>
                     </Pressable>
                   ))}
                 </Row>
@@ -119,13 +119,14 @@ function QuickAdd({ onAdd }: { onAdd: (f: { name: string; kcal: number; proteinG
         <Field label="Fat g" value={f} onChangeText={setF} keyboardType="decimal-pad" style={{ flex: 1 }} />
       </Row>
       <Field label={`Calories (auto: ${calc})`} value={kcal} onChangeText={setKcal} keyboardType="number-pad" placeholder={String(calc)} />
-      <Button label={`Quick add ${finalKcal} kcal`} icon="flash" disabled={finalKcal <= 0} onPress={() => onAdd({ name: name || 'Quick add', kcal: finalKcal, proteinG: n(p), carbsG: n(c), fatG: n(f) })} />
+      <Button label={`Quick add ${finalKcal} kcal`} disabled={finalKcal <= 0} onPress={() => onAdd({ name: name || 'Quick add', kcal: finalKcal, proteinG: n(p), carbsG: n(c), fatG: n(f) })} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
-  chipOn: { backgroundColor: colors.red, borderColor: colors.red },
-  chipText: { color: colors.text, fontWeight: '800', fontSize: 12 },
+  chip: { paddingVertical: 6, paddingHorizontal: 11, borderRadius: radius.pill, backgroundColor: colors.fill },
+  chipOn: { backgroundColor: colors.text },
+  chipText: { color: colors.text, fontWeight: font.medium, fontSize: 13, fontFamily },
+  chipTextOn: { color: colors.bg },
 });

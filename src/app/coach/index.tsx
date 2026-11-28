@@ -1,18 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ProgressBar } from '@/components/charts';
 import { Avatar, Card, Icon, IconButton, Loading, Pill, Row, Screen, Segmented, Stat, Txt } from '@/components/ui';
-import type { ClientFlagKind } from '@/data';
+import type { ClientSummary } from '@/data';
 import { useQuery, useSession } from '@/state';
-import { colors, spacing } from '@/theme';
-
-const FLAG_ICON: Record<ClientFlagKind, React.ComponentProps<typeof Icon>['name']> = {
-  missed_workouts: 'barbell',
-  no_food_logs: 'restaurant',
-  low_steps: 'footsteps',
-};
+import { colors, hairline, radius, spacing } from '@/theme';
 
 export default function CoachHome() {
   const { ready, session, user } = useSession();
@@ -33,56 +26,65 @@ export default function CoachHome() {
 
   return (
     <Screen
-      title="CLIENTS"
-      subtitle={`Coach · ${user?.name ?? ''}`}
+      title="Clients"
+      subtitle={user?.name}
       right={
-        <Row gap={2}>
+        <>
           <IconButton name="notifications-outline" badge={data.unread} onPress={() => router.push('/notifications')} />
           <IconButton name="settings-outline" onPress={() => router.push('/settings')} />
-        </Row>
+        </>
       }>
       <Card>
         <Row>
           <Stat label="Clients" value={data.clients.length} />
-          <Stat label="Need attention" value={flagged.length} color={flagged.length ? colors.red : colors.green} />
-          <Stat label="7d compliance" value={`${Math.round(avgCompliance * 100)}%`} />
+          <Stat label="Need attention" value={flagged.length} color={flagged.length ? colors.red : undefined} />
+          <Stat label="7-day compliance" value={`${Math.round(avgCompliance * 100)}%`} />
         </Row>
       </Card>
 
-      <Segmented value={filter} onChange={setFilter} options={[{ value: 'all', label: 'All' }, { value: 'flagged', label: `Flagged (${flagged.length})` }]} />
+      <Segmented value={filter} onChange={setFilter} options={[{ value: 'all', label: 'All' }, { value: 'flagged', label: `Needs attention (${flagged.length})` }]} />
 
-      {list.map((c) => (
-        <Card key={c.user.id} accent={c.flags.length > 0} onPress={() => router.push(`/coach/client/${c.user.id}`)}>
-          <Row gap={spacing.md}>
-            <Avatar name={c.user.name} color={c.user.avatarColor} size={44} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h3">{c.user.name}</Txt>
-              <Txt v="small">
-                Day {c.challengeDay}/{c.challengeLength} · <Icon name="flame" size={12} color={colors.red} /> {c.streak} streak
-              </Txt>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Txt v="h3" color={c.compliance7d >= 0.8 ? colors.green : c.compliance7d >= 0.5 ? colors.amber : colors.redBright}>
-                {Math.round(c.compliance7d * 100)}%
-              </Txt>
-              <Txt v="small">7d</Txt>
-            </View>
-          </Row>
-          <ProgressBar progress={c.compliance7d} height={4} color={c.compliance7d >= 0.8 ? colors.green : c.compliance7d >= 0.5 ? colors.amber : colors.red} />
-          {c.flags.length ? (
-            <Row gap={6} style={{ flexWrap: 'wrap' }}>
-              {c.flags.map((f) => (
-                <Row key={f.kind} gap={4} style={{ backgroundColor: colors.redDim, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Icon name={FLAG_ICON[f.kind]} size={12} color={colors.redBright} />
-                  <Txt v="small" color={colors.text} style={{ fontSize: 12, fontWeight: '700' }}>{f.label}</Txt>
-                </Row>
-              ))}
-            </Row>
-          ) : (
-            <Pill label="On track" color={colors.green} />
-          )}
-        </Card>
-      ))}
+      <View style={styles.group}>
+        {list.map((c, i) => (
+          <ClientRow key={c.user.id} c={c} last={i === list.length - 1} />
+        ))}
+      </View>
     </Screen>
   );
 }
+
+function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
+  const pct = Math.round(c.compliance7d * 100);
+  return (
+    <Pressable onPress={() => router.push(`/coach/client/${c.user.id}`)} style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { backgroundColor: colors.cardHigh }]}>
+      <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
+        <Avatar name={c.user.name} color={c.user.avatarColor} size={42} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Txt v="h3">{c.user.name}</Txt>
+            <Txt v="h3" color={pct < 50 ? colors.red : colors.text}>
+              {pct}%
+            </Txt>
+          </Row>
+          <Txt v="caption">
+            Day {c.challengeDay} of {c.challengeLength} · {c.streak}-day streak
+          </Txt>
+          {c.flags.length ? (
+            <Row gap={6} style={{ flexWrap: 'wrap', marginTop: 4 }}>
+              {c.flags.map((f) => (
+                <Pill key={f.kind} label={f.label} color={colors.red} />
+              ))}
+            </Row>
+          ) : null}
+        </View>
+        <Icon name="chevron-forward" size={18} color={colors.textMuted} />
+      </Row>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, overflow: 'hidden' },
+  row: { paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  rowDivider: { borderBottomWidth: hairline, borderBottomColor: colors.hairline },
+});
