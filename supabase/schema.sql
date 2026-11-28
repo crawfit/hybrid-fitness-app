@@ -51,6 +51,23 @@ create table public.workout_templates (
   exercises jsonb not null -- TemplateExercise[]
 );
 
+-- Client-built routines (coach templates live in workout_templates)
+create table public.routine_folders (
+  id text primary key,
+  owner_id uuid references public.profiles on delete cascade,
+  name text not null,
+  created_at timestamptz default now()
+);
+
+create table public.routines (
+  id text primary key,
+  owner_id uuid references public.profiles on delete cascade,
+  folder_id text references public.routine_folders on delete set null,
+  name text not null,
+  exercises jsonb not null, -- TemplateExercise[] incl. setPlan
+  updated_at timestamptz default now()
+);
+
 create table public.programs (
   id text primary key,
   name text not null,

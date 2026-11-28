@@ -13,7 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
-import type { Exercise, ExerciseKind, SetLog, SetType, WorkoutLog, WorkoutTemplate } from '@/data/types';
+import type { Exercise, ExerciseKind, PlannedSet, SetLog, SetType, TemplateExercise, WorkoutLog, WorkoutTemplate } from '@/data/types';
 import { today } from '@/lib/dates';
 import { parseDuration, uid } from '@/lib/format';
 import { addToBests, bestsFor, setPR, type Bests } from '@/lib/prs';
@@ -82,14 +82,15 @@ const DEFAULT_PREFS: WorkoutPrefs = { rpe: true, includeWarmups: false, defaultR
 
 // ---------------------------------------------------------------- tiny persisted stores
 
-function createStore<T>(key: string, initial: T) {
+export function createStore<T>(key: string | null, initial: T) {
   let value = initial;
   let ready = false;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-  AsyncStorage.getItem(key)
+  const hydrate = key ? AsyncStorage.getItem(key) : Promise.resolve(null);
+  hydrate
     .then((raw) => {
       if (raw) value = { ...(initial as object), ...JSON.parse(raw) } as T;
     })
@@ -106,6 +107,7 @@ function createStore<T>(key: string, initial: T) {
       value = next;
       emit();
       if (saveTimer) clearTimeout(saveTimer);
+      if (!key) return;
       saveTimer = setTimeout(() => {
         AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
       }, 150);
@@ -161,6 +163,114 @@ export function updateSet(exKey: string, setId: string, patch: Partial<LiveSet>)
   updateExercise(exKey, (e) => ({ ...e, sets: e.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) }));
 }
 
+// ---------------------------------------------------------------- ops (shared by live log + routine editor)
+
+/** The mutations an exercise list needs. The live log and the routine editor each provide one. */
+export interface ExerciseOps {
+  getExercises(): LiveExercise[];
+  setExercises(fn: (list: LiveExercise[]) => LiveExercise[]): void;
+}
+
+export const workoutOps: ExerciseOps = {
+  getExercises: () => workoutStore.get().w?.exercises ?? [],
+  setExercises: (fn) =>
+    updateWorkout((w) => {
+      const exercises = fn(w.exercises);
+      return { ...w, exercises, rest: w.rest && exercises.some((e) => e.key === w.rest!.exerciseKey) ? w.rest : null };
+    }),
+};
+
+export function opsUpdateExercise(ops: ExerciseOps, key: string, fn: (e: LiveExercise) => LiveExercise) {
+  ops.setExercises((list) => list.map((e) => (e.key === key ? fn(e) : e)));
+}
+
+export function opsUpdateSet(ops: ExerciseOps, exKey: string, setId: string, patch: Partial<LiveSet>) {
+  opsUpdateExercise(ops, exKey, (e) => ({ ...e, sets: e.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) }));
+}
+
+// ---------------------------------------------------------------- routine editor draft
+
+export interface RoutineDraft {
+  id: string;
+  isNew: boolean;
+  name: string;
+  folderId: string | null;
+  exercises: LiveExercise[];
+}
+
+const draftStore = createStore<{ d: RoutineDraft | null }>(null, { d: null });
+
+export function useRoutineDraft(): RoutineDraft | null {
+  return useSyncExternalStore(draftStore.subscribe, draftStore.get, draftStore.get).d;
+}
+export function getRoutineDraft(): RoutineDraft | null {
+  return draftStore.get().d;
+}
+export function setRoutineDraft(d: RoutineDraft | null) {
+  draftStore.set({ d });
+}
+export function updateRoutineDraft(fn: (d: RoutineDraft) => RoutineDraft) {
+  const d = draftStore.get().d;
+  if (d) draftStore.set({ d: fn(d) });
+}
+
+export const draftOps: ExerciseOps = {
+  getExercises: () => draftStore.get().d?.exercises ?? [],
+  setExercises: (fn) => updateRoutineDraft((d) => ({ ...d, exercises: fn(d.exercises) })),
+};
+
+/** Routine (template) → editable draft: plan values become typed values. */
+export function draftFromRoutine(r: WorkoutTemplate, isNew = false): RoutineDraft {
+  const groupIds: Record<string, string> = {};
+  return {
+    id: r.id,
+    isNew,
+    name: r.name,
+    folderId: r.folderId ?? null,
+    exercises: r.exercises.map((te) => {
+      if (te.supersetGroup && !groupIds[te.supersetGroup]) groupIds[te.supersetGroup] = uid('ss');
+      const plan: PlannedSet[] = te.setPlan?.length
+        ? te.setPlan
+        : [...Array.from({ length: te.sets }, () => ({ type: 'normal' as const, reps: te.reps })), ...(te.dropSet ? [{ type: 'drop' as const, reps: te.reps }] : [])];
+      return {
+        key: uid('lx'),
+        exerciseId: te.exerciseId,
+        supersetId: te.supersetGroup ? groupIds[te.supersetGroup] : undefined,
+        restSec: te.restSec,
+        pinnedNote: te.notes,
+        note: '',
+        sets: plan.map((p) => newSet(p.type, { weight: p.weightKg != null ? String(p.weightKg) : '', reps: p.reps ?? '', time: p.durationSec ? formatTime(p.durationSec) : '' })),
+      };
+    }),
+  };
+}
+
+/** Draft → routine (template) with an exact per-set plan. */
+export function routineFromDraft(d: RoutineDraft, ownerId: string, kindOf: (id: string) => ExerciseKind): WorkoutTemplate {
+  const letters: Record<string, string> = {};
+  const exercises: TemplateExercise[] = d.exercises.map((e) => {
+    if (e.supersetId && !letters[e.supersetId]) letters[e.supersetId] = String.fromCharCode(65 + Object.keys(letters).length);
+    const kind = kindOf(e.exerciseId);
+    const setPlan: PlannedSet[] = e.sets.map((s) => ({
+      type: s.type,
+      weightKg: kind === 'weight_reps' ? num(s.weight) ?? s.targetWeight : undefined,
+      reps: kind === 'duration' ? undefined : s.reps || s.targetReps || undefined,
+      durationSec: kind === 'duration' ? (s.time ? parseDuration(s.time) || undefined : s.targetTime) : undefined,
+    }));
+    const normal = setPlan.filter((p) => p.type === 'normal');
+    return {
+      exerciseId: e.exerciseId,
+      sets: normal.length || setPlan.length,
+      reps: normal[0]?.reps ?? '',
+      restSec: e.restSec,
+      supersetGroup: e.supersetId ? letters[e.supersetId] : undefined,
+      notes: e.pinnedNote?.trim() || undefined,
+      setPlan,
+    };
+  });
+  return { id: d.id, name: d.name.trim() || 'New Routine', focus: '', estMinutes: Math.max(10, exercises.length * 10), exercises, ownerId, folderId: d.folderId };
+}
+
 // ---------------------------------------------------------------- builders
 
 export function elapsedSec(w: ActiveWorkout, now = Date.now()): number {
@@ -177,11 +287,16 @@ export function previousSets(history: WorkoutLog[], exerciseId: string, prefs: W
   return [];
 }
 
-/** PREVIOUS value for row `idx`: the nth previous set of the same type (W↔W, 1↔1, D↔D). */
-export function previousFor(prev: SetLog[], sets: LiveSet[], idx: number): SetLog | undefined {
-  const t = sets[idx]?.type;
-  const n = sets.slice(0, idx).filter((s) => s.type === t).length;
-  return prev.filter((p) => p.type === t)[n];
+/**
+ * PREVIOUS value for row `idx`. Warm-ups map to last session's warm-ups by order;
+ * every other set (normal / failure / drop) maps by its position among non-warm-up
+ * sets — so marking a set as Failure or Drop never shifts the rows after it.
+ */
+export function previousFor(prev: { type: SetType }[], sets: { type: SetType }[], idx: number): SetLog | undefined {
+  const warm = sets[idx]?.type === 'warmup';
+  const same = (t: SetType) => (t === 'warmup') === warm;
+  const n = sets.slice(0, idx).filter((s) => same(s.type)).length;
+  return (prev as SetLog[]).filter((p) => same(p.type))[n];
 }
 
 const newSet = (type: SetType, t: Partial<LiveSet> = {}): LiveSet => ({ id: uid('set'), type, weight: '', reps: '', time: '', done: false, ...t });
@@ -227,10 +342,18 @@ export function workoutFromTemplate(
       const lastWeight = prev[prev.length - 1]?.weightKg || undefined;
       const lastTime = prev[prev.length - 1]?.durationSec;
       const isDuration = ex?.kind === 'duration';
-      const sets: LiveSet[] = Array.from({ length: te.sets }, () =>
-        newSet('normal', isDuration ? { targetTime: lastTime ?? (parseInt(te.reps, 10) || undefined) } : { targetWeight: lastWeight, targetReps: te.reps }),
-      );
-      if (te.dropSet) sets.push(newSet('drop', { targetWeight: lastWeight ? Math.round((lastWeight * 0.7) / 2.5) * 2.5 : undefined, targetReps: te.reps }));
+      let sets: LiveSet[];
+      if (te.setPlan?.length) {
+        // user-built routine: exact per-set plan (falls back to last weight when the plan has none)
+        sets = te.setPlan.map((p) =>
+          newSet(p.type, { targetWeight: p.weightKg ?? (p.type === 'warmup' ? undefined : lastWeight), targetReps: p.reps, targetTime: p.durationSec ?? (isDuration ? lastTime : undefined) }),
+        );
+      } else {
+        sets = Array.from({ length: te.sets }, () =>
+          newSet('normal', isDuration ? { targetTime: lastTime ?? (parseInt(te.reps, 10) || undefined) } : { targetWeight: lastWeight, targetReps: te.reps }),
+        );
+        if (te.dropSet) sets.push(newSet('drop', { targetWeight: lastWeight ? Math.round((lastWeight * 0.7) / 2.5) * 2.5 : undefined, targetReps: te.reps }));
+      }
       if (te.supersetGroup && !groupIds[te.supersetGroup]) groupIds[te.supersetGroup] = uid('ss');
       return {
         key: uid('lx'),

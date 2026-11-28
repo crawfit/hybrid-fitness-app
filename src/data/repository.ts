@@ -15,6 +15,7 @@ import type {
   LeaderboardPeriod,
   MacroTargets,
   Program,
+  RoutineFolder,
   RunLog,
   Session,
   Settings,
@@ -60,6 +61,14 @@ export interface Repository {
   listTemplates(): Promise<WorkoutTemplate[]>;
   getTemplate(id: string): Promise<WorkoutTemplate | null>;
   listPrograms(): Promise<Program[]>;
+  /** Client-built routines + folders (coach templates come from listTemplates). */
+  listRoutines(ownerId: string): Promise<WorkoutTemplate[]>;
+  saveRoutine(r: WorkoutTemplate): Promise<WorkoutTemplate>;
+  deleteRoutine(id: string): Promise<void>;
+  listRoutineFolders(ownerId: string): Promise<RoutineFolder[]>;
+  saveRoutineFolder(f: RoutineFolder): Promise<RoutineFolder>;
+  /** Deletes the folder; its routines move to "My Routines". */
+  deleteRoutineFolder(id: string): Promise<void>;
   listAssignedWorkouts(clientId: string, from: ISODate, to: ISODate): Promise<AssignedWorkout[]>;
   getAssignedWorkout(id: string): Promise<AssignedWorkout | null>;
   listWorkoutLogs(clientId: string): Promise<WorkoutLog[]>;

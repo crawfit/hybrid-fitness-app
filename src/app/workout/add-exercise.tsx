@@ -7,17 +7,21 @@ import { ActionSheet, Sheet } from '@/components/sheets';
 import { Button, Field, Icon, Loading, Segmented } from '@/components/ui';
 import type { Exercise, ExerciseKind } from '@/data';
 import { EQUIPMENT, MUSCLES } from '@/data/mock/catalog';
-import { uid as makeId } from '@/lib/format';
+import { uid as makeId, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
-import { getActiveWorkout, liveExercise, previousFor, previousSets, updateWorkout, usePrefs, type LiveSet } from '@/state/workout';
+import { draftOps, getActiveWorkout, liveExercise, previousFor, previousSets, updateWorkout, usePrefs, workoutOps, type LiveSet } from '@/state/workout';
+import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
 
 /**
  * Add Exercise picker. Multi-select, then "Add (N)". With `?replace=<exerciseKey>`
  * it swaps that exercise instead (single tap), keeping its set structure.
+ * `?target=routine` edits the routine-editor draft instead of the live workout.
  */
 export default function AddExercise() {
-  const { replace } = useLocalSearchParams<{ replace?: string }>();
+  const { replace, target } = useLocalSearchParams<{ replace?: string; target?: string }>();
+  const forRoutine = target === 'routine';
+  const ops = forRoutine ? draftOps : workoutOps;
   const uid = useUserId();
   const prefs = usePrefs();
   const [q, setQ] = useState('');
@@ -36,6 +40,9 @@ export default function AddExercise() {
   }, [data?.history]);
 
   if (!data) return <Loading />;
+  // Only offer filters that match something (no empty "Other" bucket)
+  const usedEquipment = EQUIPMENT.filter((v) => data.exercises.some((e) => e.equipment === v));
+  const usedMuscles = MUSCLES.filter((v) => data.exercises.some((e) => e.muscle === v));
   const close = () => (router.canGoBack() ? router.back() : router.replace('/workout/log'));
 
   const matches = (e: Exercise) => {
@@ -48,17 +55,17 @@ export default function AddExercise() {
   const recents = recentIds.map((id) => data.exercises.find((e) => e.id === id)).filter((e): e is Exercise => !!e);
 
   const commit = (ids: string[]) => {
-    const w = getActiveWorkout();
-    if (!w) return close();
+    const templateId = forRoutine ? undefined : getActiveWorkout()?.templateId;
+    if (!forRoutine && !getActiveWorkout()) return close();
     if (replace) {
       const ex = data.exercises.find((e) => e.id === ids[0]);
       if (!ex) return;
-      const prev = previousSets(data.history, ex.id, prefs, w.templateId);
-      updateWorkout((x) => ({
-        ...x,
-        exercises: x.exercises.map((e) => {
+      const prev = previousSets(data.history, ex.id, prefs, templateId);
+      // Keep the set structure (count + types, routine notes, rest, superset); retarget values to the new movement.
+      ops.setExercises((list) =>
+        list.map((e) => {
           if (e.key !== replace) return e;
-          const sets: LiveSet[] = e.sets.map((s) => ({ ...s, weight: '', reps: '', time: '', done: false, pr: undefined }));
+          const sets: LiveSet[] = e.sets.map((s) => ({ ...s, weight: forRoutine ? s.weight : '', reps: forRoutine ? s.reps : '', time: forRoutine ? s.time : '', done: false, pr: undefined }));
           sets.forEach((s, i) => {
             const p = previousFor(prev, sets, i);
             s.targetWeight = p?.weightKg || undefined;
@@ -67,11 +74,18 @@ export default function AddExercise() {
           });
           return { ...e, exerciseId: ex.id, sets };
         }),
-        rest: x.rest?.exerciseKey === replace ? null : x.rest,
-      }));
+      );
+      if (!forRoutine) updateWorkout((x) => (x.rest?.exerciseKey === replace ? { ...x, rest: null } : x));
     } else {
-      const add = ids.map((id) => data.exercises.find((e) => e.id === id)).filter((e): e is Exercise => !!e).map((e) => liveExercise(e, data.history, prefs, w.templateId));
-      updateWorkout((x) => ({ ...x, exercises: [...x.exercises, ...add] }));
+      const add = ids
+        .map((id) => data.exercises.find((e) => e.id === id))
+        .filter((e): e is Exercise => !!e)
+        .map((e) => {
+          const lx = liveExercise(e, data.history, prefs, templateId);
+          // routine drafts store typed values, not muted targets
+          return forRoutine ? { ...lx, sets: lx.sets.map((s) => ({ ...s, weight: s.targetWeight != null ? String(s.targetWeight) : '', reps: s.targetReps ?? '', time: '' })) } : lx;
+        });
+      ops.setExercises((list) => [...list, ...add]);
     }
     close();
   };
@@ -86,19 +100,17 @@ export default function AddExercise() {
     return (
       <Pressable onPress={() => toggle(e.id)} style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && !on && { backgroundColor: logColors.surface }]}>
         <View style={[styles.selBar, on && { backgroundColor: logColors.accent }]} />
-        <View style={styles.thumb}>
-          <Icon name={e.kind === 'duration' ? 'stopwatch-outline' : e.kind === 'reps_only' ? 'body-outline' : 'barbell-outline'} size={18} color={colors.textDim} />
-        </View>
+        <ExerciseThumb muscle={e.muscle} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={styles.name} numberOfLines={1}>
             {e.name}
           </Text>
           <Text style={styles.muscle}>
-            {e.muscle}
+            {e.muscle} · {e.equipment}
             {e.custom ? ' · Custom' : ''}
           </Text>
         </View>
-        <Pressable onPress={() => router.push(`/exercise/${e.id}`)} hitSlop={10} style={styles.chartBtn} accessibilityLabel={`${e.name} history`}>
+        <Pressable onPress={() => router.push(`/exercise/${e.id}`)} hitSlop={4} style={styles.chartBtn} accessibilityLabel={`${e.name} history`}>
           <Icon name="analytics-outline" size={20} color={colors.textDim} />
         </Pressable>
       </Pressable>
@@ -127,8 +139,8 @@ export default function AddExercise() {
           <Icon name="search" size={18} color={colors.textDim} />
           <TextInput value={q} onChangeText={setQ} placeholder="Search exercise" placeholderTextColor={colors.textMuted} style={styles.searchInput} autoCorrect={false} />
           {q ? (
-            <Pressable onPress={() => setQ('')} hitSlop={8}>
-              <Icon name="close-circle" size={18} color={colors.textMuted} />
+            <Pressable onPress={() => setQ('')} hitSlop={6} style={styles.clearBtn} accessibilityLabel="Clear search">
+              <Icon name="close-circle" size={20} color={colors.textMuted} />
             </Pressable>
           ) : null}
         </View>
@@ -147,7 +159,7 @@ export default function AddExercise() {
             ))}
           </>
         ) : null}
-        <Text style={styles.section}>{showRecents ? 'All Exercises' : `${filtered.length} results`}</Text>
+        <Text style={styles.section}>{showRecents ? 'All Exercises' : plural(filtered.length, 'result')}</Text>
         {filtered.map((e) => (
           <Row key={e.id} e={e} />
         ))}
@@ -170,7 +182,7 @@ export default function AddExercise() {
             selected: filterSheet === 'equipment' ? !equipment : !muscle,
             onPress: () => (filterSheet === 'equipment' ? setEquipment(null) : setMuscle(null)),
           },
-          ...(filterSheet === 'equipment' ? EQUIPMENT : MUSCLES).map((v) => ({
+          ...(filterSheet === 'equipment' ? usedEquipment : usedMuscles).map((v) => ({
             label: v,
             selected: (filterSheet === 'equipment' ? equipment : muscle) === v,
             onPress: () => (filterSheet === 'equipment' ? setEquipment(v) : setMuscle(v)),
@@ -249,10 +261,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingRight: spacing.lg, height: 60, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   rowOn: { backgroundColor: logColors.accentSoft },
   selBar: { width: 4, alignSelf: 'stretch', backgroundColor: 'transparent', marginRight: spacing.md - 4 },
-  thumb: { width: 40, height: 40, borderRadius: 20, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
   name: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
   muscle: { color: colors.textDim, fontSize: 13, fontFamily },
-  chartBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  clearBtn: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
+  chartBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   none: { color: colors.textDim, fontSize: 15, fontFamily, textAlign: 'center', padding: spacing.xl },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, paddingBottom: spacing.xl, backgroundColor: logColors.canvas, borderTopWidth: hairline, borderTopColor: logColors.hairline },
   formLabel: { color: colors.textDim, fontSize: 13, fontFamily },

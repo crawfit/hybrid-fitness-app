@@ -3,12 +3,18 @@
  * Built on RN <Modal> so they behave the same on iOS, Android and web
  * (React Native's Alert is a no-op on web).
  */
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
 import { Icon, type IconName } from './ui';
+
+/**
+ * Something that must stay visible *under* every sheet (the live rest-timer bar).
+ * Sheets render it at the bottom of their modal and sit above it.
+ */
+export const SheetAccessory = createContext<React.ReactNode>(null);
 
 export function Sheet({
   visible,
@@ -19,6 +25,7 @@ export function Sheet({
   children,
   footer,
   maxHeight = '80%',
+  scroll = true,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -28,13 +35,16 @@ export function Sheet({
   children: React.ReactNode;
   footer?: React.ReactNode;
   maxHeight?: `${number}%` | number;
+  /** false for content that handles its own gestures (drag-to-reorder) */
+  scroll?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const accessory = useContext(SheetAccessory);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdropWrap}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
-        <View style={[styles.sheet, { maxHeight, paddingBottom: spacing.lg + insets.bottom }]}>
+        <View style={[styles.sheet, { maxHeight, paddingBottom: accessory ? spacing.lg : spacing.lg + insets.bottom }]}>
           <View style={styles.grabber} />
           {title ? (
             <View style={styles.head}>
@@ -49,11 +59,16 @@ export function Sheet({
               {right ? <View style={styles.headRight}>{right}</View> : null}
             </View>
           ) : null}
-          <ScrollView bounces={false} contentContainerStyle={{ paddingHorizontal: spacing.lg }} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
+          {scroll ? (
+            <ScrollView bounces={false} contentContainerStyle={{ paddingHorizontal: spacing.lg }} keyboardShouldPersistTaps="handled">
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={{ paddingHorizontal: spacing.lg, flexShrink: 1 }}>{children}</View>
+          )}
           {footer ? <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>{footer}</View> : null}
         </View>
+        {accessory}
       </View>
     </Modal>
   );
@@ -74,6 +89,18 @@ export interface SheetAction {
 export function ActionSheet({ visible, onClose, title, subtitle, actions }: { visible: boolean; onClose: () => void; title?: string; subtitle?: string; actions: SheetAction[] }) {
   return (
     <Sheet visible={visible} onClose={onClose} title={title} subtitle={subtitle}>
+      <ActionList actions={actions} onDone={onClose} />
+    </Sheet>
+  );
+}
+
+/**
+ * The action rows alone, for use inside an already-open Sheet. `onDone` runs
+ * before the action, so an action can swap the sheet's content without a
+ * second modal opening while the first is still closing.
+ */
+export function ActionList({ actions, onDone }: { actions: SheetAction[]; onDone?: () => void }) {
+  return (
       <View style={styles.group}>
         {actions.map((a, i) => {
           const c = a.destructive ? logColors.fail : colors.text;
@@ -81,7 +108,7 @@ export function ActionSheet({ visible, onClose, title, subtitle, actions }: { vi
             <Pressable
               key={a.label}
               onPress={() => {
-                onClose();
+                onDone?.();
                 a.onPress();
               }}
               style={({ pressed }) => [styles.action, i < actions.length - 1 && styles.actionDivider, pressed && { backgroundColor: logColors.surface2 }]}>
@@ -94,7 +121,6 @@ export function ActionSheet({ visible, onClose, title, subtitle, actions }: { vi
           );
         })}
       </View>
-    </Sheet>
   );
 }
 

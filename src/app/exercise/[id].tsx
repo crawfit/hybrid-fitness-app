@@ -6,7 +6,8 @@ import { LineChart } from '@/components/charts';
 import { Loading } from '@/components/ui';
 import { SET_TYPE_META, setGlyph } from '@/components/workout/ExerciseBlock';
 import { formatDay, formatShort } from '@/lib/dates';
-import { formatClock, formatNum } from '@/lib/format';
+import { formatClock, formatNum, plural } from '@/lib/format';
+import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { bestsFor } from '@/lib/prs';
 import { e1rm } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
@@ -51,11 +52,14 @@ export default function ExerciseHistory() {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <Stack.Screen options={{ title: ex?.name ?? 'Exercise' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={{ gap: 2 }}>
-          <Text style={styles.h1}>{ex?.name ?? id}</Text>
-          <Text style={styles.sub}>
-            {ex?.muscle} · {ex?.equipment} · {sessions.length} session{sessions.length === 1 ? '' : 's'}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <ExerciseThumb muscle={ex?.muscle} size={48} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.h1}>{ex?.name ?? id}</Text>
+            <Text style={styles.sub}>
+              {ex?.muscle} · {ex?.equipment} · {plural(sessions.length, 'session')}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.records}>

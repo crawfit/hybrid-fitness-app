@@ -30,7 +30,7 @@ export const EXERCISES: Exercise[] = [
   { id: 'ex-bench', name: 'Bench Press (Barbell)', muscle: 'Chest', equipment: 'Barbell', kind: 'weight_reps' },
   { id: 'ex-row', name: 'Chest Supported Row (Dumbbell)', muscle: 'Upper Back', equipment: 'Dumbbell', kind: 'weight_reps' },
   { id: 'ex-ohp', name: 'Overhead Press (Barbell)', muscle: 'Shoulders', equipment: 'Barbell', kind: 'weight_reps' },
-  { id: 'ex-pullup', name: 'Pull Up (Weighted)', muscle: 'Lats', equipment: 'Other', kind: 'weight_reps' },
+  { id: 'ex-pullup', name: 'Pull Up (Weighted)', muscle: 'Lats', equipment: 'Bodyweight', kind: 'weight_reps' },
   { id: 'ex-lateral', name: 'Lateral Raise (Dumbbell)', muscle: 'Shoulders', equipment: 'Dumbbell', kind: 'weight_reps' },
   { id: 'ex-curl', name: 'Bicep Curl (Dumbbell)', muscle: 'Biceps', equipment: 'Dumbbell', kind: 'weight_reps' },
   { id: 'ex-pushdown', name: 'Triceps Pushdown (Cable)', muscle: 'Triceps', equipment: 'Cable', kind: 'weight_reps' },
@@ -46,13 +46,14 @@ export const EXERCISES: Exercise[] = [
   { id: 'ex-facepull', name: 'Face Pull (Cable)', muscle: 'Shoulders', equipment: 'Cable', kind: 'weight_reps' },
   { id: 'ex-dbrow', name: 'Dumbbell Row', muscle: 'Upper Back', equipment: 'Dumbbell', kind: 'weight_reps' },
   { id: 'ex-kbswing', name: 'Kettlebell Swing', muscle: 'Glutes', equipment: 'Kettlebell', kind: 'weight_reps' },
-  { id: 'ex-wallball', name: 'Wall Ball', muscle: 'Full Body', equipment: 'Other', kind: 'weight_reps' },
-  { id: 'ex-farmer', name: "Farmer's Carry", muscle: 'Full Body', equipment: 'Dumbbell', kind: 'duration' },
-  { id: 'ex-sledpush', name: 'Sled Push', muscle: 'Full Body', equipment: 'Other', kind: 'duration' },
+  { id: 'ex-wallball', name: 'Wall Ball', muscle: 'Full Body', equipment: 'Medicine Ball', kind: 'weight_reps' },
+  { id: 'ex-farmer', name: "Farmer's Carry", muscle: 'Full Body', equipment: 'Kettlebell', kind: 'duration' },
+  { id: 'ex-sledpush', name: 'Sled Push', muscle: 'Full Body', equipment: 'Sled', kind: 'duration' },
   { id: 'ex-hanging', name: 'Hanging Leg Raise', muscle: 'Abdominals', equipment: 'Bodyweight', kind: 'reps_only' },
 ];
 
-export const EQUIPMENT = ['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight', 'Kettlebell', 'Trap Bar', 'Other'];
+/** Equipment choices for custom exercises. The picker filter only lists equipment actually in use. */
+export const EQUIPMENT = ['Barbell', 'Dumbbell', 'Kettlebell', 'Cable', 'Machine', 'Bodyweight', 'Trap Bar', 'Medicine Ball', 'Sled', 'Other'];
 export const MUSCLES = ['Chest', 'Upper Back', 'Lats', 'Shoulders', 'Biceps', 'Triceps', 'Quadriceps', 'Hamstrings', 'Glutes', 'Calves', 'Abdominals', 'Full Body'];
 
 /** restSec 0 = rest timer off (used on the first movement of a superset). */

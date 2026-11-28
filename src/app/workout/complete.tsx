@@ -8,7 +8,7 @@ import { Button, Icon, Loading } from '@/components/ui';
 import { ReadOnlyExercise } from '@/components/workout/ReadOnly';
 import type { Exercise } from '@/data';
 import { formatDay } from '@/lib/dates';
-import { formatElapsed, formatNum } from '@/lib/format';
+import { formatElapsed, formatNum, plural } from '@/lib/format';
 import { prsInLog } from '@/lib/prs';
 import { POINTS, workoutVolume } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
@@ -52,7 +52,8 @@ export default function WorkoutDetail() {
 
   const meta = new Map<string, Exercise>(exercises.map((e) => [e.id, e]));
   const prs = prsInLog(log, history, (id) => meta.get(id)?.kind ?? 'weight_reps');
-  const prSets = new Set(prs.map((p) => p.setId));
+  // keyed by exercise + set: seeded/imported logs may reuse set ids across exercises
+  const prSets = new Set(prs.map((p) => `${p.exerciseId}:${p.setId}`));
   const sets = log.exercises.reduce((s, e) => s + e.sets.length, 0);
   const statsRow = (
     <View style={styles.stats}>
@@ -102,12 +103,14 @@ export default function WorkoutDetail() {
           <View style={styles.prBox}>
             <Text style={styles.sectionTitle}>Personal records</Text>
             {prs.map((p) => (
-              <View key={p.setId} style={styles.prRow}>
+              <View key={`${p.exerciseId}:${p.setId}`} style={styles.prRow}>
                 <Icon name="medal" size={18} color={logColors.pr} />
-                <Text style={styles.prName} numberOfLines={1}>
-                  {meta.get(p.exerciseId)?.name}
-                </Text>
-                <Text style={styles.prLabel}>{p.label}</Text>
+                <View style={{ flex: 1, gap: 1 }}>
+                  <Text style={styles.prName} numberOfLines={2}>
+                    {meta.get(p.exerciseId)?.name}
+                  </Text>
+                  <Text style={styles.prLabel}>{p.label}</Text>
+                </View>
               </View>
             ))}
           </View>
@@ -116,9 +119,9 @@ export default function WorkoutDetail() {
         {isFresh ? (
           <View>
             <Text style={styles.sectionTitle}>Exercises</Text>
-            {log.exercises.map((e) => (
-              <View key={e.exerciseId} style={styles.sumRow}>
-                <Text style={styles.sumSets}>{e.sets.length} sets</Text>
+            {log.exercises.map((e, i) => (
+              <View key={`${e.exerciseId}-${i}`} style={styles.sumRow}>
+                <Text style={styles.sumSets}>{plural(e.sets.length, 'set')}</Text>
                 <Text style={styles.sumName} numberOfLines={1}>
                   {meta.get(e.exerciseId)?.name}
                 </Text>
@@ -127,11 +130,20 @@ export default function WorkoutDetail() {
           </View>
         ) : (
           <View>
-            {log.exercises.map((e, i) => (
-              <View key={`${e.exerciseId}-${i}`} style={i > 0 ? styles.sep : undefined}>
-                <ReadOnlyExercise log={e} meta={meta.get(e.exerciseId)} prSets={prSets} onOpen={() => router.push(`/exercise/${e.exerciseId}`)} />
-              </View>
-            ))}
+            {log.exercises.map((e, i) => {
+              const sameGroupAsPrev = !!e.supersetGroup && log.exercises[i - 1]?.supersetGroup === e.supersetGroup;
+              return (
+                <View key={`${e.exerciseId}-${i}`} style={i > 0 && !sameGroupAsPrev ? styles.sep : undefined}>
+                  <ReadOnlyExercise
+                    log={sameGroupAsPrev ? { ...e, supersetGroup: undefined } : e}
+                    meta={meta.get(e.exerciseId)}
+                    prSets={prSets}
+                    supersetColor={e.supersetGroup ? groupColor(e.supersetGroup) : undefined}
+                    onOpen={() => router.push(`/exercise/${e.exerciseId}`)}
+                  />
+                </View>
+              );
+            })}
           </View>
         )}
 
@@ -173,6 +185,11 @@ export default function WorkoutDetail() {
   );
 }
 
+/** Stable colour per superset letter (A, B, …). */
+function groupColor(letter: string) {
+  return logColors.superset[(letter.charCodeAt(0) - 65) % logColors.superset.length];
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
@@ -196,11 +213,11 @@ const styles = StyleSheet.create({
   notes: { color: colors.text, fontSize: 15, lineHeight: 21, fontFamily },
   sectionTitle: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily, marginBottom: spacing.sm },
   prBox: { backgroundColor: logColors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: hairline, borderColor: logColors.prSoft },
-  prRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 6 },
+  prRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: 6 },
   prName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
   prLabel: { color: logColors.pr, fontSize: 14, fontWeight: font.semibold, fontFamily },
   sumRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: 10, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  sumSets: { width: 56, color: colors.textDim, fontSize: 15, fontFamily },
+  sumSets: { width: 60, color: colors.textDim, fontSize: 15, fontFamily },
   sumName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
   sep: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
 });

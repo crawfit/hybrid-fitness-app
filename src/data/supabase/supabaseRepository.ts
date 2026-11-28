@@ -134,6 +134,12 @@ export class SupabaseRepository implements Repository {
   listTemplates = todo('listTemplates');
   getTemplate = todo('getTemplate');
   listPrograms = todo('listPrograms');
+  listRoutines = todo('listRoutines');
+  saveRoutine = todo('saveRoutine');
+  deleteRoutine = todo('deleteRoutine');
+  listRoutineFolders = todo('listRoutineFolders');
+  saveRoutineFolder = todo('saveRoutineFolder');
+  deleteRoutineFolder = todo('deleteRoutineFolder');
   listAssignedWorkouts = todo('listAssignedWorkouts');
   getAssignedWorkout = todo('getAssignedWorkout');
   listWorkoutLogs = todo('listWorkoutLogs');

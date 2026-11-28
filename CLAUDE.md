@@ -32,13 +32,16 @@ src/
     workout/complete.tsx  ?log=<id>&fresh=1 summary, otherwise read-only detail (⋯ Copy / Delete)
     workout/history.tsx   history cards
     exercise/[id].tsx     per-exercise records, trend and past sessions
+    routine/[id].tsx      routine editor (new | own routine id, ?folder=) — Create/Edit Routine
+    routine/explore.tsx   Explore: coach library, Save to My Routines
     run-log.tsx food-add.tsx checkin.tsx progress.tsx timer.tsx
     notifications.tsx settings.tsx share.tsx
     coach/index.tsx       client list with flags
     coach/client/[id].tsx client detail
     coach/assign/[id].tsx Program / Runs / Macros tabs (?tab=program|runs|macros)
   components/             ui.tsx (design-system primitives), charts.tsx (SVG), sheets.tsx (Sheet/ActionSheet/Dialog), ProgressView
-    workout/              ExerciseBlock (set table, set types, rest/RPE sheets, swipe-delete), LiveBars (RestBar, PRBanner, ResumeBar), ReadOnly
+    workout/              ExerciseBlock (memoised; live + edit modes), ExerciseSheets (⋯ menu / superset / drag-reorder in ONE sheet),
+                          LiveBars (RestBar, ElapsedText, PRBanner, ResumeBar), RoutineCard, ExerciseThumb, ReadOnly
   data/
     types.ts              domain model (backend-agnostic)
     repository.ts         `Repository` interface: the ONLY data contract
@@ -48,7 +51,7 @@ src/
     food/                 FoodProvider interface + MockFoodProvider + RemoteFoodProvider stub
   lib/                    pure logic: dates, format, scoring (points, streaks, flags), prs (PR rules), runs
   state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks,
-                          workout.ts (active-workout store + workout prefs, persisted to AsyncStorage)
+                          workout.ts (active-workout store + prefs, routine-editor draft store, ExerciseOps)
   theme/                  colors, spacing, radius, type scale
 supabase/schema.sql       target tables + RLS
 public/                   PWA manifest, service worker, icons (copied into dist/)
@@ -62,6 +65,8 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Business rules (points, streaks, PR detection, coach flags, compliance, challenge day) live in `src/lib/scoring.ts` as pure functions, so the mock and Supabase implementations (or SQL views) agree. Tune numbers via `POINTS` and `FLAG_RULES`.
 - `SessionProvider` renders nothing until the stored session has loaded. `useUserId()` is therefore safe in any screen.
 - The **live workout** is not in the Repository until saved. `state/workout.ts` holds it (one at a time, persisted so it survives minimise and reload). Mutate it only through its helpers (`updateWorkout`, `updateExercise`, `updateSet`, `toggleSetDone`). `toWorkoutLog()` converts **checked sets only** on Save. Check-off rules: auto-fill empty cells from PREVIOUS or else the target; live PR (`lib/prs.ts`; a first-ever log is never a PR, warm-ups never count); rest auto-starts unless rest is Off or the next set is a drop set.
+- Routines: coach templates (`listTemplates`, no ownerId) vs client-built routines (`listRoutines` / `saveRoutine`, ownerId + folderId, exact per-set `setPlan`). `getTemplate(id)` resolves both. Exercise-list editing goes through an `ExerciseOps` (`workoutOps` for the live log, `draftOps` for the routine editor) so ExerciseBlock / ExerciseSheets / the picker (`?target=routine`) serve both.
+- Logging performance: nothing in the log screen ticks. Timers live in leaf components (`ElapsedText`, `RestBar`, `PRBanner`); `ExerciseBlock` is `memo`'d with stable callbacks; text inputs keep local state while focused. Keep it that way or typing will drop keystrokes.
 - Adding a data capability: add it to `types.ts`, then the `Repository` method, then `MockRepository` (and the seed if needed), then a `todo()` stub (or a real query) in `SupabaseRepository`, then the column in `schema.sql`.
 
 ### Conventions
@@ -80,6 +85,9 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.
+- Touch targets are at least 44×44 **real** pixels: react-native-web ignores `hitSlop`, so size the Pressable itself (`IconButton` does this).
+- Never open a second Modal from an action in another Modal in the same tick: switch content inside one Sheet (see `ExerciseSheets`) or defer with `setTimeout`.
+- Sheets opened inside the live log sit above the rest bar via `SheetAccessory` context.
 - Charts are hand-rolled with `react-native-svg` (no chart library) so they work in Expo Go and on the web.
 - Only use native modules bundled in Expo Go (see `node_modules/expo/bundledNativeModules.json`) unless the project moves to dev builds.
 - Web is a single-page export (`web.output: 'single'`). GitHub Pages serves deep links via the `404.html` copy. `EXPO_PUBLIC_BASE_URL` drives both `experiments.baseUrl` and the PWA paths.

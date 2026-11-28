@@ -11,9 +11,15 @@ import { useUserId } from '@/state';
 import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
 import { Icon } from '../ui';
 
-/** Bottom rest-timer bar: −15 | 02:11 | +15 | Skip. Adjusts only the current countdown. */
-export function RestBar({ w }: { w: ActiveWorkout }) {
-  const rest = w.rest;
+/**
+ * Bottom rest-timer bar: −15 | 02:11 | +15 | Skip. Adjusts only the current countdown.
+ * Subscribes to the workout store itself, so its 250 ms tick re-renders only this bar.
+ * Also rendered inside every sheet (SheetAccessory) so it stays visible above them.
+ */
+export function RestBar() {
+  const uid = useUserId();
+  const { workout: w } = useActiveWorkout(uid);
+  const rest = w?.rest ?? null;
   const now = useTicker(!!rest, 250);
   const insets = useSafeAreaInsets();
   const left = rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : 0;
@@ -51,13 +57,19 @@ export function RestBar({ w }: { w: ActiveWorkout }) {
   );
 }
 
+/** Live elapsed duration ("13min 14s"). Ticks on its own so nothing else re-renders. */
+export function ElapsedText({ w, style }: { w: ActiveWorkout; style?: object }) {
+  const now = useTicker(!w.pausedAt, 1000);
+  return <Text style={style}>{formatElapsed(elapsedSec(w, now))}</Text>;
+}
+
 /** Gold live-PR banner that drops in under the header for ~3s. */
 export function PRBanner({ w, exerciseName }: { w: ActiveWorkout; exerciseName: (id: string) => string }) {
   const b = w.prBanner;
   const now = useTicker(!!b && Date.now() - b.at < 3200, 500);
   if (!b || now - b.at > 3000) return null;
   return (
-    <View style={styles.banner} pointerEvents="none">
+    <View style={[styles.banner, { pointerEvents: 'none' }]}>
       <View style={styles.bannerIcon}>
         <Icon name="medal" size={20} color={logColors.pr} />
       </View>
