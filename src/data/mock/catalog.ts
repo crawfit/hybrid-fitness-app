@@ -22,24 +22,40 @@ export const HABITS: Habit[] = [
 ];
 
 export const EXERCISES: Exercise[] = [
-  { id: 'ex-squat', name: 'Back Squat', muscle: 'Legs' },
-  { id: 'ex-rdl', name: 'Romanian Deadlift', muscle: 'Hamstrings' },
-  { id: 'ex-split', name: 'Bulgarian Split Squat', muscle: 'Legs' },
-  { id: 'ex-calf', name: 'Standing Calf Raise', muscle: 'Calves' },
-  { id: 'ex-legcurl', name: 'Seated Leg Curl', muscle: 'Hamstrings' },
-  { id: 'ex-bench', name: 'Bench Press', muscle: 'Chest' },
-  { id: 'ex-row', name: 'Chest-Supported Row', muscle: 'Back' },
-  { id: 'ex-ohp', name: 'Overhead Press', muscle: 'Shoulders' },
-  { id: 'ex-pullup', name: 'Weighted Pull-up', muscle: 'Back' },
-  { id: 'ex-lateral', name: 'Lateral Raise', muscle: 'Shoulders' },
-  { id: 'ex-curl', name: 'DB Curl', muscle: 'Biceps' },
-  { id: 'ex-pushdown', name: 'Cable Pushdown', muscle: 'Triceps' },
-  { id: 'ex-deadlift', name: 'Trap Bar Deadlift', muscle: 'Full body' },
-  { id: 'ex-incline', name: 'Incline DB Press', muscle: 'Chest' },
-  { id: 'ex-lunge', name: 'Walking Lunge', muscle: 'Legs' },
-  { id: 'ex-plank', name: 'Weighted Plank (sec)', muscle: 'Core' },
+  { id: 'ex-squat', name: 'Squat (Barbell)', muscle: 'Quadriceps', equipment: 'Barbell', kind: 'weight_reps' },
+  { id: 'ex-rdl', name: 'Romanian Deadlift (Barbell)', muscle: 'Hamstrings', equipment: 'Barbell', kind: 'weight_reps' },
+  { id: 'ex-split', name: 'Bulgarian Split Squat', muscle: 'Quadriceps', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-calf', name: 'Standing Calf Raise (Machine)', muscle: 'Calves', equipment: 'Machine', kind: 'weight_reps' },
+  { id: 'ex-legcurl', name: 'Seated Leg Curl (Machine)', muscle: 'Hamstrings', equipment: 'Machine', kind: 'weight_reps' },
+  { id: 'ex-bench', name: 'Bench Press (Barbell)', muscle: 'Chest', equipment: 'Barbell', kind: 'weight_reps' },
+  { id: 'ex-row', name: 'Chest Supported Row (Dumbbell)', muscle: 'Upper Back', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-ohp', name: 'Overhead Press (Barbell)', muscle: 'Shoulders', equipment: 'Barbell', kind: 'weight_reps' },
+  { id: 'ex-pullup', name: 'Pull Up (Weighted)', muscle: 'Lats', equipment: 'Other', kind: 'weight_reps' },
+  { id: 'ex-lateral', name: 'Lateral Raise (Dumbbell)', muscle: 'Shoulders', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-curl', name: 'Bicep Curl (Dumbbell)', muscle: 'Biceps', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-pushdown', name: 'Triceps Pushdown (Cable)', muscle: 'Triceps', equipment: 'Cable', kind: 'weight_reps' },
+  { id: 'ex-deadlift', name: 'Trap Bar Deadlift', muscle: 'Full Body', equipment: 'Trap Bar', kind: 'weight_reps' },
+  { id: 'ex-incline', name: 'Incline Bench Press (Dumbbell)', muscle: 'Chest', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-lunge', name: 'Walking Lunge (Dumbbell)', muscle: 'Quadriceps', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-plank', name: 'Plank', muscle: 'Abdominals', equipment: 'Bodyweight', kind: 'duration' },
+  { id: 'ex-chinup', name: 'Chin Up', muscle: 'Lats', equipment: 'Bodyweight', kind: 'reps_only' },
+  { id: 'ex-pushup', name: 'Push Up', muscle: 'Chest', equipment: 'Bodyweight', kind: 'reps_only' },
+  { id: 'ex-latpull', name: 'Lat Pulldown (Cable)', muscle: 'Lats', equipment: 'Cable', kind: 'weight_reps' },
+  { id: 'ex-legpress', name: 'Leg Press (Machine)', muscle: 'Quadriceps', equipment: 'Machine', kind: 'weight_reps' },
+  { id: 'ex-hipthrust', name: 'Hip Thrust (Barbell)', muscle: 'Glutes', equipment: 'Barbell', kind: 'weight_reps' },
+  { id: 'ex-facepull', name: 'Face Pull (Cable)', muscle: 'Shoulders', equipment: 'Cable', kind: 'weight_reps' },
+  { id: 'ex-dbrow', name: 'Dumbbell Row', muscle: 'Upper Back', equipment: 'Dumbbell', kind: 'weight_reps' },
+  { id: 'ex-kbswing', name: 'Kettlebell Swing', muscle: 'Glutes', equipment: 'Kettlebell', kind: 'weight_reps' },
+  { id: 'ex-wallball', name: 'Wall Ball', muscle: 'Full Body', equipment: 'Other', kind: 'weight_reps' },
+  { id: 'ex-farmer', name: "Farmer's Carry", muscle: 'Full Body', equipment: 'Dumbbell', kind: 'duration' },
+  { id: 'ex-sledpush', name: 'Sled Push', muscle: 'Full Body', equipment: 'Other', kind: 'duration' },
+  { id: 'ex-hanging', name: 'Hanging Leg Raise', muscle: 'Abdominals', equipment: 'Bodyweight', kind: 'reps_only' },
 ];
 
+export const EQUIPMENT = ['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight', 'Kettlebell', 'Trap Bar', 'Other'];
+export const MUSCLES = ['Chest', 'Upper Back', 'Lats', 'Shoulders', 'Biceps', 'Triceps', 'Quadriceps', 'Hamstrings', 'Glutes', 'Calves', 'Abdominals', 'Full Body'];
+
+/** restSec 0 = rest timer off (used on the first movement of a superset). */
 export const TEMPLATES: WorkoutTemplate[] = [
   {
     id: 'tpl-lower-a',
@@ -47,11 +63,11 @@ export const TEMPLATES: WorkoutTemplate[] = [
     focus: 'Squat focus',
     estMinutes: 60,
     exercises: [
-      { exerciseId: 'ex-squat', sets: 4, reps: '5', targetRpe: 8, restSec: 180 },
-      { exerciseId: 'ex-rdl', sets: 3, reps: '8', targetRpe: 7, restSec: 120 },
-      { exerciseId: 'ex-split', sets: 3, reps: '10', targetRpe: 8, restSec: 60, supersetGroup: 'A' },
-      { exerciseId: 'ex-calf', sets: 3, reps: '12', targetRpe: 8, restSec: 60, supersetGroup: 'A' },
-      { exerciseId: 'ex-legcurl', sets: 2, reps: '12', targetRpe: 9, restSec: 60, dropSet: true },
+      { exerciseId: 'ex-squat', sets: 4, reps: '5', targetRpe: 8, restSec: 180, notes: 'Brace hard, sit between the hips, drive the floor away. Leave 2 reps in the tank.' },
+      { exerciseId: 'ex-rdl', sets: 3, reps: '8', targetRpe: 7, restSec: 120, notes: 'Soft knees, push the hips back, bar stays on the legs.' },
+      { exerciseId: 'ex-split', sets: 3, reps: '10', targetRpe: 8, restSec: 0, supersetGroup: 'A' },
+      { exerciseId: 'ex-calf', sets: 3, reps: '12', targetRpe: 8, restSec: 75, supersetGroup: 'A' },
+      { exerciseId: 'ex-legcurl', sets: 2, reps: '10-12', targetRpe: 9, restSec: 60, dropSet: true },
     ],
   },
   {
@@ -60,12 +76,12 @@ export const TEMPLATES: WorkoutTemplate[] = [
     focus: 'Bench + rows',
     estMinutes: 55,
     exercises: [
-      { exerciseId: 'ex-bench', sets: 4, reps: '6', targetRpe: 8, restSec: 150 },
-      { exerciseId: 'ex-row', sets: 4, reps: '10', targetRpe: 8, restSec: 90 },
+      { exerciseId: 'ex-bench', sets: 4, reps: '6', targetRpe: 8, restSec: 150, notes: 'Control the movement and pause briefly at the chest before pressing.' },
+      { exerciseId: 'ex-row', sets: 4, reps: '8-10', targetRpe: 8, restSec: 90 },
       { exerciseId: 'ex-ohp', sets: 3, reps: '8', targetRpe: 8, restSec: 90 },
-      { exerciseId: 'ex-curl', sets: 3, reps: '12', targetRpe: 9, restSec: 45, supersetGroup: 'A' },
-      { exerciseId: 'ex-pushdown', sets: 3, reps: '12', targetRpe: 9, restSec: 45, supersetGroup: 'A', dropSet: true },
-      { exerciseId: 'ex-lateral', sets: 3, reps: '15', targetRpe: 9, restSec: 45, dropSet: true },
+      { exerciseId: 'ex-curl', sets: 3, reps: '10-12', targetRpe: 9, restSec: 0, supersetGroup: 'A' },
+      { exerciseId: 'ex-pushdown', sets: 3, reps: '10-12', targetRpe: 9, restSec: 60, supersetGroup: 'A', dropSet: true },
+      { exerciseId: 'ex-lateral', sets: 3, reps: '12-15', targetRpe: 9, restSec: 45, dropSet: true },
     ],
   },
   {
@@ -74,10 +90,10 @@ export const TEMPLATES: WorkoutTemplate[] = [
     focus: 'Hinge + pull',
     estMinutes: 50,
     exercises: [
-      { exerciseId: 'ex-deadlift', sets: 4, reps: '4', targetRpe: 8, restSec: 180 },
+      { exerciseId: 'ex-deadlift', sets: 4, reps: '4', targetRpe: 8, restSec: 180, notes: 'Explosive off the floor. Reset every rep.' },
       { exerciseId: 'ex-pullup', sets: 4, reps: '6', targetRpe: 8, restSec: 120 },
-      { exerciseId: 'ex-incline', sets: 3, reps: '10', targetRpe: 8, restSec: 60, supersetGroup: 'A' },
-      { exerciseId: 'ex-lunge', sets: 3, reps: '12', targetRpe: 8, restSec: 60, supersetGroup: 'A' },
+      { exerciseId: 'ex-incline', sets: 3, reps: '10', targetRpe: 8, restSec: 0, supersetGroup: 'A' },
+      { exerciseId: 'ex-lunge', sets: 3, reps: '12', targetRpe: 8, restSec: 75, supersetGroup: 'A' },
       { exerciseId: 'ex-plank', sets: 3, reps: '45', restSec: 45 },
     ],
   },
@@ -131,7 +147,8 @@ export const BASE_WEIGHTS: Record<string, number> = {
   'ex-deadlift': 160,
   'ex-incline': 30,
   'ex-lunge': 20,
-  'ex-plank': 20,
+  'ex-plank': 0,
+  'ex-chinup': 0,
 };
 
 export const FOODS: Food[] = [

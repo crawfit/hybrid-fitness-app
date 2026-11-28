@@ -35,3 +35,38 @@ export function kgToLb(kg: number): number {
 export function uid(prefix = 'id'): string {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
+
+/** Hevy-style elapsed time: "4s", "1min 6s", "13min 14s", "1h 15min". */
+export function formatElapsed(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return `${h}h ${m}min`;
+  if (m > 0) return `${m}min ${r}s`;
+  return `${r}s`;
+}
+
+/** Rest-timer label: "Off", "45s", "2min 0s". */
+export function formatRest(sec: number | null | undefined): string {
+  if (!sec) return 'Off';
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  return m > 0 ? `${m}min ${r}s` : `${r}s`;
+}
+
+/** Countdown / TIME cell: "02:11" (or "1:02:11" past an hour). */
+export function formatClock(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(r).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** Trims trailing zeros: 87.5 -> "87.5", 80 -> "80". */
+export function formatNum(n: number): string {
+  return String(Math.round(n * 100) / 100);
+}

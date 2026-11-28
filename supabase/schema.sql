@@ -34,7 +34,14 @@ create table public.habit_logs (
   primary key (client_id, date)
 );
 
-create table public.exercises (id text primary key, name text not null, muscle text);
+create table public.exercises (
+  id text primary key,
+  name text not null,
+  muscle text,
+  equipment text,
+  kind text not null default 'weight_reps' check (kind in ('weight_reps','reps_only','duration')),
+  owner_id uuid references public.profiles on delete cascade -- null = global library, set = custom exercise
+);
 
 create table public.workout_templates (
   id text primary key,

@@ -43,6 +43,28 @@ export const colors = {
   chart: '#8E8E93',
 } as const;
 
+/**
+ * Workout-logging tokens (Train tab + live log), per the Hevy-style spec.
+ * Red stays the only brand accent; green (done) and gold (PR) are semantic.
+ */
+export const logColors = {
+  canvas: '#000000',
+  surface: '#111111', // tonal buttons (Add Set, Start Empty Workout), sheets
+  surface2: '#1C1C1C', // input wells, raised rows, selected picker row
+  hairline: '#2A2A2A',
+  accent: '#FF3B30',
+  accentPressed: '#D92C24',
+  accentSoft: 'rgba(255,59,48,0.14)',
+  done: '#30D158',
+  doneWash: 'rgba(48,209,88,0.18)',
+  pr: '#FFD60A',
+  prSoft: 'rgba(255,214,10,0.18)',
+  warm: '#FF9F0A', // W
+  drop: '#0A84FF', // D
+  fail: '#FF3B30', // F + destructive
+  superset: ['#BF5AF2', '#0A84FF', '#FF9F0A', '#30D158', '#FF375F', '#64D2FF'],
+} as const;
+
 /** 4-pt grid; 16 is the default gutter. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 14, xl: 20, pill: 999 } as const;

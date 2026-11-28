@@ -1,17 +1,28 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Icon, ListGroup, Loading, Row, Screen, Section, Stat, Thumb, Txt } from '@/components/ui';
+import { ActionSheet, Dialog } from '@/components/sheets';
+import { Button, Icon, Loading } from '@/components/ui';
+import { ReadOnlyExercise } from '@/components/workout/ReadOnly';
+import type { Exercise } from '@/data';
 import { formatDay } from '@/lib/dates';
-import { formatDuration } from '@/lib/format';
-import { POINTS, detectPRs, e1rm, workoutVolume } from '@/lib/scoring';
-import { useQuery, useUserId } from '@/state';
-import { colors, spacing } from '@/theme';
+import { formatElapsed, formatNum } from '@/lib/format';
+import { prsInLog } from '@/lib/prs';
+import { POINTS, workoutVolume } from '@/lib/scoring';
+import { mutate, useQuery, useUserId } from '@/state';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
 
-/** Workout summary. `fresh=1` when arriving straight from the logger (celebration copy). */
-export default function WorkoutComplete() {
+/**
+ * `fresh=1` → post-save summary (calm recap + PRs).
+ * Otherwise → workout detail: read-only log, ⋯ = Copy Workout / Share / Delete.
+ */
+export default function WorkoutDetail() {
   const { log: logId, fresh } = useLocalSearchParams<{ log: string; fresh?: string }>();
   const uid = useUserId();
+  const [menu, setMenu] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const { data } = useQuery(
     async (r) => {
       const [log, history, exercises] = await Promise.all([r.getWorkoutLog(logId), r.listWorkoutLogs(uid), r.listExercises()]);
@@ -21,91 +32,175 @@ export default function WorkoutComplete() {
   );
   if (!data) return <Loading />;
   const { log, history, exercises } = data;
+  const isFresh = fresh === '1';
+  const done = () => {
+    if (!isFresh && router.canGoBack()) return router.back();
+    // back to the tabs root, then the Train tab (avoids stacking a second Train screen)
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate('/train');
+  };
+
   if (!log)
     return (
-      <Screen title="Not found">
-        <Button label="Back to Train" onPress={() => router.replace('/train')} />
-      </Screen>
+      <SafeAreaView style={styles.screen}>
+        <View style={{ padding: spacing.xl, gap: spacing.md }}>
+          <Text style={styles.h1}>Workout not found</Text>
+          <Button label="Back to Train" onPress={() => router.replace('/train')} />
+        </View>
+      </SafeAreaView>
     );
 
-  const name = (id: string) => exercises.find((e) => e.id === id)?.name ?? id;
-  const prs = detectPRs(log, history, name).filter((p) => p.previous != null || history.length <= 1);
+  const meta = new Map<string, Exercise>(exercises.map((e) => [e.id, e]));
+  const prs = prsInLog(log, history, (id) => meta.get(id)?.kind ?? 'weight_reps');
+  const prSets = new Set(prs.map((p) => p.setId));
   const sets = log.exercises.reduce((s, e) => s + e.sets.length, 0);
-  const isFresh = fresh === '1';
+  const statsRow = (
+    <View style={styles.stats}>
+      <Stat label="Duration" value={formatElapsed(log.durationSec)} />
+      <Stat label="Volume" value={`${formatNum(Math.round(workoutVolume(log)))} kg`} />
+      <Stat label="Sets" value={String(sets)} />
+      {isFresh ? <Stat label="Exercises" value={String(log.exercises.length)} /> : null}
+    </View>
+  );
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <View style={{ gap: spacing.sm, marginTop: spacing.xl }}>
-        <Txt v="caption">{isFresh ? 'Workout complete' : formatDay(log.date)}</Txt>
-        <Txt v="title">{log.name}</Txt>
-        {isFresh ? <Txt v="small">+{POINTS.workout} points · “Train” non-negotiable ticked</Txt> : null}
-      </View>
-
-      <Card>
-        <Row>
-          <Stat label="Duration" value={formatDuration(log.durationSec)} />
-          <Stat label="Volume" value={Math.round(workoutVolume(log)).toLocaleString()} unit="kg" />
-          <Stat label="Sets" value={sets} />
-        </Row>
-      </Card>
-
-      <Section title={prs.length ? `Personal records (${prs.length})` : 'Personal records'}>
-        {prs.length === 0 ? (
-          <Card>
-            <Txt v="small">No PRs this time — consistency is the PR. Keep stacking sessions.</Txt>
-          </Card>
+    <SafeAreaView style={styles.screen} edges={isFresh ? ['top', 'bottom'] : ['bottom']}>
+      <Stack.Screen
+        options={{
+          headerShown: !isFresh,
+          title: 'Workout',
+          headerRight: () => (
+            <Pressable onPress={() => setMenu(true)} hitSlop={10} style={{ paddingHorizontal: spacing.sm }} accessibilityLabel="Workout options">
+              <Icon name="ellipsis-horizontal" size={22} color={colors.text} />
+            </Pressable>
+          ),
+        }}
+      />
+      <ScrollView contentContainerStyle={styles.content}>
+        {isFresh ? (
+          <View style={styles.hero}>
+            <View style={styles.heroIcon}>
+              <Icon name={prs.length ? 'trophy' : 'checkmark'} size={30} color={prs.length ? logColors.pr : logColors.done} />
+            </View>
+            <Text style={styles.kicker}>Workout complete</Text>
+            <Text style={[styles.h1, { textAlign: 'center' }]}>{log.name}</Text>
+            <Text style={styles.sub}>+{POINTS.workout} points · “Train” non-negotiable ticked</Text>
+          </View>
         ) : (
-          <ListGroup>
-            {prs.map((p) => (
-              <Row key={p.exerciseId} gap={spacing.md} style={{ paddingVertical: 13 }}>
-                <Icon name="trophy" size={20} color={colors.red} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt v="h3">{name(p.exerciseId)}</Txt>
-                  <Txt v="caption">
-                    {p.kind === 'weight' ? 'Heaviest weight' : 'Best estimated 1RM'}
-                    {p.previous ? ` · previous ${p.previous} kg` : ''}
-                  </Txt>
-                </View>
-                <Txt v="h3">{p.value} kg</Txt>
-              </Row>
-            ))}
-          </ListGroup>
+          <View style={{ gap: 2 }}>
+            <Text style={styles.kicker}>
+              {formatDay(log.date)} · {new Date(log.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </Text>
+            <Text style={styles.h1}>{log.name}</Text>
+          </View>
         )}
-      </Section>
 
-      <Section title="Exercises">
-        <ListGroup>
-          {log.exercises.map((e) => {
-            const best = Math.max(...e.sets.map((s) => e1rm(s.weightKg, s.reps)));
-            return (
-              <Row key={e.exerciseId} gap={spacing.md} style={{ paddingVertical: 13, alignItems: 'flex-start' }}>
-                <Thumb size={36} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Row style={{ justifyContent: 'space-between' }}>
-                    <Txt v="h3">{name(e.exerciseId)}</Txt>
-                    <Txt v="caption">e1RM {Math.round(best)} kg</Txt>
-                  </Row>
-                  {e.sets.map((s, i) => (
-                    <Txt key={i} v="small">
-                      {s.type === 'drop' ? 'Drop' : s.type === 'warmup' ? 'Warm-up' : `Set ${e.sets.slice(0, i + 1).filter((x) => x.type === 'normal').length}`}
-                      {'  '}
-                      <Txt v="small" color={colors.text}>
-                        {s.weightKg} kg × {s.reps}
-                      </Txt>
-                      {s.rpe ? `  @ ${s.rpe}` : ''}
-                    </Txt>
-                  ))}
-                </View>
-              </Row>
-            );
-          })}
-        </ListGroup>
-      </Section>
+        {statsRow}
+        {log.notes ? <Text style={styles.notes}>{log.notes}</Text> : null}
 
-      <Row gap={spacing.sm}>
-        <Button style={{ flex: 1 }} variant="secondary" icon="share-outline" label="Share" onPress={() => router.push(`/share?workout=${log.id}`)} />
-        <Button style={{ flex: 1 }} label="Done" onPress={() => (router.canGoBack() && !isFresh ? router.back() : router.replace('/train'))} />
-      </Row>
-    </Screen>
+        {prs.length ? (
+          <View style={styles.prBox}>
+            <Text style={styles.sectionTitle}>Personal records</Text>
+            {prs.map((p) => (
+              <View key={p.setId} style={styles.prRow}>
+                <Icon name="medal" size={18} color={logColors.pr} />
+                <Text style={styles.prName} numberOfLines={1}>
+                  {meta.get(p.exerciseId)?.name}
+                </Text>
+                <Text style={styles.prLabel}>{p.label}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {isFresh ? (
+          <View>
+            <Text style={styles.sectionTitle}>Exercises</Text>
+            {log.exercises.map((e) => (
+              <View key={e.exerciseId} style={styles.sumRow}>
+                <Text style={styles.sumSets}>{e.sets.length} sets</Text>
+                <Text style={styles.sumName} numberOfLines={1}>
+                  {meta.get(e.exerciseId)?.name}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <View>
+            {log.exercises.map((e, i) => (
+              <View key={`${e.exerciseId}-${i}`} style={i > 0 ? styles.sep : undefined}>
+                <ReadOnlyExercise log={e} meta={meta.get(e.exerciseId)} prSets={prSets} onOpen={() => router.push(`/exercise/${e.exerciseId}`)} />
+              </View>
+            ))}
+          </View>
+        )}
+
+        {isFresh ? (
+          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+            <Button style={{ flex: 1 }} variant="secondary" icon="share-outline" label="Share" onPress={() => router.push(`/share?workout=${log.id}`)} />
+            <Button style={{ flex: 1 }} label="Done" onPress={done} />
+          </View>
+        ) : null}
+      </ScrollView>
+
+      <ActionSheet
+        visible={menu}
+        onClose={() => setMenu(false)}
+        actions={[
+          { label: 'Copy Workout', icon: 'copy-outline', onPress: () => router.push(`/workout/new?copy=${log.id}`) },
+          { label: 'Share', icon: 'share-outline', onPress: () => router.push(`/share?workout=${log.id}`) },
+          { label: 'Delete Workout', icon: 'trash-outline', destructive: true, onPress: () => setTimeout(() => setConfirmDelete(true), 50) },
+        ]}
+      />
+      <Dialog
+        visible={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title="Delete workout?"
+        message="This removes it from your history. This cannot be undone."
+        buttons={[
+          {
+            label: 'Delete Workout',
+            style: 'destructive',
+            onPress: async () => {
+              await mutate((r) => r.deleteWorkoutLog(log.id));
+              router.replace('/workout/history');
+            },
+          },
+          { label: 'Cancel', style: 'cancel' },
+        ]}
+      />
+    </SafeAreaView>
   );
 }
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: logColors.canvas },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  hero: { alignItems: 'center', gap: 6, paddingTop: spacing.xl },
+  heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  kicker: { color: colors.textDim, fontSize: 14, fontFamily },
+  h1: { color: colors.text, fontSize: 26, fontWeight: font.bold, fontFamily },
+  sub: { color: colors.textDim, fontSize: 14, fontFamily },
+  stats: { flexDirection: 'row', paddingVertical: spacing.md, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: logColors.hairline },
+  statLabel: { color: colors.textDim, fontSize: 12, fontFamily },
+  statValue: { color: colors.text, fontSize: 17, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
+  notes: { color: colors.text, fontSize: 15, lineHeight: 21, fontFamily },
+  sectionTitle: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily, marginBottom: spacing.sm },
+  prBox: { backgroundColor: logColors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: hairline, borderColor: logColors.prSoft },
+  prRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 6 },
+  prName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
+  prLabel: { color: logColors.pr, fontSize: 14, fontWeight: font.semibold, fontFamily },
+  sumRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: 10, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
+  sumSets: { width: 56, color: colors.textDim, fontSize: 15, fontFamily },
+  sumName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
+  sep: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
+});

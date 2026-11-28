@@ -8,11 +8,9 @@ import type {
   AssignedWorkout,
   ClientFlag,
   DailyMetrics,
-  ExerciseLog,
   FoodEntry,
   HabitLog,
   ISODate,
-  PersonalRecord,
   PointsBreakdown,
   RunLog,
   WorkoutLog,
@@ -75,53 +73,9 @@ export function e1rm(weightKg: number, reps: number): number {
   return weightKg * (1 + reps / 30);
 }
 
-function bestOf(ex: ExerciseLog) {
-  let bestE = 0;
-  let bestW = 0;
-  for (const s of ex.sets) {
-    if (!s.done || s.type === 'warmup') continue;
-    bestE = Math.max(bestE, e1rm(s.weightKg, s.reps));
-    bestW = Math.max(bestW, s.weightKg);
-  }
-  return { bestE, bestW };
-}
-
-/** PRs set by `log` compared with all earlier `history`. */
-export function detectPRs(
-  log: WorkoutLog,
-  history: WorkoutLog[],
-  exerciseName: (id: string) => string,
-): PersonalRecord[] {
-  const prior = history.filter((h) => h.id !== log.id && h.startedAt < log.startedAt);
-  const prs: PersonalRecord[] = [];
-  for (const ex of log.exercises) {
-    const now = bestOf(ex);
-    if (now.bestE === 0) continue;
-    let prevE = 0;
-    let prevW = 0;
-    for (const h of prior) {
-      for (const hx of h.exercises) {
-        if (hx.exerciseId !== ex.exerciseId) continue;
-        const b = bestOf(hx);
-        prevE = Math.max(prevE, b.bestE);
-        prevW = Math.max(prevW, b.bestW);
-      }
-    }
-    const name = exerciseName(ex.exerciseId);
-    if (now.bestW > prevW && prevW > 0) {
-      prs.push({ exerciseId: ex.exerciseId, kind: 'weight', value: now.bestW, previous: prevW, detail: `${name}: heaviest set ${now.bestW} kg (was ${prevW} kg)` });
-    } else if (now.bestE > prevE + 0.01 && prevE > 0) {
-      prs.push({ exerciseId: ex.exerciseId, kind: 'e1rm', value: Math.round(now.bestE), previous: Math.round(prevE), detail: `${name}: est. 1RM ${Math.round(now.bestE)} kg (was ${Math.round(prevE)} kg)` });
-    } else if (prevE === 0) {
-      prs.push({ exerciseId: ex.exerciseId, kind: 'e1rm', value: Math.round(now.bestE), detail: `${name}: first log — baseline ${Math.round(now.bestE)} kg e1RM` });
-    }
-  }
-  return prs;
-}
-
-export function workoutVolume(log: WorkoutLog): number {
+export function workoutVolume(log: WorkoutLog, includeWarmups = false): number {
   return log.exercises.reduce(
-    (s, ex) => s + ex.sets.filter((x) => x.done && x.type !== 'warmup').reduce((a, x) => a + x.weightKg * x.reps, 0),
+    (s, ex) => s + ex.sets.filter((x) => x.done && (includeWarmups || x.type !== 'warmup')).reduce((a, x) => a + x.weightKg * x.reps, 0),
     0,
   );
 }

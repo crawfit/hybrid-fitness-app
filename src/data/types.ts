@@ -48,10 +48,17 @@ export interface HabitLog {
 
 // ---------- Strength ----------
 
+/** How an exercise is logged: weight × reps, reps only (bodyweight), or time. */
+export type ExerciseKind = 'weight_reps' | 'reps_only' | 'duration';
+
 export interface Exercise {
   id: string;
   name: string;
+  /** primary muscle group, e.g. "Chest", "Upper Back", "Full Body" */
   muscle: string;
+  equipment: string; // "Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight", …
+  kind: ExerciseKind;
+  custom?: boolean;
 }
 
 export interface TemplateExercise {
@@ -59,6 +66,7 @@ export interface TemplateExercise {
   sets: number;
   reps: string; // "8-10", "5", "AMRAP"
   targetRpe?: number;
+  /** Rest after a set of this exercise. 0 = rest timer off. */
   restSec: number;
   /** Exercises sharing a group letter are performed as a superset. */
   supersetGroup?: string;
@@ -93,13 +101,15 @@ export interface AssignedWorkout {
   completedLogId?: string;
 }
 
-export type SetType = 'normal' | 'warmup' | 'drop';
+export type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 
 export interface SetLog {
   id: string;
   type: SetType;
   weightKg: number;
   reps: number;
+  /** duration exercises only */
+  durationSec?: number;
   rpe?: number;
   done: boolean;
 }
@@ -107,6 +117,8 @@ export interface SetLog {
 export interface ExerciseLog {
   exerciseId: string;
   supersetGroup?: string;
+  /** session note for this exercise */
+  note?: string;
   sets: SetLog[];
 }
 
@@ -123,12 +135,16 @@ export interface WorkoutLog {
   notes?: string;
 }
 
+export type PRKind = 'weight' | 'e1rm' | 'volume' | 'reps' | 'duration';
+
 export interface PersonalRecord {
   exerciseId: string;
-  kind: 'e1rm' | 'weight' | 'reps';
+  setId: string;
+  kind: PRKind;
   value: number;
-  previous?: number;
-  detail: string;
+  previous: number;
+  /** e.g. "Heaviest Weight - 55 kg" */
+  label: string;
 }
 
 // ---------- Running ----------

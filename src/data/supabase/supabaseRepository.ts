@@ -130,6 +130,7 @@ export class SupabaseRepository implements Repository {
 
   // ---- strength
   listExercises = todo('listExercises');
+  createExercise = todo('createExercise');
   listTemplates = todo('listTemplates');
   getTemplate = todo('getTemplate');
   listPrograms = todo('listPrograms');
@@ -138,6 +139,7 @@ export class SupabaseRepository implements Repository {
   listWorkoutLogs = todo('listWorkoutLogs');
   getWorkoutLog = todo('getWorkoutLog');
   saveWorkoutLog = todo('saveWorkoutLog'); // store `exercises` as jsonb
+  deleteWorkoutLog = todo('deleteWorkoutLog');
 
   // ---- running
   listAssignedRuns = todo('listAssignedRuns');
