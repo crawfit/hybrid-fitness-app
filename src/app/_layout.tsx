@@ -1,0 +1,43 @@
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { SessionProvider } from '@/state';
+import { colors } from '@/theme';
+
+const theme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.red, text: colors.text, border: colors.border },
+};
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider value={theme}>
+        <SessionProvider>
+          <View style={{ flex: 1, backgroundColor: colors.bg }}>
+            <StatusBar style="light" />
+            <Stack
+              screenOptions={{
+                headerStyle: { backgroundColor: colors.bg },
+                headerTintColor: colors.red,
+                headerTitleStyle: { color: colors.text, fontWeight: '900' },
+                headerShadowVisible: false,
+                headerBackTitle: 'Back',
+                contentStyle: { backgroundColor: colors.bg },
+              }}>
+              <Stack.Screen name="index" options={{ headerShown: false }} />
+              <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+              <Stack.Screen name="(client)" options={{ headerShown: false }} />
+              <Stack.Screen name="coach/index" options={{ headerShown: false }} />
+              <Stack.Screen name="workout/[id]" options={{ title: 'Workout', gestureEnabled: false }} />
+              <Stack.Screen name="workout/complete" options={{ headerShown: false, gestureEnabled: false }} />
+              <Stack.Screen name="share" options={{ title: 'Share', presentation: 'modal' }} />
+            </Stack>
+          </View>
+        </SessionProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}

@@ -1,0 +1,283 @@
+/**
+ * Domain model. These types are backend-agnostic: the mock repository and the
+ * Supabase repository both return exactly these shapes. Column names in
+ * supabase/schema.sql are the snake_case equivalents of these fields.
+ *
+ * Dates are ISO day strings ("YYYY-MM-DD") unless a field ends in `At`
+ * (full ISO timestamp).
+ */
+
+export type ISODate = string;
+export type Role = 'client' | 'coach';
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  coachId?: string;
+  avatarColor: string;
+  goal?: string;
+  startWeightKg?: number;
+}
+
+export interface Session {
+  userId: string;
+  role: Role;
+}
+
+// ---------- Challenge & habits ----------
+
+export interface Challenge {
+  clientId: string;
+  name: string; // e.g. "ALL-IN"
+  startDate: ISODate;
+  lengthDays: number;
+}
+
+export interface Habit {
+  id: string;
+  label: string;
+  icon: string; // Ionicons name
+}
+
+export interface HabitLog {
+  clientId: string;
+  date: ISODate;
+  completed: string[]; // habit ids
+}
+
+// ---------- Strength ----------
+
+export interface Exercise {
+  id: string;
+  name: string;
+  muscle: string;
+}
+
+export interface TemplateExercise {
+  exerciseId: string;
+  sets: number;
+  reps: string; // "8-10", "5", "AMRAP"
+  targetRpe?: number;
+  restSec: number;
+  /** Exercises sharing a group letter are performed as a superset. */
+  supersetGroup?: string;
+  /** Add a drop set after the final working set. */
+  dropSet?: boolean;
+  notes?: string;
+}
+
+export interface WorkoutTemplate {
+  id: string;
+  name: string;
+  focus: string;
+  estMinutes: number;
+  exercises: TemplateExercise[];
+}
+
+export interface Program {
+  id: string;
+  name: string;
+  description: string;
+  weeks: number;
+  /** weekday (0 = Sun) -> template id */
+  schedule: Record<number, string>;
+}
+
+export interface AssignedWorkout {
+  id: string;
+  clientId: string;
+  date: ISODate;
+  templateId: string;
+  programId?: string;
+  completedLogId?: string;
+}
+
+export type SetType = 'normal' | 'warmup' | 'drop';
+
+export interface SetLog {
+  id: string;
+  type: SetType;
+  weightKg: number;
+  reps: number;
+  rpe?: number;
+  done: boolean;
+}
+
+export interface ExerciseLog {
+  exerciseId: string;
+  supersetGroup?: string;
+  sets: SetLog[];
+}
+
+export interface WorkoutLog {
+  id: string;
+  clientId: string;
+  assignedId?: string;
+  templateId?: string;
+  name: string;
+  date: ISODate;
+  startedAt: string;
+  durationSec: number;
+  exercises: ExerciseLog[];
+  notes?: string;
+}
+
+export interface PersonalRecord {
+  exerciseId: string;
+  kind: 'e1rm' | 'weight' | 'reps';
+  value: number;
+  previous?: number;
+  detail: string;
+}
+
+// ---------- Running ----------
+
+export type RunType = 'easy' | 'threshold' | 'long' | 'intervals' | 'race';
+
+export interface AssignedRun {
+  id: string;
+  clientId: string;
+  date: ISODate;
+  type: RunType;
+  targetKm: number;
+  /** target pace in seconds per km */
+  targetPaceSec?: number;
+  notes?: string;
+  completedRunId?: string;
+}
+
+export interface RunLog {
+  id: string;
+  clientId: string;
+  assignedId?: string;
+  date: ISODate;
+  type: RunType;
+  distanceKm: number;
+  durationSec: number;
+  avgHr?: number;
+  notes?: string;
+}
+
+// ---------- Nutrition ----------
+
+export interface MacroTargets {
+  clientId: string;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  updatedAt: string;
+}
+
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
+
+export interface Food {
+  id: string;
+  name: string;
+  brand?: string;
+  servingLabel: string; // "100 g", "1 scoop (30 g)"
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  source: 'mock' | 'fatsecret' | 'edamam' | 'custom';
+}
+
+export interface FoodEntry {
+  id: string;
+  clientId: string;
+  date: ISODate;
+  meal: Meal;
+  name: string;
+  servings: number;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  foodId?: string;
+}
+
+// ---------- Body & check-ins ----------
+
+export interface DailyMetrics {
+  clientId: string;
+  date: ISODate;
+  steps?: number;
+  weightKg?: number;
+}
+
+export interface CheckInAnswer {
+  question: string;
+  answer: string;
+}
+
+export interface CheckIn {
+  id: string;
+  clientId: string;
+  date: ISODate;
+  weightKg: number;
+  photoCount: number;
+  answers: CheckInAnswer[];
+  coachReply?: string;
+}
+
+// ---------- Social / misc ----------
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  kind: 'coach' | 'workout' | 'habit' | 'checkin' | 'rank';
+}
+
+export interface Settings {
+  userId: string;
+  workoutReminders: boolean;
+  habitReminders: boolean;
+  checkInReminders: boolean;
+  coachMessages: boolean;
+  leaderboardUpdates: boolean;
+  leaderboardOptOut: boolean;
+  units: 'metric' | 'imperial';
+}
+
+export type LeaderboardPeriod = 'week' | 'all';
+
+export interface PointsBreakdown {
+  workouts: number;
+  runs: number;
+  habits: number;
+  logging: number;
+  streak: number;
+}
+
+export interface LeaderboardEntry {
+  userId: string;
+  name: string;
+  avatarColor: string;
+  points: number;
+  breakdown: PointsBreakdown;
+  rank: number;
+  isMe: boolean;
+}
+
+export type ClientFlagKind = 'missed_workouts' | 'no_food_logs' | 'low_steps';
+
+export interface ClientFlag {
+  kind: ClientFlagKind;
+  label: string;
+}
+
+export interface ClientSummary {
+  user: User;
+  challengeDay: number;
+  challengeLength: number;
+  streak: number;
+  compliance7d: number; // 0..1 share of assigned sessions completed
+  lastCheckIn?: ISODate;
+  flags: ClientFlag[];
+}

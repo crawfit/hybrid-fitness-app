@@ -1,0 +1,104 @@
+import type {
+  AppNotification,
+  AssignedRun,
+  AssignedWorkout,
+  Challenge,
+  CheckIn,
+  ClientSummary,
+  DailyMetrics,
+  Exercise,
+  FoodEntry,
+  Habit,
+  HabitLog,
+  ISODate,
+  LeaderboardEntry,
+  LeaderboardPeriod,
+  MacroTargets,
+  Program,
+  RunLog,
+  Session,
+  Settings,
+  User,
+  WorkoutLog,
+  WorkoutTemplate,
+} from './types';
+
+/**
+ * The single data-access contract for the app.
+ *
+ * Screens never talk to a backend directly — they call these methods through
+ * `useRepo()` / `useQuery()` (src/state). Two implementations exist:
+ *   - MockRepository     (src/data/mock)      — default, no keys, persisted locally
+ *   - SupabaseRepository (src/data/supabase)  — enabled with EXPO_PUBLIC_DATA_BACKEND=supabase
+ *
+ * Rules:
+ *   - Every method is async, even when the mock could be sync.
+ *   - Methods return domain types from ./types, never raw rows.
+ *   - Derived numbers (points, flags, streaks) are computed with the pure
+ *     helpers in src/lib so both implementations agree.
+ */
+export interface Repository {
+  // auth
+  getSession(): Promise<Session | null>;
+  signIn(userId: string): Promise<Session>; // mock: pick a demo user. supabase: magic link / password.
+  signOut(): Promise<void>;
+  listDemoUsers(): Promise<User[]>;
+
+  // users
+  getUser(id: string): Promise<User | null>;
+  listClients(coachId: string): Promise<User[]>;
+
+  // challenge & habits
+  getChallenge(clientId: string): Promise<Challenge | null>;
+  getHabits(clientId: string): Promise<Habit[]>;
+  listHabitLogs(clientId: string, from: ISODate, to: ISODate): Promise<HabitLog[]>;
+  toggleHabit(clientId: string, date: ISODate, habitId: string): Promise<HabitLog>;
+
+  // strength
+  listExercises(): Promise<Exercise[]>;
+  listTemplates(): Promise<WorkoutTemplate[]>;
+  getTemplate(id: string): Promise<WorkoutTemplate | null>;
+  listPrograms(): Promise<Program[]>;
+  listAssignedWorkouts(clientId: string, from: ISODate, to: ISODate): Promise<AssignedWorkout[]>;
+  getAssignedWorkout(id: string): Promise<AssignedWorkout | null>;
+  listWorkoutLogs(clientId: string): Promise<WorkoutLog[]>;
+  getWorkoutLog(id: string): Promise<WorkoutLog | null>;
+  saveWorkoutLog(log: WorkoutLog): Promise<WorkoutLog>;
+
+  // running
+  listAssignedRuns(clientId: string, from: ISODate, to: ISODate): Promise<AssignedRun[]>;
+  listRunLogs(clientId: string): Promise<RunLog[]>;
+  saveRunLog(log: RunLog): Promise<RunLog>;
+
+  // nutrition
+  getMacroTargets(clientId: string): Promise<MacroTargets | null>;
+  setMacroTargets(targets: MacroTargets): Promise<MacroTargets>;
+  listFoodEntries(clientId: string, from: ISODate, to: ISODate): Promise<FoodEntry[]>;
+  addFoodEntry(entry: FoodEntry): Promise<FoodEntry>;
+  removeFoodEntry(id: string): Promise<void>;
+
+  // body & check-ins
+  listDailyMetrics(clientId: string, from: ISODate, to: ISODate): Promise<DailyMetrics[]>;
+  upsertDailyMetrics(m: DailyMetrics): Promise<DailyMetrics>;
+  listCheckIns(clientId: string): Promise<CheckIn[]>;
+  submitCheckIn(c: CheckIn): Promise<CheckIn>;
+
+  // notifications & settings
+  listNotifications(userId: string): Promise<AppNotification[]>;
+  markNotificationsRead(userId: string): Promise<void>;
+  getSettings(userId: string): Promise<Settings>;
+  updateSettings(userId: string, patch: Partial<Settings>): Promise<Settings>;
+
+  // leaderboard
+  getLeaderboard(viewerId: string, period: LeaderboardPeriod): Promise<LeaderboardEntry[]>;
+
+  // coach
+  listClientSummaries(coachId: string): Promise<ClientSummary[]>;
+  assignProgram(clientId: string, programId: string, startDate: ISODate): Promise<number>;
+  assignWorkout(a: AssignedWorkout): Promise<AssignedWorkout>;
+  assignRun(a: AssignedRun): Promise<AssignedRun>;
+  removeAssignedRun(id: string): Promise<void>;
+
+  // dev
+  resetDemoData(): Promise<void>;
+}
