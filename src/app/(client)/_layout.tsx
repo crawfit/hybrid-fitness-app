@@ -33,8 +33,8 @@ export default function ClientTabs() {
       )}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.text,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: colors.red,
+        tabBarInactiveTintColor: colors.text,
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
         tabBarLabelStyle: { fontWeight: font.medium, fontSize: 10, fontFamily },
         sceneStyle: { backgroundColor: colors.bg },

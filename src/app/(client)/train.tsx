@@ -11,7 +11,7 @@ import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { useActiveWorkout } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 type Menu = { title: string; actions: SheetAction[] } | null;
 
@@ -249,7 +249,7 @@ function HeaderIcon({ icon, label, onPress }: { icon: IconName; label: string; o
 
 function Tonal({ icon, label, onPress, big }: { icon: IconName; label: string; onPress: () => void; big?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.tonal, big ? styles.tonalBig : { flex: 1 }, pressed && { backgroundColor: colors.fill }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.tonal, big ? styles.tonalBig : { flex: 1 }, pressed && { opacity: 0.7 }]}>
       <Icon name={icon} size={big ? 22 : 19} color={colors.text} />
       <Text style={[styles.tonalText, big && { fontSize: 17 }]}>{label}</Text>
     </Pressable>
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   h2: { color: colors.text, fontSize: 22, fontWeight: font.bold, fontFamily },
   routinesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, marginRight: -10 },
   pair: { flexDirection: 'row', gap: spacing.md },
-  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 48, borderRadius: radius.md, backgroundColor: logColors.surface2, paddingHorizontal: spacing.lg },
+  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 48, borderRadius: radius.md, backgroundColor: logColors.surface2, ...outline, paddingHorizontal: spacing.lg },
   tonalBig: { height: 52 },
   tonalText: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
   folder: { flexDirection: 'row', alignItems: 'center', marginRight: -10, paddingTop: spacing.xs },

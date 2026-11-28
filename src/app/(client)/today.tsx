@@ -8,7 +8,7 @@ import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
-import { colors, font, fontFamily, spacing } from '@/theme';
+import { colors, font, fontFamily, spacing, outline } from '@/theme';
 
 const LONG_DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -170,7 +170,7 @@ function Done() {
 const styles = StyleSheet.create({
   day: { color: colors.text, fontSize: 40, fontWeight: font.bold, letterSpacing: -1, fontFamily },
   dayOf: { color: colors.textDim, fontSize: 20, fontWeight: font.medium, fontFamily },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.fill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.fill, ...outline, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   streakNum: { color: colors.text, fontWeight: font.semibold, fontSize: 15, fontFamily },
   habit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },

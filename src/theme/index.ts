@@ -10,60 +10,82 @@
  */
 import { Platform, StyleSheet } from 'react-native';
 
+/**
+ * STRICT PALETTE: black, white, red. Nothing else.
+ *  - Every surface is pure black (#000). Shape comes from spacing or a thin white
+ *    hairline, never from grey fills.
+ *  - Text is white; hierarchy uses white at reduced opacity (never a grey hex).
+ *  - The one accent is true red #E10600: primary buttons, active tab, checked sets,
+ *    PR badges, progress and timers. Secondary buttons are a white outline on black.
+ * Legacy token names (card, fill, surface…) are kept so components stay stable,
+ * but they all resolve to black.
+ */
+const RED = '#E10600';
+const white = (a: number) => `rgba(255,255,255,${a})`;
+
 export const colors = {
-  // surfaces
+  // surfaces — all black
   bg: '#000000',
-  surface: '#111111', // grouped sections, tab bar, inputs
-  card: '#1A1A1A', // cards & list groups
-  cardHigh: '#242424', // pressed / raised / completed rows
-  fill: '#2C2C2E', // secondary buttons, tracks, chips
-  fillHigh: '#3A3A3C',
-  border: '#262626', // subtle card borders
-  hairline: '#2C2C2E', // dividers
+  surface: '#000000',
+  card: '#000000',
+  cardHigh: '#000000',
+  fill: '#000000',
+  /** thin strokes / disabled icons / switch-off track (white at low opacity) */
+  fillHigh: white(0.28),
+  border: white(0.16),
+  hairline: white(0.14),
+  /** outline for controls (inputs, chips, tonal buttons) */
+  line: white(0.28),
+  /** outline for secondary buttons ("white outline on black") */
+  outline: white(0.85),
 
   // text
   text: '#FFFFFF',
-  textDim: '#8E8E93', // secondary
-  textMuted: '#636366', // tertiary / placeholders
+  textDim: white(0.62),
+  textMuted: white(0.4),
 
   // the accent
-  red: '#FF3B30',
-  redSoft: 'rgba(255,59,48,0.14)',
+  red: RED,
+  redPressed: '#B30500',
+  redSoft: 'rgba(225,6,0,0.16)',
 
-  // semantic (status only — keep small: dots, icons, short text)
-  green: '#30D158',
-  amber: '#FF9F0A',
-  blue: '#0A84FF',
+  // former status colours, folded into the palette
+  green: RED, // done / success → red
+  amber: '#FFFFFF',
+  blue: '#FFFFFF',
 
-  // data viz
+  // data viz (red + white tones only)
   kcal: '#FFFFFF',
-  protein: '#0A84FF',
-  carbs: '#FF9F0A',
-  fat: '#BF5AF2',
-  chart: '#8E8E93',
+  protein: RED,
+  carbs: white(0.75),
+  fat: white(0.45),
+  chart: '#FFFFFF',
 } as const;
 
 /**
- * Workout-logging tokens (Train tab + live log), per the Hevy-style spec.
- * Red stays the only brand accent; green (done) and gold (PR) are semantic.
+ * Workout-logging tokens (Train tab + live log). Same strict palette:
+ * checked sets, PRs and failure sets are red; warm-up / drop glyphs are white.
  */
 export const logColors = {
   canvas: '#000000',
-  surface: '#111111', // tonal buttons (Add Set, Start Empty Workout), sheets
-  surface2: '#1C1C1C', // input wells, raised rows, selected picker row
-  hairline: '#2A2A2A',
-  accent: '#FF3B30',
-  accentPressed: '#D92C24',
-  accentSoft: 'rgba(255,59,48,0.14)',
-  done: '#30D158',
-  doneWash: 'rgba(48,209,88,0.18)',
-  pr: '#FFD60A',
-  prSoft: 'rgba(255,214,10,0.18)',
-  warm: '#FF9F0A', // W
-  drop: '#0A84FF', // D
-  fail: '#FF3B30', // F + destructive
-  superset: ['#BF5AF2', '#0A84FF', '#FF9F0A', '#30D158', '#FF375F', '#64D2FF'],
+  surface: '#000000',
+  surface2: '#000000',
+  hairline: white(0.16),
+  accent: RED,
+  accentPressed: '#B30500',
+  accentSoft: 'rgba(225,6,0,0.16)',
+  done: RED,
+  doneWash: 'rgba(225,6,0,0.14)',
+  pr: RED,
+  prSoft: 'rgba(225,6,0,0.16)',
+  warm: white(0.6), // W
+  drop: '#FFFFFF', // D
+  fail: RED, // F + destructive
+  superset: [RED, '#FFFFFF', white(0.55), 'rgba(225,6,0,0.55)', white(0.3), 'rgba(225,6,0,0.3)'],
 } as const;
+
+/** Spread into a style to give a black control its shape. */
+export const outline = { borderWidth: 1, borderColor: white(0.28) } as const;
 
 /** 4-pt grid; 16 is the default gutter. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

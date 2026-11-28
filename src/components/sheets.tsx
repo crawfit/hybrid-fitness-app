@@ -7,7 +7,7 @@ import React, { createContext, useContext } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 import { Icon, type IconName } from './ui';
 
 /**
@@ -111,7 +111,7 @@ export function ActionList({ actions, onDone }: { actions: SheetAction[]; onDone
                 onDone?.();
                 a.onPress();
               }}
-              style={({ pressed }) => [styles.action, i < actions.length - 1 && styles.actionDivider, pressed && { backgroundColor: logColors.surface2 }]}>
+              style={({ pressed }) => [styles.action, i < actions.length - 1 && styles.actionDivider, pressed && { opacity: 0.7 }]}>
               <View style={styles.actionIcon}>
                 {a.glyph ? <Text style={[styles.glyph, { color: a.glyphColor ?? colors.text }]}>{a.glyph}</Text> : a.icon ? <Icon name={a.icon} size={20} color={c} /> : null}
               </View>
@@ -149,7 +149,7 @@ export function Dialog({ visible, onClose, title, message, buttons }: { visible:
                 }}
                 style={({ pressed }) => [
                   styles.dialogBtn,
-                  b.style === 'primary' && { backgroundColor: logColors.accent },
+                  b.style === 'primary' && { backgroundColor: logColors.accent, borderColor: logColors.accent },
                   pressed && { opacity: 0.75 },
                 ]}>
                 <Text
@@ -177,16 +177,16 @@ const styles = StyleSheet.create({
   headRight: { position: 'absolute', right: spacing.lg },
   title: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily },
   subtitle: { color: colors.textDim, fontSize: 14, fontFamily, marginTop: 2 },
-  group: { backgroundColor: logColors.surface2, borderRadius: radius.md, overflow: 'hidden', marginBottom: spacing.sm },
+  group: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, overflow: 'hidden', marginBottom: spacing.sm },
   action: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52 },
   actionDivider: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   actionIcon: { width: 24, alignItems: 'center' },
   glyph: { fontSize: 17, fontWeight: font.bold, fontFamily },
   actionText: { flex: 1, fontSize: 16, fontFamily },
   dialogWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', padding: spacing.xl },
-  dialog: { width: '100%', maxWidth: 340, backgroundColor: logColors.surface2, borderRadius: 16, padding: spacing.xl, borderWidth: hairline, borderColor: logColors.hairline },
+  dialog: { width: '100%', maxWidth: 340, backgroundColor: logColors.canvas, borderRadius: 16, padding: spacing.xl, borderWidth: 1, borderColor: colors.line },
   dialogTitle: { color: colors.text, fontSize: 18, fontWeight: font.semibold, textAlign: 'center', fontFamily },
   dialogMsg: { color: colors.textDim, fontSize: 15, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21, fontFamily },
-  dialogBtn: { height: 46, borderRadius: radius.md, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  dialogBtn: { height: 46, borderRadius: radius.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
   dialogBtnText: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
 });

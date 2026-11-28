@@ -117,7 +117,7 @@ export function ExerciseListSheets({
             const color = e.supersetId ? colorsBySet.get(e.supersetId) : undefined;
             const on = pick === e.key;
             return (
-              <Pressable key={e.key} onPress={() => setPick(e.key)} style={({ pressed }) => [styles.pickRow, (on || pressed) && { backgroundColor: logColors.surface2 }]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+              <Pressable key={e.key} onPress={() => setPick(e.key)} style={({ pressed }) => [styles.pickRow, pressed && { opacity: 0.7 }]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
                 <View style={[styles.pickBar, { backgroundColor: color ?? 'transparent' }]} />
                 <Text style={styles.pickText} numberOfLines={1}>
                   {nameOf(e.exerciseId)}
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   pickBar: { width: 4, height: 28, borderRadius: 2 },
   pickText: { flex: 1, color: colors.text, fontSize: 16, fontFamily },
   reRow: { position: 'absolute', left: 0, right: 0, height: ROW - 4, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: logColors.surface2, borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline },
-  reRowActive: { zIndex: 10, backgroundColor: colors.fill, borderColor: colors.fillHigh },
+  reRowActive: { zIndex: 10, borderColor: colors.red },
   handle: { width: 48, height: '100%', alignItems: 'center', justifyContent: 'center', cursor: 'grab' } as object,
   reBody: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   moveBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },

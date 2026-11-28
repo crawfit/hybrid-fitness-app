@@ -24,7 +24,7 @@ import {
   workoutStats,
   type LiveExercise,
 } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 type LogSheet = null | 'settings' | 'timer' | 'rename';
 
@@ -330,8 +330,8 @@ const styles = StyleSheet.create({
   navTitle: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
   navTime: { color: logColors.accent, fontSize: 13, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
   finish: { backgroundColor: logColors.accent, height: 36, paddingHorizontal: 16, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs, marginRight: spacing.sm },
-  finishText: { color: '#fff', fontSize: 15, fontWeight: font.bold, fontFamily },
-  progressTrack: { height: 3, backgroundColor: logColors.surface2 },
+  finishText: { color: colors.text, fontSize: 15, fontWeight: font.bold, fontFamily },
+  progressTrack: { height: 3, backgroundColor: colors.border },
   progressFill: { height: 3, backgroundColor: logColors.done },
   scroll: { paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' },
   stats: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
@@ -344,10 +344,10 @@ const styles = StyleSheet.create({
   emptyBody: { color: colors.textDim, fontSize: 15, fontFamily },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.md },
   footerRow: { flexDirection: 'row', gap: spacing.md },
-  tonal: { flex: 1, height: 44, borderRadius: radius.md, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  tonal: { flex: 1, height: 44, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
   tonalText: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
   sheetHint: { color: colors.textDim, fontSize: 14, fontFamily, textAlign: 'center', marginBottom: spacing.md },
   timerBig: { color: logColors.accent, fontSize: 40, fontWeight: font.bold, fontFamily, textAlign: 'center', fontVariant: ['tabular-nums'], marginVertical: spacing.md },
-  settingsGroup: { backgroundColor: logColors.surface2, borderRadius: radius.md, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  settingsGroup: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
   settingsLabel: { color: colors.textDim, fontSize: 13, fontFamily, marginTop: spacing.md, marginBottom: spacing.sm },
 });

@@ -11,7 +11,7 @@ import { uid as makeId, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { draftOps, getActiveWorkout, liveExercise, previousFor, previousSets, updateWorkout, usePrefs, workoutOps, type LiveSet } from '@/state/workout';
 import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 /**
  * Add Exercise picker. Multi-select, then "Add (N)". With `?replace=<exerciseKey>`
@@ -98,7 +98,7 @@ export default function AddExercise() {
   const Row = ({ e }: { e: Exercise }) => {
     const on = selected.includes(e.id);
     return (
-      <Pressable onPress={() => toggle(e.id)} style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && !on && { backgroundColor: logColors.surface }]}>
+      <Pressable onPress={() => toggle(e.id)} style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && !on && { opacity: 0.7 }]}>
         <View style={[styles.selBar, on && { backgroundColor: logColors.accent }]} />
         <ExerciseThumb muscle={e.muscle} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
@@ -205,7 +205,7 @@ export default function AddExercise() {
 function Chip({ label, active, onPress, grow }: { label: string; active: boolean; onPress: () => void; grow?: boolean }) {
   return (
     <Pressable onPress={onPress} style={[styles.chip, grow && styles.chipGrow, active && { backgroundColor: logColors.accent }]}>
-      <Text style={[styles.chipText, active && { color: '#fff' }]} numberOfLines={1}>
+      <Text style={[styles.chipText, active && { color: colors.text }]} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -251,10 +251,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   navText: { color: logColors.accent, fontSize: 17, fontFamily, paddingHorizontal: spacing.sm },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 40, borderRadius: radius.md, backgroundColor: logColors.surface2, paddingHorizontal: spacing.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 40, borderRadius: radius.md, backgroundColor: logColors.surface2, ...outline, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, color: colors.text, fontSize: 16, fontFamily, height: 40 },
   chips: { flexDirection: 'row', gap: spacing.sm },
-  chip: { height: 36, borderRadius: 10, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
+  chip: { height: 36, borderRadius: 10, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   chipGrow: { flexGrow: 1, flexBasis: 0 },
   chipText: { color: colors.text, fontSize: 14, fontWeight: font.semibold, fontFamily },
   section: { color: colors.textDim, fontSize: 14, fontFamily, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },

@@ -74,14 +74,15 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Dates are local `YYYY-MM-DD` strings (`ISODate`). Use the helpers in `lib/dates.ts`; never `new Date('YYYY-MM-DD')` (that parses as UTC).
 - Units are stored metric (kg, km, seconds; pace is seconds per km). Format only at the edge (`lib/format.ts`).
 - Styling: colors, spacing, radius and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `ListGroup`, `ListRow`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`, `Thumb`…).
-- Visual direction (Hevy / Everfit-like, premium and quiet):
-  - Black and white. Surfaces: `bg` #000, `card` #1A1A1A, `fill` #2C2C2E for secondary buttons, chips and inputs. Hairline dividers, subtle borders; no glows, gradients or heavy shadows.
-  - **One red accent (`colors.red` #FF3B30), used sparingly:** the primary CTA, completed checks, the challenge progress bar, the active-timer number, streak/PR highlights, and problem flags. Don't use it for section headers, links, card borders or large fills.
-  - Text: white primary, `textDim` (#8E8E93) secondary. Sentence case everywhere: no uppercase labels and no letter-spaced caps. Weights 400/500/600/700 only. Use the system font (SF Pro / Roboto).
-  - Large left-aligned screen titles (`Screen title`). Lists use inset-grouped `ListGroup` rows rather than a stack of cards.
-  - Icons are Ionicons, `-outline` variants by default and filled for active states. No emoji in the UI.
-  - Status colors (`green` done, `amber`, `blue`/`fat` data viz) only as small dots, icons or chart series.
-  - **Train / workout-logging exception** (follows the Hevy logging spec): use `logColors` from the theme. Here red also marks exercise names, the live duration, the Rest Timer label, Finish, Start Routine, Add Exercise and Skip. Completed sets get a green check plus an 18% green row wash; PRs are gold (`logColors.pr`); set-type glyphs are W amber, D blue, F red. The set-table column headers (SET / PREVIOUS / KG / REPS / RPE) are the one place uppercase is allowed. The log is flat: exercise blocks separated by hairlines, not cards.
+- **Strict palette: black, white and red only.** All tokens live in `src/theme/index.ts`; never hard-code a colour.
+  - Every surface (screens, tab bar, headers, modals, sheets, cards, inputs) is pure black `#000`. Give shape with spacing or a thin white hairline (`colors.line` / `colors.border` / `outline`), never a grey fill. Legacy tokens (`card`, `fill`, `surface`, `logColors.surface2`) resolve to black.
+  - Text is white `#FFFFFF`; hierarchy uses white at reduced opacity (`textDim`, `textMuted`), never a grey hex.
+  - The one accent is true red `#E10600` (`colors.red` / `logColors.accent`): primary buttons, active tab, checked sets (+ red row wash), PR badges, progress bars/rings and timers. `#FF3B30` reads orange and is not used.
+  - Buttons are solid red with white text, or a white outline on black (`Button variant="secondary"`). Inputs and chips are black with a thin low-opacity white border; selected chips/segments are white with black text.
+  - Icons are white, or red when active (tab bar: active red, inactive white).
+  - Data viz uses red + white tones only (macro rings: kcal white, protein red, carbs/fat white at lower opacity).
+  - Type: system font, weights 400/500/600/700, sentence case. Large left-aligned screen titles; inset-grouped `ListGroup` rows. Ionicons (`-outline` by default). No emoji.
+  - Train / workout logging follows the Hevy logging structure: red exercise names, live duration, Rest Timer label, Finish, Start Routine, Add Exercise, Skip; set-type glyphs W (dim white), D (white), F (red); set-table column headers are the one place uppercase is allowed; the log is flat (hairlines, not cards).
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.

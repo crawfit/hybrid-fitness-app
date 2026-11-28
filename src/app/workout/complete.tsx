@@ -12,7 +12,7 @@ import { formatElapsed, formatNum, plural } from '@/lib/format';
 import { prsInLog } from '@/lib/prs';
 import { POINTS, workoutVolume } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 /**
  * `fresh=1` → post-save summary (calm recap + PRs).
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   hero: { alignItems: 'center', gap: 6, paddingTop: spacing.xl },
-  heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   kicker: { color: colors.textDim, fontSize: 14, fontFamily },
   h1: { color: colors.text, fontSize: 26, fontWeight: font.bold, fontFamily },
   sub: { color: colors.textDim, fontSize: 14, fontFamily },

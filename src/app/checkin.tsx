@@ -6,7 +6,7 @@ import { CHECKIN_QUESTIONS } from '@/data/mock/catalog';
 import { formatDay, today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, outline } from '@/theme';
 
 const POSES = ['Front', 'Side', 'Back'];
 
@@ -95,6 +95,6 @@ export default function CheckInScreen() {
 
 const styles = StyleSheet.create({
   photo: { flex: 1, aspectRatio: 0.75, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.card },
-  photoOn: { borderColor: colors.fillHigh, borderStyle: 'solid', backgroundColor: colors.cardHigh },
-  reply: { backgroundColor: colors.cardHigh, borderRadius: radius.sm, padding: spacing.md, gap: 4 },
+  photoOn: { borderColor: colors.outline, borderStyle: 'solid' },
+  reply: { backgroundColor: colors.cardHigh, ...outline, borderRadius: radius.sm, padding: spacing.md, gap: 4 },
 });

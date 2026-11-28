@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginRight: -10 },
   exercises: { color: colors.textDim, fontSize: 15, lineHeight: 21, fontFamily },
   start: { height: 46, borderRadius: radius.md, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
-  startText: { color: '#fff', fontSize: 16, fontWeight: font.bold, fontFamily },
+  startText: { color: colors.text, fontSize: 16, fontWeight: font.bold, fontFamily },
 });

@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font, fontFamily, hairline, radius, spacing, type } from '@/theme';
+import { colors, font, fontFamily, hairline, radius, spacing, type, outline } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -180,6 +180,8 @@ export function Button({
         styles.btn,
         small && styles.btnSmall,
         { backgroundColor: bg },
+        variant === 'secondary' && { borderWidth: 1, borderColor: colors.outline },
+        variant === 'danger' && { borderWidth: 1, borderColor: colors.red },
         pressed && { opacity: 0.75 },
         disabled && { opacity: 0.35 },
         style,
@@ -273,7 +275,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
 /** Rounded-square thumbnail placeholder (exercise images, avatars without photos). */
 export function Thumb({ icon = 'barbell-outline', size = 44 }: { icon?: IconName; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={size * 0.48} color={colors.textDim} />
     </View>
   );
@@ -286,7 +288,7 @@ export function Avatar({ name, color, size = 40 }: { name: string; color: string
     .slice(0, 2)
     .join('');
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line }}>
       <Text style={{ color: colors.text, fontWeight: font.semibold, fontSize: size * 0.36, fontFamily }}>{initials}</Text>
     </View>
   );
@@ -341,7 +343,7 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   cardAccent: { borderColor: colors.fillHigh },
-  cardPressed: { backgroundColor: colors.cardHigh },
+  cardPressed: { opacity: 0.7 },
   group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, paddingHorizontal: spacing.lg },
   groupDivider: { height: hairline, backgroundColor: colors.hairline },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: spacing.lg, borderRadius: radius.md },
@@ -351,14 +353,14 @@ const styles = StyleSheet.create({
   // 44×44 real box: react-native-web ignores hitSlop, so the visible target must be big enough
   iconBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   badgeDot: { position: 'absolute', top: 9, right: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.bg },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, ...outline, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
   pillDot: { width: 6, height: 6, borderRadius: 3 },
   pillText: { fontFamily, fontSize: 12, fontWeight: font.medium },
   segment: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, padding: 3, borderWidth: hairline, borderColor: colors.border },
   segmentItem: { flex: 1, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', borderRadius: 9 },
-  segmentActive: { backgroundColor: colors.fillHigh },
+  segmentActive: { backgroundColor: colors.text },
   segmentText: { fontFamily, color: colors.textDim, fontWeight: font.medium, fontSize: 14 },
-  segmentTextActive: { color: colors.text, fontWeight: font.semibold },
+  segmentTextActive: { color: colors.bg, fontWeight: font.semibold },
   listRow: { paddingVertical: 13 },
-  input: { fontFamily, backgroundColor: colors.card, borderWidth: hairline, borderColor: colors.border, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 13, fontSize: 16 },
+  input: { fontFamily, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 13, fontSize: 16 },
 });

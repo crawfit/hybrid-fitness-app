@@ -8,7 +8,7 @@ import { formatDay, today } from '@/lib/dates';
 import { formatClock, formatNum, parseDuration, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { discardWorkout, elapsedSec, toWorkoutLog, useActiveWorkout, usePrefs, workoutStats } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
 
 /** Save Workout review: title, duration, volume, sets, when, description. Back returns to the live log. */
 export default function SaveWorkout() {
@@ -118,9 +118,9 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 4, paddingBottom: 10 },
   label: { color: colors.textDim, fontSize: 13, fontFamily },
   value: { color: colors.text, fontSize: 18, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
-  durInput: { color: logColors.accent, fontSize: 18, fontWeight: font.bold, paddingVertical: 8, backgroundColor: logColors.surface2, fontVariant: ['tabular-nums'] },
+  durInput: { color: logColors.accent, fontSize: 18, fontWeight: font.bold, paddingVertical: 8, backgroundColor: logColors.surface2, ...outline, fontVariant: ['tabular-nums'] },
   whenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   whenValue: { color: colors.text, fontSize: 15, fontFamily },
-  notes: { minHeight: 100, textAlignVertical: 'top', backgroundColor: logColors.surface2, borderRadius: radius.md },
+  notes: { minHeight: 100, textAlignVertical: 'top', backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md },
   foot: { color: colors.textDim, fontSize: 13, lineHeight: 18, fontFamily },
 });

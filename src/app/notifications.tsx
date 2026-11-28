@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Empty, Icon, ListGroup, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
 import type { AppNotification } from '@/data';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, outline } from '@/theme';
 
 const ICON: Record<AppNotification['kind'], IconName> = {
   coach: 'chatbubble-ellipses-outline',
@@ -60,6 +60,6 @@ export default function Notifications() {
 
 const styles = StyleSheet.create({
   row: { paddingVertical: 14, alignItems: 'flex-start' },
-  icon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.fill, ...outline, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red },
 });

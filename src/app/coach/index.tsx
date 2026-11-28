@@ -56,7 +56,7 @@ export default function CoachHome() {
 function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
   const pct = Math.round(c.compliance7d * 100);
   return (
-    <Pressable onPress={() => router.push(`/coach/client/${c.user.id}`)} style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { backgroundColor: colors.cardHigh }]}>
+    <Pressable onPress={() => router.push(`/coach/client/${c.user.id}`)} style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { opacity: 0.7 }]}>
       <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
         <Avatar name={c.user.name} color={c.user.avatarColor} size={42} />
         <View style={{ flex: 1, gap: 4 }}>
