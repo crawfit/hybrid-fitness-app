@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, font, fontFamily } from '@/theme';
+import { colors, font, fontFamily, F } from '@/theme';
 
 const MUSCLE_ABBR: Record<string, string> = {
   Chest: 'CH',
@@ -30,6 +30,6 @@ export function ExerciseThumb({ muscle, size = 36 }: { muscle?: string; size?: n
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line },
-  text: { color: colors.text, fontWeight: font.bold, fontFamily, letterSpacing: 0.3 },
+  wrap: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fill },
+  text: { color: colors.text, ...F.bold, letterSpacing: 0.3 },
 });

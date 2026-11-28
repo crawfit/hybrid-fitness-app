@@ -74,15 +74,17 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Dates are local `YYYY-MM-DD` strings (`ISODate`). Use the helpers in `lib/dates.ts`; never `new Date('YYYY-MM-DD')` (that parses as UTC).
 - Units are stored metric (kg, km, seconds; pace is seconds per km). Format only at the edge (`lib/format.ts`).
 - Styling: colors, spacing, radius and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `ListGroup`, `ListRow`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`, `Thumb`…).
-- **Strict palette: black, white and red only.** All tokens live in `src/theme/index.ts`; never hard-code a colour.
-  - Every surface (screens, tab bar, headers, modals, sheets, cards, inputs) is pure black `#000`. Give shape with spacing or a thin white hairline (`colors.line` / `colors.border` / `outline`), never a grey fill. Legacy tokens (`card`, `fill`, `surface`, `logColors.surface2`) resolve to black.
-  - Text is white `#FFFFFF`; hierarchy uses white at reduced opacity (`textDim`, `textMuted`), never a grey hex.
-  - The one accent is true red `#E10600` (`colors.red` / `logColors.accent`): primary buttons, active tab, checked sets (+ red row wash), PR badges, progress bars/rings and timers. `#FF3B30` reads orange and is not used.
-  - Buttons are solid red with white text, or a white outline on black (`Button variant="secondary"`). Inputs and chips are black with a thin low-opacity white border; selected chips/segments are white with black text.
-  - Icons are white, or red when active (tab bar: active red, inactive white).
-  - Data viz uses red + white tones only (macro rings: kcal white, protein red, carbs/fat white at lower opacity).
-  - Type: system font, weights 400/500/600/700, sentence case. Large left-aligned screen titles; inset-grouped `ListGroup` rows. Ionicons (`-outline` by default). No emoji.
-  - Train / workout logging follows the Hevy logging structure: red exercise names, live duration, Rest Timer label, Finish, Start Routine, Add Exercise, Skip; set-type glyphs W (dim white), D (white), F (red); set-table column headers are the one place uppercase is allowed; the log is flat (hairlines, not cards).
+- **Visual direction: Strava-style dark mode** (see the owner's brief). Tokens live only in `src/theme/index.ts` (`palette`, `colors`, `logColors`, `type`, `F`); never hard-code a colour or font.
+  - Canvas pure black `#000`; cards a visible grey `#161616` (radius 18, no shadows, no borders); elevated/pill/chips/inputs `#212120`; dividers `#2E2E2C`.
+  - Text `#F7F7F7`, secondary `#A0A0A0`, tertiary `#8A8A88`.
+  - **One brand accent: true red `#E10600`** (never Strava orange `#FC4C02`): active tab, primary CTAs, selected chips, streak flame, current-period chart series, checked sets.
+  - Semantic colours give it life, sparingly: `performance` teal `#48C0C8` (comparison series, running, km deltas), `effort` purple `#BB6DF7` (training load, lifting points), `gold` `#F5C04A` (PRs, #1, crowns), `success` `#3DDC84` (done/completed), `rank2`/`rank3` silver/bronze, `heart`, `warning`.
+  - Font: **Hanken Grotesk** (bundled via `@expo-google-fonts/hanken-grotesk`, loaded in `app/_layout.tsx`). Pick weights by spreading `...F.regular|medium|semibold|bold|extrabold` — never `fontWeight` (custom fonts don't synthesise weights). All numbers tabular; stats use `<Stat>` (label above value) and `Txt v="stat" | "hero"`.
+  - Chrome: root tabs use `Screen title=…` → `TopBar` (avatar left → settings, centered title, right = `IconButton circle`). Pushed screens get a centered native header with a circular back button. Bottom nav is the floating glass `PillTabBar`; tab screens reserve `TAB_BAR_SPACE`.
+  - Components: `Button` primary = red pill, secondary = outline pill; `Segmented` = pill chips (selected red stroke + soft red fill) or `underline` for primary views; `Badge` for coloured chips; `Avatar id=…` renders the generated faces (`assets/avatars`, `scripts/make-avatars.mjs`).
+  - Imagery for mock data is generated, never stock: `MapThumb` (dark map + red route), `LiftCover` (front/back body, worked muscles red), `MealTile` (`src/components/covers.tsx`). Every major card gets an avatar, map or graphic.
+  - Ionicons (`-outline` default, filled for active). No emoji in the UI.
+  - Train / workout logging keeps the Hevy structure (`logColors`): red exercise names, live duration, Rest Timer label, Finish, Start Routine, Add Exercise, Skip; checked sets red with a red row wash; PRs gold; set-type glyphs W amber, D teal, F red; set-table headers are the one place uppercase is allowed; the log itself is flat (hairlines, not cards).
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.

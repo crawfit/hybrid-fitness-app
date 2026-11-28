@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MacroRings } from '@/components/charts';
-import { Card, Divider, Icon, IconButton, Loading, Row, Screen, Section, Txt } from '@/components/ui';
+import { MealTile } from '@/components/covers';
+import { Card, Divider, Icon, IconButton, Loading, Row, Screen, Txt } from '@/components/ui';
 import type { Meal } from '@/data';
 import { addDays, relativeDay, today } from '@/lib/dates';
 import { sumMacros } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, font, hairline, radius, spacing } from '@/theme';
+import { colors, font, hairline, radius, spacing, F } from '@/theme';
 
 const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -33,8 +34,8 @@ export default function Food() {
       subtitle={relativeDay(date, t) === 'Today' ? 'Targets set by your coach' : relativeDay(date, t)}
       right={
         <Row gap={0}>
-          <IconButton name="chevron-back" onPress={() => setDate(addDays(date, -1))} />
-          <IconButton name="chevron-forward" onPress={() => date < t && setDate(addDays(date, 1))} color={date < t ? colors.text : colors.textMuted} />
+          <IconButton circle name="chevron-back" label="Previous day" onPress={() => setDate(addDays(date, -1))} />
+          <IconButton circle name="chevron-forward" label="Next day" onPress={() => date < t && setDate(addDays(date, 1))} color={date < t ? colors.text : colors.textMuted} />
         </Row>
       }>
       <Card>
@@ -42,7 +43,7 @@ export default function Food() {
         <Divider />
         <Row style={{ justifyContent: 'space-between' }}>
           <Txt v="small">Remaining</Txt>
-          <Txt v="h3" color={remaining >= 0 ? colors.text : colors.amber}>
+          <Txt v="stat" style={{ fontSize: 18 }} color={colors.red}>
             {remaining >= 0 ? `${remaining} kcal` : `${-remaining} kcal over`}
           </Txt>
         </Row>
@@ -52,8 +53,24 @@ export default function Food() {
         const items = data.entries.filter((e) => e.meal === m.id);
         const mt = sumMacros(items);
         return (
-          <Section key={m.id} title={m.label} action={`${Math.round(mt.kcal)} kcal`} onAction={() => router.push(`/food-add?meal=${m.id}&date=${date}`)}>
-            <View style={styles.group}>
+          <View key={m.id} style={styles.group}>
+              <Row gap={spacing.md} style={styles.mealHead}>
+                <MealTile meal={m.id} size={46} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt v="title" style={{ fontSize: 19 }}>
+                    {m.label}
+                  </Txt>
+                  <Txt v="small">
+                    {Math.round(mt.proteinG)}P · {Math.round(mt.carbsG)}C · {Math.round(mt.fatG)}F
+                  </Txt>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Txt v="stat" style={{ fontSize: 20 }}>
+                    {Math.round(mt.kcal)}
+                  </Txt>
+                  <Txt v="statLabel">kcal</Txt>
+                </View>
+              </Row>
               {items.map((e) => (
                   <Row key={e.id} style={styles.item}>
                     <View style={{ flex: 1 }}>
@@ -71,10 +88,9 @@ export default function Food() {
                 ))}
               <Pressable onPress={() => router.push(`/food-add?meal=${m.id}&date=${date}`)} style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]}>
                 <Icon name="add" size={18} color={colors.text} />
-                <Txt v="body" style={{ fontWeight: font.medium }}>Add food</Txt>
+                <Txt v="body" style={{ ...F.medium }}>Add food</Txt>
               </Pressable>
-            </View>
-          </Section>
+          </View>
         );
       })}
     </Screen>
@@ -82,7 +98,8 @@ export default function Food() {
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, paddingHorizontal: spacing.lg },
+  mealHead: { paddingVertical: 14, borderBottomWidth: hairline, borderBottomColor: colors.hairline },
+  group: { backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: spacing.lg },
   item: { paddingVertical: 11, borderBottomWidth: hairline, borderBottomColor: colors.hairline },
   add: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 13 },
 });

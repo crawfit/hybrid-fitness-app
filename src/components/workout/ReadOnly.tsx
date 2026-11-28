@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Exercise, ExerciseLog } from '@/data/types';
 import { formatClock, formatNum } from '@/lib/format';
-import { colors, font, fontFamily, logColors, spacing } from '@/theme';
+import { colors, font, fontFamily, logColors, spacing, F } from '@/theme';
 import { Icon } from '../ui';
 import { ExerciseThumb } from './ExerciseThumb';
 import { SET_TYPE_META, setGlyph } from './ExerciseBlock';
@@ -47,13 +47,13 @@ export function ReadOnlyExercise({ log, meta, prSets, onOpen, supersetColor }: {
 const styles = StyleSheet.create({
   block: { gap: 6, paddingVertical: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  superset: { color: colors.textDim, fontSize: 12, fontWeight: font.semibold, fontFamily },
-  name: { flex: 1, color: logColors.accent, fontSize: 16, fontWeight: font.bold, fontFamily },
-  note: { color: colors.textDim, fontSize: 14, fontFamily },
+  superset: { color: colors.textDim, fontSize: 12, ...F.semibold },
+  name: { flex: 1, color: logColors.accent, fontSize: 16, ...F.bold },
+  note: { color: colors.textDim, fontSize: 14, ...F.regular },
   thead: { flexDirection: 'row', alignItems: 'center', paddingTop: 4 },
-  th: { color: colors.textDim, fontSize: 11, fontWeight: font.semibold, letterSpacing: 0.4, textAlign: 'center', fontFamily },
+  th: { color: colors.textDim, fontSize: 11, ...F.semibold, letterSpacing: 0.4, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', height: 34 },
-  glyph: { fontSize: 15, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
-  val: { flex: 1, color: colors.text, fontSize: 15, fontWeight: font.medium, fontFamily, fontVariant: ['tabular-nums'] },
-  rpe: { width: 44, textAlign: 'center', color: colors.textDim, fontSize: 14, fontFamily, fontVariant: ['tabular-nums'] },
+  glyph: { fontSize: 15, ...F.bold, fontVariant: ['tabular-nums'] },
+  val: { flex: 1, color: colors.text, fontSize: 15, ...F.medium, fontVariant: ['tabular-nums'] },
+  rpe: { width: 44, textAlign: 'center', color: colors.textDim, fontSize: 14, ...F.regular, fontVariant: ['tabular-nums'] },
 });

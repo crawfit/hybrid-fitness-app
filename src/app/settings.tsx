@@ -4,7 +4,7 @@ import { Avatar, Button, Card, ListGroup, Loading, Row, Screen, Section, Segment
 import { backend, type Settings } from '@/data';
 import { COACH_ID, DEFAULT_CLIENT_ID } from '@/data/mock/catalog';
 import { invalidate, mutate, useQuery, useSession, useUserId } from '@/state';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 export default function SettingsScreen() {
   const uid = useUserId();
@@ -24,7 +24,7 @@ export default function SettingsScreen() {
     <Screen stackTitle="Settings">
       <Card>
         <Row gap={spacing.md}>
-          <Avatar name={user.name} color={user.avatarColor} size={52} />
+          <Avatar id={user.id} name={user.name} color={user.avatarColor} size={56} ring={colors.red} />
           <Row style={{ flex: 1, flexDirection: 'column', alignItems: 'flex-start' }} gap={2}>
             <Txt v="h2">{user.name}</Txt>
             <Txt v="small">{isCoach ? 'Coach' : `Client · ${user.goal ?? ''}`}</Txt>

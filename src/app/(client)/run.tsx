@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { BarChart, ProgressBar } from '@/components/charts';
-import { Button, Card, Empty, Icon, ListGroup, Loading, Row, Screen, Section, Stat, Txt } from '@/components/ui';
+import { MapThumb } from '@/components/covers';
+import { Button, Card, IconButton, Empty, Icon, ListGroup, Loading, Row, Screen, Section, Stat, Txt } from '@/components/ui';
 import type { AssignedRun } from '@/data';
 import { addDays, dowShort, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { formatDuration, formatPace, paceFrom, round1 } from '@/lib/format';
@@ -35,7 +36,7 @@ export default function Run() {
   const nextWeek = data.assigned.filter((a) => a.date > addDays(wk, 6));
 
   return (
-    <Screen title="Run" subtitle={`${weekKm} of ${plannedKm} km this week`} right={<Button small label="Log run" icon="add" onPress={() => router.push('/run-log')} />}>
+    <Screen title="Run" subtitle={`${weekKm} of ${plannedKm} km this week`} right={<IconButton circle name="add" label="Log run" onPress={() => router.push('/run-log')} />}>
       <Card>
         <Row>
           <Stat label="This week" value={weekKm} unit="km" />
@@ -75,7 +76,8 @@ export default function Run() {
       <Section title="Recent runs">
         <ListGroup>
           {data.logs.slice(0, 6).map((l) => (
-            <Row key={l.id} gap={spacing.md} style={{ paddingVertical: 13 }}>
+            <Row key={l.id} gap={spacing.md} style={{ paddingVertical: 12 }}>
+              <MapThumb seed={l.id} width={64} height={52} rounded={10} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt v="h3">
                   {l.distanceKm} km <Txt v="small">· {RUN_TYPE_META[l.type].label}</Txt>

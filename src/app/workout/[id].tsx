@@ -15,7 +15,7 @@ import {
   workoutFromTemplate,
   type ActiveWorkout,
 } from '@/state/workout';
-import { colors, font, fontFamily, logColors, spacing } from '@/theme';
+import { colors, font, fontFamily, logColors, spacing, F } from '@/theme';
 
 /**
  * Starts a live workout, then hands over to /workout/log.
@@ -110,6 +110,6 @@ export default function StartWorkout() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   box: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 480, alignSelf: 'center' },
-  title: { color: colors.text, fontSize: 22, fontWeight: font.bold, fontFamily, textAlign: 'center' },
-  body: { color: colors.textDim, fontSize: 15, lineHeight: 21, fontFamily, textAlign: 'center', marginBottom: spacing.md },
+  title: { color: colors.text, fontSize: 22, ...F.bold, textAlign: 'center' },
+  body: { color: colors.textDim, fontSize: 15, lineHeight: 21, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
 });

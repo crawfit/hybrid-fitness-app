@@ -4,7 +4,7 @@ import { Animated, PanResponder, Pressable, StyleSheet, Text, TextInput, View } 
 import type { Exercise, SetLog, SetType } from '@/data/types';
 import { formatClock, formatNum, formatRest, uid } from '@/lib/format';
 import { opsUpdateExercise, opsUpdateSet, previousFor, setValues, type ExerciseOps, type LiveExercise, type LiveSet } from '@/state/workout';
-import { colors, font, fontFamily, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, logColors, radius, spacing, outline, F } from '@/theme';
 import { ActionSheet, Sheet } from '../sheets';
 import { Button, Icon } from '../ui';
 import { ExerciseThumb } from './ExerciseThumb';
@@ -195,7 +195,7 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
           const on = ex.restSec === sec;
           return (
             <Pressable key={sec} onPress={() => opsUpdateExercise(ops, ex.key, (e) => ({ ...e, restSec: sec }))} style={[styles.option, on && styles.optionOn]}>
-              <Text style={[styles.optionText, on && { color: colors.text, fontWeight: font.semibold }]}>{formatRest(sec)}</Text>
+              <Text style={[styles.optionText, on && { color: colors.text, ...F.semibold }]}>{formatRest(sec)}</Text>
             </Pressable>
           );
         })}
@@ -409,41 +409,41 @@ const styles = StyleSheet.create({
   block: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
-  name: { flex: 1, color: logColors.accent, fontSize: 17, fontWeight: font.bold, fontFamily },
+  name: { flex: 1, color: logColors.accent, fontSize: 17, ...F.bold },
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
-  pinned: { color: colors.text, fontSize: 15, lineHeight: 21, fontFamily },
-  note: { color: colors.text, fontSize: 15, fontFamily, paddingVertical: 4, minHeight: 26 },
+  pinned: { color: colors.text, fontSize: 15, lineHeight: 21, ...F.regular },
+  note: { color: colors.text, fontSize: 15, ...F.regular, paddingVertical: 4, minHeight: 26 },
   restRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
   restBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  restText: { color: logColors.accent, fontSize: 15, fontWeight: font.semibold, fontFamily },
+  restText: { color: logColors.accent, fontSize: 15, ...F.semibold },
   increased: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  increasedText: { color: logColors.done, fontSize: 13, fontWeight: font.semibold, fontFamily },
+  increasedText: { color: logColors.done, fontSize: 13, ...F.semibold },
   thead: { flexDirection: 'row', alignItems: 'center', gap: COL.gap, paddingTop: spacing.sm, paddingBottom: 4 },
-  th: { color: colors.textDim, fontSize: 11, fontWeight: font.semibold, letterSpacing: 0.4, textAlign: 'center', fontFamily },
+  th: { color: colors.textDim, fontSize: 11, ...F.semibold, letterSpacing: 0.4, textAlign: 'center' },
   swipeWrap: { marginHorizontal: -spacing.lg, overflow: 'hidden' },
   deleteBtn: { position: 'absolute', right: 0, top: 0, bottom: 0, backgroundColor: logColors.fail, alignItems: 'center', justifyContent: 'center' },
-  deleteText: { color: colors.text, fontWeight: font.semibold, fontSize: 15, fontFamily },
+  deleteText: { color: colors.text, ...F.semibold, fontSize: 15 },
   row: { flexDirection: 'row', alignItems: 'center', gap: COL.gap, height: 48, paddingHorizontal: spacing.lg },
   rowDone: { backgroundColor: logColors.doneWash },
   setCell: { width: COL.set, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
-  glyph: { fontSize: 16, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
+  glyph: { fontSize: 16, ...F.bold, fontVariant: ['tabular-nums'] },
   prevCell: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 3, paddingLeft: 2, height: 40 },
-  prev: { flexShrink: 1, color: colors.textDim, fontSize: 13, fontFamily, fontVariant: ['tabular-nums'] },
-  cell: { height: 36, borderRadius: radius.sm, backgroundColor: logColors.surface2, color: colors.text, textAlign: 'center', fontSize: 16, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'], paddingVertical: 0, paddingHorizontal: 2, borderWidth: 1, borderColor: colors.line, minWidth: 0 },
+  prev: { flexShrink: 1, color: colors.textDim, fontSize: 13, ...F.regular, fontVariant: ['tabular-nums'] },
+  cell: { height: 36, borderRadius: radius.sm, backgroundColor: logColors.surface2, color: colors.text, textAlign: 'center', fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'], paddingVertical: 0, paddingHorizontal: 2, borderWidth: 1, borderColor: colors.line, minWidth: 0 },
   cellDone: { backgroundColor: 'transparent', borderColor: 'transparent' },
   cellFocus: { borderColor: logColors.accent, borderWidth: 1.5 },
   rpe: { width: COL.rpe, height: 30, borderRadius: 7, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
   rpeFilled: { backgroundColor: colors.fill, ...outline },
-  rpeText: { color: colors.textMuted, fontSize: 12, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
+  rpeText: { color: colors.textMuted, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
   checkCell: { width: COL.check, height: 44, alignItems: 'center', justifyContent: 'center' },
   check: { width: 32, height: 32, borderRadius: 8, borderWidth: 1.5, borderColor: colors.fillHigh, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: logColors.done, borderColor: logColors.done },
   addSet: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 10, backgroundColor: logColors.surface2, ...outline, marginTop: spacing.sm },
-  addSetText: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
+  addSetText: { color: colors.text, fontSize: 15, ...F.semibold },
   option: { height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   optionOn: { backgroundColor: logColors.surface2, ...outline },
-  optionText: { color: colors.textDim, fontSize: 18, fontFamily, fontVariant: ['tabular-nums'] },
+  optionText: { color: colors.textDim, fontSize: 18, ...F.regular, fontVariant: ['tabular-nums'] },
   rpeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.md, height: 48, borderRadius: radius.sm },
-  rpeVal: { width: 36, color: colors.text, fontSize: 18, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
-  rpeHint: { color: colors.textDim, fontSize: 15, fontFamily },
+  rpeVal: { width: 36, color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
+  rpeHint: { color: colors.textDim, fontSize: 15, ...F.regular },
 });

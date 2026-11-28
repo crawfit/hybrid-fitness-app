@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Exercise, WorkoutTemplate } from '@/data/types';
-import { colors, font, fontFamily, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, logColors, radius, spacing, F } from '@/theme';
 import { Icon } from '../ui';
 
 /**
@@ -25,14 +25,17 @@ export function RoutineCard({
   return (
     <View style={styles.card}>
       <View style={styles.head}>
+        <View style={styles.tile}>
+          <Icon name="barbell" size={20} color={colors.text} />
+        </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.title} numberOfLines={2}>
             {tpl.name}
           </Text>
           {badge ? (
             <View style={styles.badge}>
-              {badge.done ? <Icon name="checkmark-circle" size={14} color={logColors.done} /> : null}
-              <Text style={[styles.badgeText, badge.done && { color: logColors.done }, badge.muted && { color: colors.textMuted }]}>{badge.label}</Text>
+              {badge.done ? <Icon name="checkmark-circle" size={14} color={colors.green} /> : null}
+              <Text style={[styles.badgeText, badge.done && { color: colors.green }, badge.muted && { color: colors.textMuted }]}>{badge.label}</Text>
             </View>
           ) : null}
         </View>
@@ -51,13 +54,14 @@ export function RoutineCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.md, borderWidth: 1, borderColor: logColors.hairline, padding: spacing.lg, gap: spacing.sm },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  title: { color: colors.text, fontSize: 18, fontWeight: font.bold, fontFamily },
+  card: { borderRadius: 18, backgroundColor: logColors.surface, padding: spacing.lg, gap: spacing.sm },
+  tile: { width: 40, height: 40, borderRadius: 12, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  title: { color: colors.text, fontSize: 18, ...F.bold },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgeText: { color: colors.textDim, fontSize: 13, fontWeight: font.medium, fontFamily },
+  badgeText: { color: colors.textDim, fontSize: 13, ...F.medium },
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginRight: -10 },
-  exercises: { color: colors.textDim, fontSize: 15, lineHeight: 21, fontFamily },
-  start: { height: 46, borderRadius: radius.md, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
-  startText: { color: colors.text, fontSize: 16, fontWeight: font.bold, fontFamily },
+  exercises: { color: colors.textDim, fontSize: 15, lineHeight: 21, ...F.regular },
+  start: { height: 48, borderRadius: radius.pill, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
+  startText: { color: colors.text, fontSize: 16, ...F.bold },
 });

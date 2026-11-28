@@ -28,7 +28,7 @@ export default function SignIn() {
   const row = (u: NonNullable<typeof users>[number]) => (
     <Pressable key={u.id} onPress={() => go(u.id)} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
       <Row gap={spacing.md}>
-        <Avatar name={u.name} color={u.avatarColor} size={38} />
+        <Avatar id={u.id} name={u.name} color={u.avatarColor} size={42} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt v="h3">{u.name}</Txt>
           <Txt v="caption">{u.role === 'coach' ? 'Coach dashboard' : u.goal}</Txt>

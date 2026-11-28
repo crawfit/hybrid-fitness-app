@@ -5,7 +5,7 @@ import { Ring } from '@/components/charts';
 import { Button, Card, Row, Screen, Segmented, Txt } from '@/components/ui';
 import { formatDuration } from '@/lib/format';
 import { useTicker } from '@/lib/useTicker';
-import { colors, font, fontFamily, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, radius, spacing, outline, F } from '@/theme';
 
 type Mode = 'interval' | 'rest';
 
@@ -160,11 +160,11 @@ function Stepper({ label, value, step, min, onChange, fmt = String, disabled }: 
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 64, fontWeight: font.semibold, fontVariant: ['tabular-nums'], letterSpacing: -1.5, fontFamily },
+  big: { fontSize: 64, ...F.semibold, fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
   step: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.fill, ...outline, alignItems: 'center', justifyContent: 'center' },
-  stepText: { color: colors.text, fontSize: 20, fontWeight: font.medium, fontFamily },
-  stepVal: { color: colors.text, fontSize: 17, fontWeight: font.semibold, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'], fontFamily },
+  stepText: { color: colors.text, fontSize: 20, ...F.medium },
+  stepVal: { color: colors.text, fontSize: 17, ...F.semibold, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] },
   preset: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.card, ...outline, flexGrow: 1, flexBasis: '30%', alignItems: 'center' },
   presetOn: { borderColor: colors.red, borderWidth: 1.5 },
-  presetText: { color: colors.text, fontWeight: font.semibold, fontSize: 16, fontFamily },
+  presetText: { color: colors.text, ...F.semibold, fontSize: 16 },
 });

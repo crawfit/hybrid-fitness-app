@@ -10,7 +10,7 @@ import { formatDuration } from '@/lib/format';
 import { workoutVolume } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
 import { useDashboard, useWeekStats } from '@/state/hooks';
-import { colors, font, fontFamily, hairline, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, radius, spacing, outline, F } from '@/theme';
 
 /**
  * 9:16 "story" card. Native: captures the card as PNG and opens the share
@@ -104,10 +104,10 @@ function CardStat({ value, label, accent }: { value: string | number; label: str
 
 const styles = StyleSheet.create({
   card: { aspectRatio: 9 / 16, width: '100%', maxWidth: 360, alignSelf: 'center', backgroundColor: colors.bg, borderRadius: radius.xl, borderWidth: hairline, borderColor: colors.fillHigh, padding: spacing.xl, overflow: 'hidden', gap: spacing.lg },
-  day: { color: colors.textDim, fontSize: 22, fontWeight: font.semibold, fontFamily },
-  num: { color: colors.text, fontSize: 128, fontWeight: font.bold, letterSpacing: -5, lineHeight: 132, fontFamily, fontVariant: ['tabular-nums'] },
-  of: { color: colors.textDim, fontSize: 22, fontWeight: font.semibold, fontFamily },
+  day: { color: colors.textDim, fontSize: 22, ...F.semibold },
+  num: { color: colors.text, fontSize: 128, ...F.bold, letterSpacing: -5, lineHeight: 132, fontVariant: ['tabular-nums'] },
+  of: { color: colors.textDim, fontSize: 22, ...F.semibold },
   statBox: { backgroundColor: colors.card, ...outline, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   stats: { borderTopWidth: hairline, borderTopColor: colors.hairline, paddingTop: spacing.lg },
-  statNum: { color: colors.text, fontSize: 24, fontWeight: font.bold, fontFamily },
+  statNum: { color: colors.text, fontSize: 24, ...F.bold },
 });

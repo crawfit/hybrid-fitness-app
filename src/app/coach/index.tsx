@@ -2,11 +2,16 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Avatar, Card, Icon, IconButton, Loading, Pill, Row, Screen, Segmented, Stat, Txt } from '@/components/ui';
+import { Avatar, Badge, Card, Icon, IconButton, Loading, Row, Screen, Segmented, Stat, Txt, type IconName } from '@/components/ui';
 import type { ClientSummary } from '@/data';
 import { useQuery, useSession } from '@/state';
 import { colors, hairline, radius, spacing } from '@/theme';
 
+const FLAG_STYLE: Record<string, { color: string; icon: IconName }> = {
+  missed_workouts: { color: colors.heart, icon: 'barbell-outline' },
+  no_food_logs: { color: colors.amber, icon: 'nutrition-outline' },
+  low_steps: { color: colors.performance, icon: 'footsteps-outline' },
+};
 export default function CoachHome() {
   const { ready, session, user } = useSession();
   const [filter, setFilter] = useState<'all' | 'flagged'>('all');
@@ -30,8 +35,8 @@ export default function CoachHome() {
       subtitle={user?.name}
       right={
         <>
-          <IconButton name="notifications-outline" badge={data.unread} onPress={() => router.push('/notifications')} />
-          <IconButton name="settings-outline" onPress={() => router.push('/settings')} />
+          <IconButton circle name="notifications-outline" label="Notifications" badge={data.unread} onPress={() => router.push('/notifications')} />
+          <IconButton circle name="settings-outline" label="Settings" onPress={() => router.push('/settings')} />
         </>
       }>
       <Card>
@@ -58,7 +63,7 @@ function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
   return (
     <Pressable onPress={() => router.push(`/coach/client/${c.user.id}`)} style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { opacity: 0.7 }]}>
       <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
-        <Avatar name={c.user.name} color={c.user.avatarColor} size={42} />
+        <Avatar id={c.user.id} name={c.user.name} color={c.user.avatarColor} size={46} />
         <View style={{ flex: 1, gap: 4 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Txt v="h3">{c.user.name}</Txt>
@@ -72,7 +77,7 @@ function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
           {c.flags.length ? (
             <Row gap={6} style={{ flexWrap: 'wrap', marginTop: 4 }}>
               {c.flags.map((f) => (
-                <Pill key={f.kind} label={f.label} color={colors.red} />
+                <Badge key={f.kind} label={f.label} color={FLAG_STYLE[f.kind].color} icon={FLAG_STYLE[f.kind].icon} />
               ))}
             </Row>
           ) : null}
@@ -84,7 +89,7 @@ function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: hairline, borderColor: colors.border, overflow: 'hidden' },
+  group: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
   row: { paddingHorizontal: spacing.lg, paddingVertical: 14 },
   rowDivider: { borderBottomWidth: hairline, borderBottomColor: colors.hairline },
 });

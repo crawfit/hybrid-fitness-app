@@ -11,7 +11,7 @@ import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { bestsFor } from '@/lib/prs';
 import { e1rm } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, F } from '@/theme';
 
 /** Exercise history: records, trend, and past performances. */
 export default function ExerciseHistory() {
@@ -100,17 +100,17 @@ export default function ExerciseHistory() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  h1: { color: colors.text, fontSize: 24, fontWeight: font.bold, fontFamily },
-  sub: { color: colors.textDim, fontSize: 14, fontFamily },
+  h1: { color: colors.text, fontSize: 24, ...F.bold },
+  sub: { color: colors.textDim, fontSize: 14, ...F.regular },
   records: { backgroundColor: logColors.surface, borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline, paddingHorizontal: spacing.lg },
   recordRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  recordKey: { color: colors.textDim, fontSize: 15, fontFamily },
-  recordVal: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
-  section: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily },
+  recordKey: { color: colors.textDim, fontSize: 15, ...F.regular },
+  recordVal: { color: colors.text, fontSize: 15, ...F.semibold, fontVariant: ['tabular-nums'] },
+  section: { color: colors.text, fontSize: 17, ...F.semibold },
   session: { borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline, backgroundColor: logColors.surface, padding: spacing.lg, gap: 4 },
-  sessionName: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
-  sessionDate: { color: colors.textDim, fontSize: 13, fontFamily, marginBottom: 4 },
+  sessionName: { color: colors.text, fontSize: 15, ...F.semibold },
+  sessionDate: { color: colors.textDim, fontSize: 13, ...F.regular, marginBottom: 4 },
   setRow: { flexDirection: 'row', gap: spacing.md },
-  glyph: { width: 18, fontSize: 14, fontWeight: font.bold, fontFamily, textAlign: 'center' },
-  setVal: { color: colors.text, fontSize: 14, fontFamily, fontVariant: ['tabular-nums'] },
+  glyph: { width: 18, fontSize: 14, ...F.bold, textAlign: 'center' },
+  setVal: { color: colors.text, fontSize: 14, ...F.regular, fontVariant: ['tabular-nums'] },
 });

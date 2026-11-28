@@ -1,17 +1,33 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider } from '@/state';
-import { colors, font, fontFamily } from '@/theme';
+import { colors, F, FONT_FILES } from '@/theme';
 
 const theme = {
   ...DarkTheme,
   colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.text, text: colors.text, border: colors.hairline, notification: colors.red },
 };
 
+/** Strava-style circular outline back button for pushed screens. */
+function BackButton() {
+  if (!router.canGoBack()) return null;
+  return (
+    <Pressable onPress={() => router.back()} accessibilityLabel="Back" style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', marginLeft: 4 }, pressed && { opacity: 0.6 }]}>
+      <Icon name="chevron-back" size={20} color={colors.text} />
+    </Pressable>
+  );
+}
+
 export default function RootLayout() {
+  // Hanken Grotesk (bundled); render nothing (black) until it is ready so text never flashes in a fallback face.
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
       <ThemeProvider value={theme}>
@@ -22,9 +38,11 @@ export default function RootLayout() {
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg },
                 headerTintColor: colors.text,
-                headerTitleStyle: { color: colors.text, fontWeight: font.semibold, fontSize: 17, fontFamily },
+                headerTitleStyle: { color: colors.text, ...F.bold, fontSize: 17 },
+                headerTitleAlign: 'center',
                 headerShadowVisible: false,
-                headerBackButtonDisplayMode: 'minimal',
+                headerBackVisible: false,
+                headerLeft: () => <BackButton />,
                 contentStyle: { backgroundColor: colors.bg },
               }}>
               <Stack.Screen name="index" options={{ headerShown: false }} />

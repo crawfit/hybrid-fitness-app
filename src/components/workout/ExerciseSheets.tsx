@@ -13,7 +13,7 @@ import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react
 import type { ExerciseKind } from '@/data/types';
 import { uid } from '@/lib/format';
 import { setValues, type ExerciseOps, type LiveExercise } from '@/state/workout';
-import { colors, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
+import { colors, fontFamily, hairline, logColors, radius, spacing, F } from '@/theme';
 import { ActionList, Sheet, type SheetAction } from '../sheets';
 import { Button, Icon } from '../ui';
 
@@ -316,10 +316,10 @@ function ReorderRow({
 }
 
 const styles = StyleSheet.create({
-  hint: { color: colors.textDim, fontSize: 14, fontFamily, textAlign: 'center', marginBottom: spacing.md },
+  hint: { color: colors.textDim, fontSize: 14, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.sm, borderRadius: radius.sm },
   pickBar: { width: 4, height: 28, borderRadius: 2 },
-  pickText: { flex: 1, color: colors.text, fontSize: 16, fontFamily },
+  pickText: { flex: 1, color: colors.text, fontSize: 16, ...F.regular },
   reRow: { position: 'absolute', left: 0, right: 0, height: ROW - 4, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: logColors.surface2, borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline },
   reRowActive: { zIndex: 10, borderColor: colors.red },
   handle: { width: 48, height: '100%', alignItems: 'center', justifyContent: 'center', cursor: 'grab' } as object,

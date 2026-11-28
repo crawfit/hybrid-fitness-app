@@ -12,7 +12,7 @@ import { formatElapsed, formatNum, plural } from '@/lib/format';
 import { prsInLog } from '@/lib/prs';
 import { POINTS, workoutVolume } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 /**
  * `fresh=1` → post-save summary (calm recap + PRs).
@@ -204,20 +204,20 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   hero: { alignItems: 'center', gap: 6, paddingTop: spacing.xl },
   heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  kicker: { color: colors.textDim, fontSize: 14, fontFamily },
-  h1: { color: colors.text, fontSize: 26, fontWeight: font.bold, fontFamily },
-  sub: { color: colors.textDim, fontSize: 14, fontFamily },
+  kicker: { color: colors.textDim, fontSize: 14, ...F.regular },
+  h1: { color: colors.text, fontSize: 26, ...F.bold },
+  sub: { color: colors.textDim, fontSize: 14, ...F.regular },
   stats: { flexDirection: 'row', paddingVertical: spacing.md, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: logColors.hairline },
-  statLabel: { color: colors.textDim, fontSize: 12, fontFamily },
-  statValue: { color: colors.text, fontSize: 17, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
-  notes: { color: colors.text, fontSize: 15, lineHeight: 21, fontFamily },
-  sectionTitle: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily, marginBottom: spacing.sm },
+  statLabel: { color: colors.textDim, fontSize: 12, ...F.regular },
+  statValue: { color: colors.text, fontSize: 17, ...F.bold, fontVariant: ['tabular-nums'] },
+  notes: { color: colors.text, fontSize: 15, lineHeight: 21, ...F.regular },
+  sectionTitle: { color: colors.text, fontSize: 17, ...F.semibold, marginBottom: spacing.sm },
   prBox: { backgroundColor: logColors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: hairline, borderColor: logColors.prSoft },
   prRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: 6 },
-  prName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
-  prLabel: { color: logColors.pr, fontSize: 14, fontWeight: font.semibold, fontFamily },
+  prName: { flex: 1, color: colors.text, fontSize: 15, ...F.regular },
+  prLabel: { color: logColors.pr, fontSize: 14, ...F.semibold },
   sumRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: 10, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  sumSets: { width: 60, color: colors.textDim, fontSize: 15, fontFamily },
-  sumName: { flex: 1, color: colors.text, fontSize: 15, fontFamily },
+  sumSets: { width: 60, color: colors.textDim, fontSize: 15, ...F.regular },
+  sumName: { flex: 1, color: colors.text, fontSize: 15, ...F.regular },
   sep: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
 });

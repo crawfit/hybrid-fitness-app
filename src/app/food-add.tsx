@@ -8,7 +8,7 @@ import { foodProvider } from '@/data/food';
 import { today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useUserId } from '@/state';
-import { colors, font, fontFamily, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, radius, spacing, outline, F } from '@/theme';
 
 /** Add food: search via FoodProvider, or quick-add raw macros. */
 export default function FoodAdd() {
@@ -127,6 +127,6 @@ function QuickAdd({ onAdd }: { onAdd: (f: { name: string; kcal: number; proteinG
 const styles = StyleSheet.create({
   chip: { paddingVertical: 6, paddingHorizontal: 11, borderRadius: radius.pill, backgroundColor: colors.fill, ...outline },
   chipOn: { backgroundColor: colors.text },
-  chipText: { color: colors.text, fontWeight: font.medium, fontSize: 13, fontFamily },
+  chipText: { color: colors.text, ...F.medium, fontSize: 13 },
   chipTextOn: { color: colors.bg },
 });

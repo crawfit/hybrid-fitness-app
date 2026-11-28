@@ -24,7 +24,7 @@ import {
   workoutStats,
   type LiveExercise,
 } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 type LogSheet = null | 'settings' | 'timer' | 'rename';
 
@@ -327,27 +327,27 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: spacing.xs, gap: 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
   navBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   navTitleWrap: { flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
-  navTitle: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
-  navTime: { color: logColors.accent, fontSize: 13, fontWeight: font.semibold, fontFamily, fontVariant: ['tabular-nums'] },
+  navTitle: { color: colors.text, fontSize: 16, ...F.semibold },
+  navTime: { color: logColors.accent, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
   finish: { backgroundColor: logColors.accent, height: 36, paddingHorizontal: 16, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs, marginRight: spacing.sm },
-  finishText: { color: colors.text, fontSize: 15, fontWeight: font.bold, fontFamily },
+  finishText: { color: colors.text, fontSize: 15, ...F.bold },
   progressTrack: { height: 3, backgroundColor: colors.border },
   progressFill: { height: 3, backgroundColor: logColors.done },
   scroll: { paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' },
   stats: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  statLabel: { color: colors.textDim, fontSize: 12, fontFamily },
-  statValue: { color: colors.text, fontSize: 18, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
+  statLabel: { color: colors.textDim, fontSize: 12, ...F.regular },
+  statValue: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
   blockSep: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline, paddingBottom: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.sm, paddingTop: 56, paddingBottom: spacing.xl },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
-  emptyTitle: { color: colors.text, fontSize: 20, fontWeight: font.bold, fontFamily, marginTop: spacing.sm },
-  emptyBody: { color: colors.textDim, fontSize: 15, fontFamily },
+  emptyTitle: { color: colors.text, fontSize: 20, ...F.bold, marginTop: spacing.sm },
+  emptyBody: { color: colors.textDim, fontSize: 15, ...F.regular },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.md },
   footerRow: { flexDirection: 'row', gap: spacing.md },
   tonal: { flex: 1, height: 44, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
-  tonalText: { color: colors.text, fontSize: 15, fontWeight: font.semibold, fontFamily },
-  sheetHint: { color: colors.textDim, fontSize: 14, fontFamily, textAlign: 'center', marginBottom: spacing.md },
-  timerBig: { color: logColors.accent, fontSize: 40, fontWeight: font.bold, fontFamily, textAlign: 'center', fontVariant: ['tabular-nums'], marginVertical: spacing.md },
+  tonalText: { color: colors.text, fontSize: 15, ...F.semibold },
+  sheetHint: { color: colors.textDim, fontSize: 14, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
+  timerBig: { color: logColors.accent, fontSize: 40, ...F.bold, textAlign: 'center', fontVariant: ['tabular-nums'], marginVertical: spacing.md },
   settingsGroup: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
-  settingsLabel: { color: colors.textDim, fontSize: 13, fontFamily, marginTop: spacing.md, marginBottom: spacing.sm },
+  settingsLabel: { color: colors.textDim, fontSize: 13, ...F.regular, marginTop: spacing.md, marginBottom: spacing.sm },
 });

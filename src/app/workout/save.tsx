@@ -8,7 +8,7 @@ import { formatDay, today } from '@/lib/dates';
 import { formatClock, formatNum, parseDuration, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { discardWorkout, elapsedSec, toWorkoutLog, useActiveWorkout, usePrefs, workoutStats } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 /** Save Workout review: title, duration, volume, sets, when, description. Back returns to the live log. */
 export default function SaveWorkout() {
@@ -110,17 +110,17 @@ function defaultName() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
-  navSave: { color: logColors.accent, fontSize: 17, fontWeight: font.semibold, fontFamily, paddingHorizontal: spacing.sm },
+  navSave: { color: logColors.accent, fontSize: 17, ...F.semibold, paddingHorizontal: spacing.sm },
   content: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   titleWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: logColors.surface2, borderRadius: radius.md, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: logColors.hairline },
-  titleInput: { flex: 1, color: colors.text, fontSize: 20, fontWeight: font.bold, fontFamily, paddingVertical: 12, outlineStyle: 'none' } as object,
+  titleInput: { flex: 1, color: colors.text, fontSize: 20, ...F.bold, paddingVertical: 12, outlineStyle: 'none' } as object,
   stats: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   stat: { flex: 1, gap: 4, paddingBottom: 10 },
-  label: { color: colors.textDim, fontSize: 13, fontFamily },
-  value: { color: colors.text, fontSize: 18, fontWeight: font.bold, fontFamily, fontVariant: ['tabular-nums'] },
-  durInput: { color: logColors.accent, fontSize: 18, fontWeight: font.bold, paddingVertical: 8, backgroundColor: logColors.surface2, ...outline, fontVariant: ['tabular-nums'] },
+  label: { color: colors.textDim, fontSize: 13, ...F.regular },
+  value: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
+  durInput: { color: logColors.accent, fontSize: 18, ...F.bold, paddingVertical: 8, backgroundColor: logColors.surface2, ...outline, fontVariant: ['tabular-nums'] },
   whenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  whenValue: { color: colors.text, fontSize: 15, fontFamily },
+  whenValue: { color: colors.text, fontSize: 15, ...F.regular },
   notes: { minHeight: 100, textAlignVertical: 'top', backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md },
-  foot: { color: colors.textDim, fontSize: 13, lineHeight: 18, fontFamily },
+  foot: { color: colors.textDim, fontSize: 13, lineHeight: 18, ...F.regular },
 });

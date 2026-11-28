@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { ProgressView } from '@/components/ProgressView';
-import { Avatar, Button, Card, Icon, Loading, Pill, Row, Screen, Section, Stat, Txt } from '@/components/ui';
+import { Avatar, Badge, Button, Card, Icon, Loading, Row, Screen, Section, Stat, Txt, type IconName } from '@/components/ui';
 import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
@@ -10,6 +10,11 @@ import { sumMacros } from '@/lib/scoring';
 import { useQuery, useSession } from '@/state';
 import { colors, spacing } from '@/theme';
 
+const FLAG_STYLE: Record<string, { color: string; icon: IconName }> = {
+  missed_workouts: { color: colors.heart, icon: 'barbell-outline' },
+  no_food_logs: { color: colors.amber, icon: 'nutrition-outline' },
+  low_steps: { color: colors.performance, icon: 'footsteps-outline' },
+};
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
@@ -47,7 +52,7 @@ export default function ClientDetail() {
     <Screen stackTitle={s.user.name}>
       <Card>
         <Row gap={spacing.md}>
-          <Avatar name={s.user.name} color={s.user.avatarColor} size={56} />
+          <Avatar id={s.user.id} name={s.user.name} color={s.user.avatarColor} size={60} ring={colors.red} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt v="h2">{s.user.name}</Txt>
             <Txt v="small">{s.user.goal}</Txt>
@@ -61,7 +66,7 @@ export default function ClientDetail() {
         {s.flags.length ? (
           <Row gap={6} style={{ flexWrap: 'wrap' }}>
             {s.flags.map((f) => (
-              <Pill key={f.kind} label={f.label} color={colors.red} />
+              <Badge key={f.kind} label={f.label} color={FLAG_STYLE[f.kind].color} icon={FLAG_STYLE[f.kind].icon} />
             ))}
           </Row>
         ) : null}

@@ -4,14 +4,14 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionSheet, Dialog, Sheet, type DialogButton, type SheetAction } from '@/components/sheets';
-import { Button, Field, Icon, Loading, type IconName } from '@/components/ui';
+import { Button, Field, Icon, IconButton, Loading, TAB_BAR_SPACE, TopBar, type IconName } from '@/components/ui';
 import { RoutineCard } from '@/components/workout/RoutineCard';
 import type { AssignedWorkout, RoutineFolder, WorkoutTemplate } from '@/data';
 import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { useActiveWorkout } from '@/state/workout';
-import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline } from '@/theme';
+import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline, F } from '@/theme';
 
 type Menu = { title: string; actions: SheetAction[] } | null;
 
@@ -142,12 +142,16 @@ export default function Train() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.nav}>
-        <HeaderIcon icon="time-outline" label="Workout history" onPress={() => router.push('/workout/history')} />
-        <Text style={styles.navTitle}>Train</Text>
-        <HeaderIcon icon="stopwatch-outline" label="Interval timer" onPress={() => router.push('/timer')} />
-      </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: (active ? 96 : 0) + spacing.xxl * 2 }]}>
+      <TopBar
+        title="Train"
+        right={
+          <>
+            <IconButton circle name="time-outline" label="Workout history" onPress={() => router.push('/workout/history')} />
+            <IconButton circle name="stopwatch-outline" label="Interval timer" onPress={() => router.push('/timer')} />
+          </>
+        }
+      />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + (active ? 70 : 0) }]}>
         <Text style={styles.h2}>Quick Start</Text>
         <Tonal icon="add" label="Start Empty Workout" onPress={() => router.push('/workout/new?empty=1')} big />
 
@@ -259,18 +263,18 @@ function Tonal({ icon, label, onPress, big }: { icon: IconName; label: string; o
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   nav: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  navTitle: { color: colors.text, fontSize: 17, fontWeight: font.semibold, fontFamily },
+  navTitle: { color: colors.text, fontSize: 17, ...F.semibold },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   folderPlus: { position: 'absolute', right: 8, bottom: 9, width: 14, height: 14, borderRadius: 7, backgroundColor: logColors.canvas, alignItems: 'center', justifyContent: 'center' },
   content: { padding: spacing.lg, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  h2: { color: colors.text, fontSize: 22, fontWeight: font.bold, fontFamily },
+  h2: { color: colors.text, fontSize: 22, ...F.bold },
   routinesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, marginRight: -10 },
   pair: { flexDirection: 'row', gap: spacing.md },
-  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 48, borderRadius: radius.md, backgroundColor: logColors.surface2, ...outline, paddingHorizontal: spacing.lg },
+  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 48, borderRadius: radius.md, backgroundColor: logColors.surface2, paddingHorizontal: spacing.lg },
   tonalBig: { height: 52 },
-  tonalText: { color: colors.text, fontSize: 16, fontWeight: font.semibold, fontFamily },
+  tonalText: { color: colors.text, fontSize: 16, ...F.semibold },
   folder: { flexDirection: 'row', alignItems: 'center', marginRight: -10, paddingTop: spacing.xs },
   folderToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
-  folderText: { flex: 1, color: colors.textDim, fontSize: 15, fontFamily },
-  folderEmpty: { color: colors.textMuted, fontSize: 14, fontFamily },
+  folderText: { flex: 1, color: colors.textDim, fontSize: 15, ...F.regular },
+  folderEmpty: { color: colors.textMuted, fontSize: 14, ...F.regular },
 });
