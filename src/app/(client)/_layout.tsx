@@ -1,8 +1,9 @@
 import { Redirect } from 'expo-router';
-import { Tabs } from 'expo-router/tabs';
+import { BottomTabBar, Tabs } from 'expo-router/tabs';
 import { StyleSheet } from 'react-native';
 
 import { Icon, Loading, type IconName } from '@/components/ui';
+import { ResumeBar } from '@/components/workout/LiveBars';
 import { useSession } from '@/state';
 import { colors, font, fontFamily } from '@/theme';
 
@@ -23,6 +24,13 @@ export default function ClientTabs() {
 
   return (
     <Tabs
+      // Resume bar floats above the tab bar while a workout is minimised.
+      tabBar={(props) => (
+        <>
+          <ResumeBar />
+          <BottomTabBar {...props} />
+        </>
+      )}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.text,

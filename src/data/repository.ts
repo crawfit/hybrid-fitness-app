@@ -56,6 +56,7 @@ export interface Repository {
 
   // strength
   listExercises(): Promise<Exercise[]>;
+  createExercise(e: Exercise): Promise<Exercise>;
   listTemplates(): Promise<WorkoutTemplate[]>;
   getTemplate(id: string): Promise<WorkoutTemplate | null>;
   listPrograms(): Promise<Program[]>;
@@ -64,6 +65,7 @@ export interface Repository {
   listWorkoutLogs(clientId: string): Promise<WorkoutLog[]>;
   getWorkoutLog(id: string): Promise<WorkoutLog | null>;
   saveWorkoutLog(log: WorkoutLog): Promise<WorkoutLog>;
+  deleteWorkoutLog(id: string): Promise<void>;
 
   // running
   listAssignedRuns(clientId: string, from: ISODate, to: ISODate): Promise<AssignedRun[]>;

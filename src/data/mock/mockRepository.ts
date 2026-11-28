@@ -118,7 +118,14 @@ export class MockRepository implements Repository {
 
   // ---------------- strength ----------------
   async listExercises() {
-    return clone(EXERCISES);
+    const db = await this.load();
+    return clone([...EXERCISES, ...(db.customExercises ?? [])]);
+  }
+  async createExercise(e: import('../types').Exercise) {
+    const db = await this.load();
+    db.customExercises = [...(db.customExercises ?? []), { ...e, custom: true }];
+    await this.save();
+    return clone({ ...e, custom: true });
   }
   async listTemplates() {
     return clone(TEMPLATES);
@@ -163,6 +170,15 @@ export class MockRepository implements Repository {
     if (!hl) db.habitLogs.push({ clientId: log.clientId, date: log.date, completed: ['h-train'] });
     await this.save();
     return clone(log);
+  }
+
+  async deleteWorkoutLog(id: string) {
+    const db = await this.load();
+    db.workoutLogs = db.workoutLogs.filter((l) => l.id !== id);
+    db.assignedWorkouts.forEach((a) => {
+      if (a.completedLogId === id) a.completedLogId = undefined;
+    });
+    await this.save();
   }
 
   // ---------------- running ----------------

@@ -31,8 +31,13 @@ export default function RootLayout() {
               <Stack.Screen name="sign-in" options={{ headerShown: false }} />
               <Stack.Screen name="(client)" options={{ headerShown: false }} />
               <Stack.Screen name="coach/index" options={{ headerShown: false }} />
-              <Stack.Screen name="workout/[id]" options={{ title: 'Workout', gestureEnabled: false }} />
-              <Stack.Screen name="workout/complete" options={{ headerShown: false, gestureEnabled: false }} />
+              <Stack.Screen name="workout/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="workout/log" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="workout/add-exercise" options={{ title: 'Add Exercise', presentation: 'modal' }} />
+              <Stack.Screen name="workout/save" options={{ title: 'Save Workout' }} />
+              <Stack.Screen name="workout/complete" options={{ title: 'Workout' }} />
+              <Stack.Screen name="workout/history" options={{ title: 'History' }} />
+              <Stack.Screen name="exercise/[id]" options={{ title: 'Exercise' }} />
               <Stack.Screen name="share" options={{ title: 'Share', presentation: 'modal' }} />
             </Stack>
           </View>

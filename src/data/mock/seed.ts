@@ -10,11 +10,13 @@ import type {
   Challenge,
   CheckIn,
   DailyMetrics,
+  Exercise,
   FoodEntry,
   HabitLog,
   MacroTargets,
   Meal,
   RunLog,
+  SetLog,
   Settings,
   WorkoutLog,
 } from '../types';
@@ -23,6 +25,7 @@ import {
   CHECKIN_QUESTIONS,
   COACH_ID,
   DEFAULT_CLIENT_ID,
+  EXERCISES,
   FOODS,
   HABITS,
   PROGRAMS,
@@ -46,10 +49,11 @@ export interface MockDb {
   metrics: DailyMetrics[];
   checkIns: CheckIn[];
   notifications: AppNotification[];
+  customExercises: Exercise[];
   settings: Settings[];
 }
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 /** Mulberry32 — tiny seeded PRNG so demo data is stable per day. */
 function prng(seed: number) {
@@ -112,6 +116,7 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     checkIns: [],
     notifications: [],
     settings: [],
+    customExercises: [],
   };
 
   const HISTORY = 35;
@@ -170,16 +175,29 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
             startedAt,
             durationSec: tpl.estMinutes * 60 + Math.floor(rand() * 600 - 300),
             exercises: tpl.exercises.map((te) => {
-              const w = round25((BASE_WEIGHTS[te.exerciseId] ?? 20) * scale * progress);
+              const kind = EXERCISES.find((e) => e.id === te.exerciseId)?.kind ?? 'weight_reps';
+              const w = kind === 'weight_reps' ? round25((BASE_WEIGHTS[te.exerciseId] ?? 20) * scale * progress) : 0;
               const reps = parseInt(te.reps, 10) || 10;
-              const sets: import('../types').SetLog[] = Array.from({ length: te.sets }, (_, si) => ({
-                id: `s-${si}`,
-                type: 'normal' as const,
-                weightKg: w,
-                reps: Math.max(1, reps + (rand() < 0.2 ? 1 : 0) - (si === te.sets - 1 && rand() < 0.3 ? 1 : 0)),
-                rpe: te.targetRpe ? Math.min(10, te.targetRpe + (si === te.sets - 1 ? 1 : 0)) : undefined,
-                done: true,
-              }));
+              const sets: SetLog[] = [];
+              // main barbell lifts get two warm-up sets
+              if (['ex-squat', 'ex-bench', 'ex-deadlift'].includes(te.exerciseId)) {
+                sets.push({ id: 's-w1', type: 'warmup', weightKg: round25(w * 0.4), reps: 8, done: true });
+                sets.push({ id: 's-w2', type: 'warmup', weightKg: round25(w * 0.7), reps: 4, done: true });
+              }
+              for (let si = 0; si < te.sets; si++) {
+                if (kind === 'duration') {
+                  sets.push({ id: `s-${si}`, type: 'normal', weightKg: 0, reps: 0, durationSec: reps + Math.floor(rand() * 4) * 5 + sessionIndex, done: true });
+                  continue;
+                }
+                sets.push({
+                  id: `s-${si}`,
+                  type: 'normal',
+                  weightKg: w,
+                  reps: Math.max(1, reps + (rand() < 0.2 ? 1 : 0) - (si === te.sets - 1 && rand() < 0.3 ? 1 : 0)),
+                  rpe: te.targetRpe ? Math.min(10, te.targetRpe + (si === te.sets - 1 ? 1 : 0)) : undefined,
+                  done: true,
+                });
+              }
               if (te.dropSet) sets.push({ id: 's-drop', type: 'drop', weightKg: round25(w * 0.7), reps: reps + 4, rpe: 10, done: true });
               return { exerciseId: te.exerciseId, supersetGroup: te.supersetGroup, sets };
             }),

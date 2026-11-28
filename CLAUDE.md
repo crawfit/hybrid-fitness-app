@@ -24,15 +24,21 @@ src/
     index.tsx             redirects by session role → /today or /coach
     sign-in.tsx           mock: pick a demo user
     (client)/             bottom tabs: today, train, run, food, ranks
-    workout/[id].tsx      set logger (id = AssignedWorkout id, or "new?template=")
-    workout/complete.tsx  summary + PRs (?log=<id>&fresh=1)
-    workout/history.tsx
+    (client)/train.tsx    Hevy-style Workout tab: Quick Start + routine folders (coach assignments, library)
+    workout/[id].tsx      starter: /workout/<assignedId> | new?template= | new?empty=1 | new?copy=<logId>
+    workout/log.tsx       live workout log (full screen, no tab bar)
+    workout/add-exercise.tsx  exercise picker (multi-add, ?replace=<exerciseKey>, Create custom)
+    workout/save.tsx      Save Workout review → saves completed sets only
+    workout/complete.tsx  ?log=<id>&fresh=1 summary, otherwise read-only detail (⋯ Copy / Delete)
+    workout/history.tsx   history cards
+    exercise/[id].tsx     per-exercise records, trend and past sessions
     run-log.tsx food-add.tsx checkin.tsx progress.tsx timer.tsx
     notifications.tsx settings.tsx share.tsx
     coach/index.tsx       client list with flags
     coach/client/[id].tsx client detail
     coach/assign/[id].tsx Program / Runs / Macros tabs (?tab=program|runs|macros)
-  components/             ui.tsx (design-system primitives), charts.tsx (SVG), RestTimer, ProgressView
+  components/             ui.tsx (design-system primitives), charts.tsx (SVG), sheets.tsx (Sheet/ActionSheet/Dialog), ProgressView
+    workout/              ExerciseBlock (set table, set types, rest/RPE sheets, swipe-delete), LiveBars (RestBar, PRBanner, ResumeBar), ReadOnly
   data/
     types.ts              domain model (backend-agnostic)
     repository.ts         `Repository` interface: the ONLY data contract
@@ -40,8 +46,9 @@ src/
     mock/                 MockRepository (in-memory + AsyncStorage), catalog.ts (static), seed.ts (generated history)
     supabase/             client.ts (lazy client, null without keys), supabaseRepository.ts (partial stub)
     food/                 FoodProvider interface + MockFoodProvider + RemoteFoodProvider stub
-  lib/                    pure logic: dates, format, scoring (points, streaks, PRs, flags), runs
-  state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks
+  lib/                    pure logic: dates, format, scoring (points, streaks, flags), prs (PR rules), runs
+  state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks,
+                          workout.ts (active-workout store + workout prefs, persisted to AsyncStorage)
   theme/                  colors, spacing, radius, type scale
 supabase/schema.sql       target tables + RLS
 public/                   PWA manifest, service worker, icons (copied into dist/)
@@ -54,6 +61,7 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Screens **never** import `MockRepository`, `getSupabase` or `@supabase/supabase-js` directly; go through `Repository`.
 - Business rules (points, streaks, PR detection, coach flags, compliance, challenge day) live in `src/lib/scoring.ts` as pure functions, so the mock and Supabase implementations (or SQL views) agree. Tune numbers via `POINTS` and `FLAG_RULES`.
 - `SessionProvider` renders nothing until the stored session has loaded. `useUserId()` is therefore safe in any screen.
+- The **live workout** is not in the Repository until saved. `state/workout.ts` holds it (one at a time, persisted so it survives minimise and reload). Mutate it only through its helpers (`updateWorkout`, `updateExercise`, `updateSet`, `toggleSetDone`). `toWorkoutLog()` converts **checked sets only** on Save. Check-off rules: auto-fill empty cells from PREVIOUS or else the target; live PR (`lib/prs.ts`; a first-ever log is never a PR, warm-ups never count); rest auto-starts unless rest is Off or the next set is a drop set.
 - Adding a data capability: add it to `types.ts`, then the `Repository` method, then `MockRepository` (and the seed if needed), then a `todo()` stub (or a real query) in `SupabaseRepository`, then the column in `schema.sql`.
 
 ### Conventions
@@ -68,6 +76,7 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
   - Large left-aligned screen titles (`Screen title`). Lists use inset-grouped `ListGroup` rows rather than a stack of cards.
   - Icons are Ionicons, `-outline` variants by default and filled for active states. No emoji in the UI.
   - Status colors (`green` done, `amber`, `blue`/`fat` data viz) only as small dots, icons or chart series.
+  - **Train / workout-logging exception** (follows the Hevy logging spec): use `logColors` from the theme. Here red also marks exercise names, the live duration, the Rest Timer label, Finish, Start Routine, Add Exercise and Skip. Completed sets get a green check plus an 18% green row wash; PRs are gold (`logColors.pr`); set-type glyphs are W amber, D blue, F red. The set-table column headers (SET / PREVIOUS / KG / REPS / RPE) are the one place uppercase is allowed. The log is flat: exercise blocks separated by hairlines, not cards.
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.
