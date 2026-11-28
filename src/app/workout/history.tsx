@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, Loading } from '@/components/ui';
 import type { Exercise } from '@/data';
 import { formatDay } from '@/lib/dates';
-import { formatElapsed, formatNum } from '@/lib/format';
+import { formatElapsed, formatNum, plural } from '@/lib/format';
+import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import { prsInLog } from '@/lib/prs';
 import { workoutVolume } from '@/lib/scoring';
 import { useQuery, useUserId } from '@/state';
@@ -48,15 +49,13 @@ export default function History() {
               </View>
               {l.exercises.slice(0, 3).map((e, i) => (
                 <View key={`${e.exerciseId}-${i}`} style={styles.exRow}>
-                  <View style={styles.thumb}>
-                    <Icon name="barbell-outline" size={13} color={colors.textDim} />
-                  </View>
+                  <ExerciseThumb muscle={meta.get(e.exerciseId)?.muscle} size={24} />
                   <Text style={styles.exText} numberOfLines={1}>
-                    {e.sets.length} sets {meta.get(e.exerciseId)?.name}
+                    {plural(e.sets.length, 'set')} {meta.get(e.exerciseId)?.name}
                   </Text>
                 </View>
               ))}
-              {l.exercises.length > 3 ? <Text style={styles.more}>See {l.exercises.length - 3} more exercises</Text> : null}
+              {l.exercises.length > 3 ? <Text style={styles.more}>See {plural(l.exercises.length - 3, 'more exercise', 'more exercises')}</Text> : null}
             </Pressable>
           );
         })}

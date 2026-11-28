@@ -1,11 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Field, Loading } from '@/components/ui';
+import { Button, Field, Icon, Loading } from '@/components/ui';
 import { formatDay, today } from '@/lib/dates';
-import { formatClock, formatNum, parseDuration } from '@/lib/format';
+import { formatClock, formatNum, parseDuration, plural } from '@/lib/format';
 import { mutate, useQuery, useUserId } from '@/state';
 import { discardWorkout, elapsedSec, toWorkoutLog, useActiveWorkout, usePrefs, workoutStats } from '@/state/workout';
 import { colors, font, fontFamily, hairline, logColors, radius, spacing } from '@/theme';
@@ -60,7 +60,13 @@ export default function SaveWorkout() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Field value={title} onChangeText={setName} placeholder="Workout title" style={styles.titleInput} />
+        <View style={{ gap: 6 }}>
+          <Text style={styles.label}>Workout title</Text>
+          <View style={styles.titleWrap}>
+            <TextInput value={title} onChangeText={setName} placeholder="Workout title" placeholderTextColor={colors.textMuted} style={styles.titleInput} accessibilityLabel="Workout title" />
+            <Icon name="pencil" size={16} color={colors.textDim} />
+          </View>
+        </View>
 
         <View style={styles.stats}>
           <View style={{ flex: 1.2, gap: 4 }}>
@@ -87,7 +93,7 @@ export default function SaveWorkout() {
         <Field value={notes} onChangeText={setNotes} placeholder="How did your workout go? Leave some notes here…" multiline style={styles.notes} />
 
         <Text style={styles.foot}>
-          {exerciseCount} exercise{exerciseCount === 1 ? '' : 's'} · only completed sets are saved.
+          {plural(exerciseCount, 'exercise')} · only completed sets are saved.
           {assignedName ? ` Logged against your coach's routine “${assignedName}” — the routine itself won't change.` : ''}
         </Text>
 
@@ -106,7 +112,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   navSave: { color: logColors.accent, fontSize: 17, fontWeight: font.semibold, fontFamily, paddingHorizontal: spacing.sm },
   content: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  titleInput: { fontSize: 22, fontWeight: font.bold, backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0 },
+  titleWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: logColors.surface2, borderRadius: radius.md, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: logColors.hairline },
+  titleInput: { flex: 1, color: colors.text, fontSize: 20, fontWeight: font.bold, fontFamily, paddingVertical: 12, outlineStyle: 'none' } as object,
   stats: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   stat: { flex: 1, gap: 4, paddingBottom: 10 },
   label: { color: colors.textDim, fontSize: 13, fontFamily },

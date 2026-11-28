@@ -131,7 +131,42 @@ export class MockRepository implements Repository {
     return clone(TEMPLATES);
   }
   async getTemplate(id: string) {
-    return clone(TEMPLATES.find((t) => t.id === id) ?? null);
+    const db = await this.load();
+    return clone(TEMPLATES.find((t) => t.id === id) ?? (db.routines ?? []).find((r) => r.id === id) ?? null);
+  }
+  async listRoutines(ownerId: string) {
+    const db = await this.load();
+    return clone((db.routines ?? []).filter((r) => r.ownerId === ownerId));
+  }
+  async saveRoutine(r: import('../types').WorkoutTemplate) {
+    const db = await this.load();
+    const saved = { ...r, updatedAt: new Date().toISOString() };
+    db.routines = [...(db.routines ?? []).filter((x) => x.id !== r.id), saved];
+    await this.save();
+    return clone(saved);
+  }
+  async deleteRoutine(id: string) {
+    const db = await this.load();
+    db.routines = (db.routines ?? []).filter((x) => x.id !== id);
+    await this.save();
+  }
+  async listRoutineFolders(ownerId: string) {
+    const db = await this.load();
+    return clone((db.routineFolders ?? []).filter((f) => f.ownerId === ownerId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+  }
+  async saveRoutineFolder(f: import('../types').RoutineFolder) {
+    const db = await this.load();
+    db.routineFolders = [...(db.routineFolders ?? []).filter((x) => x.id !== f.id), f];
+    await this.save();
+    return clone(f);
+  }
+  async deleteRoutineFolder(id: string) {
+    const db = await this.load();
+    db.routineFolders = (db.routineFolders ?? []).filter((x) => x.id !== id);
+    (db.routines ?? []).forEach((r) => {
+      if (r.folderId === id) r.folderId = null;
+    });
+    await this.save();
   }
   async listPrograms() {
     return clone(PROGRAMS);

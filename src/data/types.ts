@@ -73,14 +73,37 @@ export interface TemplateExercise {
   /** Add a drop set after the final working set. */
   dropSet?: boolean;
   notes?: string;
+  /** Per-set plan (user-built routines). When present it replaces sets/reps/dropSet. */
+  setPlan?: PlannedSet[];
 }
 
+export interface PlannedSet {
+  type: SetType;
+  weightKg?: number;
+  reps?: string; // "8" or "8-12"
+  durationSec?: number;
+}
+
+/**
+ * A routine. Coach templates have no ownerId; client-built routines have
+ * ownerId = the client and an optional folderId (null = "My Routines").
+ */
 export interface WorkoutTemplate {
   id: string;
   name: string;
   focus: string;
   estMinutes: number;
   exercises: TemplateExercise[];
+  ownerId?: string;
+  folderId?: string | null;
+  updatedAt?: string;
+}
+
+export interface RoutineFolder {
+  id: string;
+  ownerId: string;
+  name: string;
+  createdAt: string;
 }
 
 export interface Program {

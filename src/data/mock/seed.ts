@@ -16,9 +16,11 @@ import type {
   MacroTargets,
   Meal,
   RunLog,
+  RoutineFolder,
   SetLog,
   Settings,
   WorkoutLog,
+  WorkoutTemplate,
 } from '../types';
 import {
   BASE_WEIGHTS,
@@ -50,10 +52,12 @@ export interface MockDb {
   checkIns: CheckIn[];
   notifications: AppNotification[];
   customExercises: Exercise[];
+  routines: WorkoutTemplate[];
+  routineFolders: RoutineFolder[];
   settings: Settings[];
 }
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** Mulberry32 — tiny seeded PRNG so demo data is stable per day. */
 function prng(seed: number) {
@@ -117,6 +121,37 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     notifications: [],
     settings: [],
     customExercises: [],
+    routineFolders: [{ id: 'fld-jordan-hyrox', ownerId: DEFAULT_CLIENT_ID, name: 'Hyrox Prep', createdAt: new Date().toISOString() }],
+    routines: [
+      {
+        id: 'rt-jordan-engine',
+        ownerId: DEFAULT_CLIENT_ID,
+        folderId: 'fld-jordan-hyrox',
+        name: 'Hyrox Engine',
+        focus: 'Stations + carries',
+        estMinutes: 45,
+        updatedAt: new Date().toISOString(),
+        exercises: [
+          { exerciseId: 'ex-wallball', sets: 3, reps: '20', restSec: 0, supersetGroup: 'A', setPlan: [{ type: 'normal', weightKg: 6, reps: '20' }, { type: 'normal', weightKg: 6, reps: '20' }, { type: 'normal', weightKg: 6, reps: '20' }] },
+          { exerciseId: 'ex-kbswing', sets: 3, reps: '15', restSec: 90, supersetGroup: 'A', setPlan: [{ type: 'normal', weightKg: 24, reps: '15' }, { type: 'normal', weightKg: 24, reps: '15' }, { type: 'normal', weightKg: 24, reps: '15' }] },
+          { exerciseId: 'ex-farmer', sets: 3, reps: '60', restSec: 60, notes: 'Tall posture, quick steps.', setPlan: [{ type: 'normal', durationSec: 60 }, { type: 'normal', durationSec: 60 }, { type: 'normal', durationSec: 60 }] },
+        ],
+      },
+      {
+        id: 'rt-jordan-arms',
+        ownerId: DEFAULT_CLIENT_ID,
+        folderId: null,
+        name: 'Arms & Abs Finisher',
+        focus: 'Accessories',
+        estMinutes: 25,
+        updatedAt: new Date().toISOString(),
+        exercises: [
+          { exerciseId: 'ex-curl', sets: 3, reps: '10-12', restSec: 60, setPlan: [{ type: 'normal', reps: '10-12' }, { type: 'normal', reps: '10-12' }, { type: 'normal', reps: '10-12' }, { type: 'drop', reps: '12' }] },
+          { exerciseId: 'ex-pushdown', sets: 3, reps: '10-12', restSec: 60 },
+          { exerciseId: 'ex-hanging', sets: 3, reps: '12', restSec: 45 },
+        ],
+      },
+    ],
   };
 
   const HISTORY = 35;

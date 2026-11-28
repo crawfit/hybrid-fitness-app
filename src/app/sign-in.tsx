@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar, Icon, ListGroup, Row, Screen, Txt } from '@/components/ui';
@@ -13,8 +14,11 @@ import { colors, spacing } from '@/theme';
 export default function SignIn() {
   const { signIn } = useSession();
   const { data: users } = useQuery((r) => r.listDemoUsers());
+  const [busy, setBusy] = useState(false);
 
   const go = async (id: string) => {
+    if (busy) return;
+    setBusy(true);
     await signIn(id);
     router.replace('/');
   };
@@ -22,7 +26,7 @@ export default function SignIn() {
   const clients = users?.filter((u) => u.role === 'client') ?? [];
 
   const row = (u: NonNullable<typeof users>[number]) => (
-    <Pressable key={u.id} onPress={() => go(u.id)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
+    <Pressable key={u.id} onPress={() => go(u.id)} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
       <Row gap={spacing.md}>
         <Avatar name={u.name} color={u.avatarColor} size={38} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -59,6 +63,6 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  row: { paddingVertical: 12 },
+  row: { minHeight: 60, justifyContent: 'center', paddingVertical: 10 },
   mark: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
 });

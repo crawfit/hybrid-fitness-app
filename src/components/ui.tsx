@@ -124,7 +124,7 @@ export function Section({ title, action, onAction, children }: { title: string; 
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Txt v="h3" style={{ fontSize: 17 }}>{title}</Txt>
         {action ? (
-          <Pressable onPress={onAction} hitSlop={10}>
+          <Pressable onPress={onAction} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center', marginVertical: -12, paddingLeft: 12 }}>
             <Txt v="small" color={colors.textDim} style={{ fontWeight: font.medium }}>
               {action}
             </Txt>
@@ -348,8 +348,9 @@ const styles = StyleSheet.create({
   btnSmall: { minHeight: 34, paddingHorizontal: spacing.md, borderRadius: radius.sm, gap: 6 },
   btnText: { fontFamily, fontWeight: font.semibold, fontSize: 16 },
   btnTextSmall: { fontSize: 14 },
-  iconBtn: { padding: 6 },
-  badgeDot: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.bg },
+  // 44×44 real box: react-native-web ignores hitSlop, so the visible target must be big enough
+  iconBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  badgeDot: { position: 'absolute', top: 9, right: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.bg },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
   pillDot: { width: 6, height: 6, borderRadius: 3 },
   pillText: { fontFamily, fontSize: 12, fontWeight: font.medium },

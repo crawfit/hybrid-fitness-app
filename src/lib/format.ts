@@ -70,3 +70,8 @@ export function formatClock(sec: number): string {
 export function formatNum(n: number): string {
   return String(Math.round(n * 100) / 100);
 }
+
+/** "1 set", "3 sets"; pass `many` for irregular plurals. */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}

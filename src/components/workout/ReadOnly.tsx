@@ -4,17 +4,17 @@ import type { Exercise, ExerciseLog } from '@/data/types';
 import { formatClock, formatNum } from '@/lib/format';
 import { colors, font, fontFamily, logColors, spacing } from '@/theme';
 import { Icon } from '../ui';
+import { ExerciseThumb } from './ExerciseThumb';
 import { SET_TYPE_META, setGlyph } from './ExerciseBlock';
 
-/** Read-only exercise + set table (history detail). `prSets` = set ids that were PRs. */
-export function ReadOnlyExercise({ log, meta, prSets, onOpen }: { log: ExerciseLog; meta?: Exercise; prSets: Set<string>; onOpen?: () => void }) {
+/** Read-only exercise + set table (history detail). `prSets` holds `${exerciseId}:${setId}` keys of PR sets. */
+export function ReadOnlyExercise({ log, meta, prSets, onOpen, supersetColor }: { log: ExerciseLog; meta?: Exercise; prSets: Set<string>; onOpen?: () => void; supersetColor?: string }) {
   const kind = meta?.kind ?? 'weight_reps';
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, supersetColor ? { borderLeftWidth: 4, borderLeftColor: supersetColor, paddingLeft: spacing.md } : null]}>
+      {log.supersetGroup ? <Text style={[styles.superset, supersetColor ? { color: supersetColor } : null]}>Superset {log.supersetGroup}</Text> : null}
       <View style={styles.head}>
-        <View style={styles.thumb}>
-          <Icon name={kind === 'duration' ? 'stopwatch-outline' : kind === 'reps_only' ? 'body-outline' : 'barbell-outline'} size={16} color={colors.textDim} />
-        </View>
+        <ExerciseThumb muscle={meta?.muscle} size={34} />
         <Text style={styles.name} onPress={onOpen}>
           {meta?.name ?? log.exerciseId}
         </Text>
@@ -26,15 +26,16 @@ export function ReadOnlyExercise({ log, meta, prSets, onOpen }: { log: ExerciseL
         <Text style={[styles.th, { width: 44 }]}>RPE</Text>
       </View>
       {log.sets.map((s, i) => {
-        const pr = prSets.has(s.id);
+        const pr = prSets.has(`${log.exerciseId}:${s.id}`);
         return (
           <View key={`${s.id}-${i}`} style={styles.row}>
             <View style={{ width: 40, alignItems: 'center' }}>
-              {pr ? <Icon name="medal" size={18} color={logColors.pr} /> : <Text style={[styles.glyph, { color: s.type === 'normal' ? colors.text : SET_TYPE_META[s.type].color }]}>{setGlyph(log.sets, i)}</Text>}
+              <Text style={[styles.glyph, { color: s.type === 'normal' ? colors.text : SET_TYPE_META[s.type].color }]}>{setGlyph(log.sets, i)}</Text>
             </View>
             <Text style={styles.val}>
               {kind === 'duration' ? formatClock(s.durationSec ?? 0) : kind === 'reps_only' || !s.weightKg ? `${s.reps} reps` : `${formatNum(s.weightKg)} kg × ${s.reps}`}
             </Text>
+            {pr ? <Icon name="medal" size={16} color={logColors.pr} /> : null}
             <Text style={[styles.rpe]}>{s.rpe ?? ''}</Text>
           </View>
         );
@@ -46,7 +47,7 @@ export function ReadOnlyExercise({ log, meta, prSets, onOpen }: { log: ExerciseL
 const styles = StyleSheet.create({
   block: { gap: 6, paddingVertical: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  thumb: { width: 32, height: 32, borderRadius: 16, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  superset: { color: colors.textDim, fontSize: 12, fontWeight: font.semibold, fontFamily },
   name: { flex: 1, color: logColors.accent, fontSize: 16, fontWeight: font.bold, fontFamily },
   note: { color: colors.textDim, fontSize: 14, fontFamily },
   thead: { flexDirection: 'row', alignItems: 'center', paddingTop: 4 },
