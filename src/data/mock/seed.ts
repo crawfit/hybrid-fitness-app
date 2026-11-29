@@ -57,7 +57,7 @@ export interface MockDb {
   settings: Settings[];
 }
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 /** Mulberry32 — tiny seeded PRNG so demo data is stable per day. */
 function prng(seed: number) {
@@ -347,6 +347,49 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
       { id: `n-${c.id}-3`, userId: c.id, title: 'Check-in due Sunday', body: 'Weight, photos and 6 quick questions.', createdAt: new Date(Date.now() - 3600_000 * 46).toISOString(), read: true, kind: 'checkin' },
       { id: `n-${c.id}-4`, userId: c.id, title: 'You climbed the leaderboard', body: 'You moved up 2 places this week.', createdAt: new Date(Date.now() - 3600_000 * 70).toISOString(), read: true, kind: 'rank' },
     );
+  });
+
+  // --- Jordan's weekend sessions: varied strength + Hyrox work so the history feed isn't all program days
+  type ExtraEx = [exerciseId: string, sets: number, weightKg: number, repsOrSec: number, warmups?: number];
+  const EXTRA: { name: string; templateId?: string; minutes: number; notes?: string; ex: ExtraEx[] }[] = [
+    { name: 'Hyrox Engine', templateId: 'rt-jordan-engine', minutes: 42, notes: 'Wall balls unbroken every round. Grip went on the last carry.', ex: [['ex-wallball', 3, 6, 20], ['ex-kbswing', 3, 24, 15], ['ex-farmer', 3, 0, 60], ['ex-sledpush', 4, 0, 30]] },
+    { name: 'Pull Day — Back & Biceps', minutes: 55, ex: [['ex-pullup', 4, 12.5, 6, 1], ['ex-latpull', 3, 62.5, 10], ['ex-dbrow', 3, 32, 10], ['ex-facepull', 3, 22.5, 15], ['ex-curl', 3, 14, 12]] },
+    { name: 'Glutes & Hamstrings', minutes: 50, notes: 'Hip thrust felt smooth, pause at the top.', ex: [['ex-hipthrust', 4, 100, 10, 1], ['ex-rdl', 3, 90, 10], ['ex-legcurl', 3, 42.5, 12], ['ex-kbswing', 3, 28, 15]] },
+    { name: 'Arms & Abs Finisher', templateId: 'rt-jordan-arms', minutes: 26, ex: [['ex-curl', 3, 16, 12], ['ex-pushdown', 3, 30, 12], ['ex-hanging', 3, 0, 12]] },
+    { name: 'Hyrox Simulation', minutes: 64, notes: 'Race-pace stations. Sled was the limiter, wall balls felt strong.', ex: [['ex-sledpush', 4, 0, 40], ['ex-wallball', 4, 6, 25], ['ex-farmer', 4, 0, 75], ['ex-kbswing', 3, 32, 15], ['ex-lunge', 3, 22, 20]] },
+  ];
+  const weekendDays: string[] = [];
+  for (let i = -27; i <= -1; i++) {
+    const d = addDays(todayISO, i);
+    if (weekday(d) === 0 || weekday(d) === 6) weekendDays.push(d);
+  }
+  const step = Math.max(1, Math.floor(weekendDays.length / EXTRA.length));
+  EXTRA.forEach((w, k) => {
+    const date = weekendDays[Math.min(weekendDays.length - 1, k * step + 1)];
+    if (!date) return;
+    db.workoutLogs.push({
+      id: `wl-${DEFAULT_CLIENT_ID}-x${k}`,
+      clientId: DEFAULT_CLIENT_ID,
+      templateId: w.templateId,
+      name: w.name,
+      date,
+      startedAt: `${date}T${String(8 + k).padStart(2, '0')}:30:00.000Z`,
+      durationSec: w.minutes * 60 + 17 * k,
+      notes: w.notes,
+      exercises: w.ex.map(([exerciseId, n, weightKg, v, warm = 0]) => {
+        const kind = EXERCISES.find((e) => e.id === exerciseId)?.kind ?? 'weight_reps';
+        const sets: SetLog[] = [];
+        for (let wi = 0; wi < warm; wi++) sets.push({ id: `x-w${wi}`, type: 'warmup', weightKg: round25(weightKg * 0.5), reps: 8, done: true });
+        for (let si = 0; si < n; si++) {
+          sets.push(
+            kind === 'duration'
+              ? { id: `x-${si}`, type: 'normal', weightKg, reps: 0, durationSec: v, done: true }
+              : { id: `x-${si}`, type: 'normal', weightKg, reps: Math.max(1, v - (si === n - 1 && si > 1 ? 1 : 0)), done: true },
+          );
+        }
+        return { exerciseId, sets };
+      }),
+    });
   });
 
   db.settings.push({
