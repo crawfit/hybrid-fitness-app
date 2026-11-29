@@ -45,7 +45,7 @@ export function RestBar() {
         <Pressable onPress={() => adjust(-15)} style={styles.adj} hitSlop={6}>
           <Text style={styles.adjText}>-15</Text>
         </Pressable>
-        <Text style={[styles.clock, over && { color: logColors.done }]}>{formatClock(left)}</Text>
+        <Text style={[styles.clock, over && { color: logColors.accent }]}>{formatClock(left)}</Text>
         <Pressable onPress={() => adjust(15)} style={styles.adj} hitSlop={6}>
           <Text style={styles.adjText}>+15</Text>
         </Pressable>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   bannerTitle: { color: colors.text, fontSize: 15, ...F.semibold },
   bannerLabel: { color: logColors.pr, fontSize: 14, ...F.semibold },
   resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.md, marginBottom: spacing.sm, paddingHorizontal: spacing.lg, height: 54, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.line },
-  resumeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: logColors.done },
+  resumeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: logColors.accent },
   resumeName: { color: colors.text, fontSize: 15, ...F.semibold },
   resumeTime: { color: logColors.accent, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
   resumeCta: { color: logColors.accent, fontSize: 15, ...F.semibold },

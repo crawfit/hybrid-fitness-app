@@ -27,7 +27,7 @@ export default function History() {
         {data.logs.length === 0 ? <Text style={styles.empty}>No workouts yet. Finish a workout and it shows up here.</Text> : null}
         {data.logs.map((l) => {
           const prs = prsInLog(l, data.logs, kindOf).length;
-          const sets = l.exercises.reduce((s, e) => s + e.sets.length, 0);
+          const sets = l.exercises.reduce((s, e) => s + e.sets.filter((x) => x.type !== 'warmup').length, 0);
           return (
             <Pressable key={l.id} onPress={() => router.push(`/workout/complete?log=${l.id}`)} style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}>
               <Text style={styles.date}>

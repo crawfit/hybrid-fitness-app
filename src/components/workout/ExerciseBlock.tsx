@@ -298,7 +298,7 @@ function SetRow({
       {live ? (
         <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} style={styles.checkCell}>
           <View style={[styles.check, set.done && styles.checkOn]}>
-            <Icon name="checkmark" size={20} color={set.done ? colors.text : colors.fillHigh} />
+            <Icon name="checkmark" size={20} color={set.done ? colors.bg : colors.fillHigh} />
           </View>
         </Pressable>
       ) : null}

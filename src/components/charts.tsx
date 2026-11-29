@@ -200,7 +200,7 @@ export function LineChart({
         <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={5.5} fill={colors.red} stroke={colors.bg} strokeWidth={2} />
         {data.map((p, i) =>
           (i % labelEvery === 0 && data.length - 1 - i >= labelEvery / 2) || i === data.length - 1 ? (
-            <SvgText fontFamily={F.medium.fontFamily} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle">
+            <SvgText fontFamily={F.medium.fontFamily} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>
               {p.label}
             </SvgText>
           ) : null,

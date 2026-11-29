@@ -101,8 +101,8 @@ export const logColors = {
   accent: RED,
   accentPressed: palette.accentPressed,
   accentSoft: palette.accentSoft,
-  done: RED,
-  doneWash: 'rgba(225,6,0,0.14)',
+  done: palette.success, // checked sets (Hevy green)
+  doneWash: 'rgba(61,220,132,0.14)',
   pr: palette.gold,
   prSoft: 'rgba(245,192,74,0.16)',
   warm: palette.warning, // W
