@@ -47,6 +47,22 @@ export function formatElapsed(sec: number): string {
   return `${r}s`;
 }
 
+/** Compact duration for stat tiles: "45s", "54m", "1h 12m". */
+export function formatDurationCompact(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** Compact training volume: "850 kg", "5,193 kg", "12.3k kg" (≥ 10,000). */
+export function formatVolume(kg: number): string {
+  const v = Math.round(kg);
+  if (v >= 10000) return `${(Math.round(v / 100) / 10).toFixed(v >= 100000 ? 0 : 1)}k kg`;
+  return `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')} kg`;
+}
+
 /** Rest-timer label: "Off", "45s", "2min 0s". */
 export function formatRest(sec: number | null | undefined): string {
   if (!sec) return 'Off';

@@ -2,12 +2,13 @@
  * Strava-style pieces for finished workouts: the summary hero (post-save + detail),
  * the history feed card, PR badge chips and the muscle-group breakdown bar.
  */
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Icon } from '@/components/ui';
 import type { Exercise, ExerciseLog, PersonalRecord, User, WorkoutLog } from '@/data';
 import { formatDay } from '@/lib/dates';
-import { formatClock, formatElapsed, formatNum, plural } from '@/lib/format';
+import { formatClock, formatDurationCompact, formatNum, formatVolume, plural } from '@/lib/format';
 import { workoutVolume } from '@/lib/scoring';
 import { colors, F, logColors, palette, radius, spacing } from '@/theme';
 
@@ -137,17 +138,35 @@ function shortName(name?: string) {
 
 // ---------------------------------------------------------------- stat row
 
+/**
+ * Stat tiles that never ellipsize: values use compact formats, the font steps down (20 → 16) until all
+ * tiles fit on one row, and below that the row wraps to a 2-column grid. Width is measured, because
+ * react-native-web ignores adjustsFontSizeToFit.
+ */
 export function StatRow({ items }: { items: { label: string; value: string; color?: string }[] }) {
+  const [width, setWidth] = useState(0);
+  const GAP = spacing.md;
+  // rough Hanken Grotesk bold advance per char (tabular digits ≈ 0.6em) + small safety margin
+  const need = (fs: number) => Math.max(...items.map((s) => s.value.length)) * fs * 0.6 + 4;
+  const perTile = (cols: number) => (width - GAP * (cols - 1)) / cols;
+  let cols = items.length;
+  let fontSize = 20;
+  if (width > 0) {
+    fontSize = [20, 19, 18, 17, 16].find((fs) => need(fs) <= perTile(items.length)) ?? 0;
+    if (!fontSize) {
+      cols = Math.min(2, items.length);
+      fontSize = [20, 19, 18, 17, 16].find((fs) => need(fs) <= perTile(cols)) ?? 16;
+    }
+  }
+  const basis = width > 0 ? Math.floor(perTile(cols)) : undefined;
   return (
-    <View style={styles.statRow}>
+    <View style={styles.statRow} onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
       {items.map((s) => (
-        <View key={s.label} style={{ flex: 1, gap: 2, minWidth: 0 }}>
+        <View key={s.label} style={[styles.statTile, basis ? { width: basis } : { flex: 1 }]}>
           <Text style={styles.statLabel} numberOfLines={1}>
             {s.label}
           </Text>
-          <Text style={[styles.statValue, s.color ? { color: s.color } : null]} numberOfLines={1} adjustsFontSizeToFit>
-            {s.value}
-          </Text>
+          <Text style={[styles.statValue, { fontSize, lineHeight: Math.round(fontSize * 1.2) }, s.color ? { color: s.color } : null]}>{s.value}</Text>
         </View>
       ))}
     </View>
@@ -179,7 +198,7 @@ export function WorkoutFeedCard({
           <Text style={styles.feedName} numberOfLines={1}>
             {user?.name ?? 'You'}
           </Text>
-          <Text style={styles.feedMeta} numberOfLines={1}>
+          <Text style={styles.feedMeta}>
             {formatDay(log.date)} at {startTime(log)} · {/hyrox/i.test(log.name) ? 'Hyrox' : 'Strength'}
           </Text>
         </View>
@@ -195,8 +214,8 @@ export function WorkoutFeedCard({
       </Text>
       <StatRow
         items={[
-          { label: 'Time', value: formatElapsed(log.durationSec) },
-          { label: 'Volume', value: `${formatNum(Math.round(workoutVolume(log)))} kg` },
+          { label: 'Time', value: formatDurationCompact(log.durationSec) },
+          { label: 'Volume', value: formatVolume(workoutVolume(log)) },
           { label: 'Sets', value: String(workingSets(log)) },
         ]}
       />
@@ -234,7 +253,8 @@ const styles = StyleSheet.create({
   prChipCompact: { paddingHorizontal: 8, paddingVertical: 4, gap: 4 },
   prChipText: { flexShrink: 1, color: logColors.pr, fontSize: 13, ...F.semibold },
   prChipLabel: { color: colors.text, ...F.medium, fontVariant: ['tabular-nums'] },
-  statRow: { flexDirection: 'row', gap: spacing.md },
+  statRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.md },
+  statTile: { gap: 2, minWidth: 0 },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.medium },
   statValue: { color: colors.text, fontSize: 20, ...F.bold, fontVariant: ['tabular-nums'] },
   feedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

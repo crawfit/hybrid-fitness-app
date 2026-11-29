@@ -6,7 +6,7 @@ import { Loading } from '@/components/ui';
 import { WorkoutFeedCard, workingSets } from '@/components/workout/WorkoutSummary';
 import type { Exercise, WorkoutLog } from '@/data';
 import { addDays, formatDay, startOfWeek, today } from '@/lib/dates';
-import { formatElapsed, formatNum, plural } from '@/lib/format';
+import { formatDurationCompact, formatVolume, plural } from '@/lib/format';
 import { prsInLog } from '@/lib/prs';
 import { workoutVolume } from '@/lib/scoring';
 import { useQuery, useSession, useUserId } from '@/state';
@@ -45,7 +45,7 @@ export default function History() {
               <View style={styles.weekHead}>
                 <Text style={styles.weekTitle}>{weekTitle(w.start)}</Text>
                 <Text style={styles.weekMeta}>
-                  {plural(w.logs.length, 'workout')} · {formatElapsed(time)} · {formatNum(Math.round(vol))} kg · {w.logs.reduce((n, l) => n + workingSets(l), 0)} sets
+                  {plural(w.logs.length, 'workout')} · {formatDurationCompact(time)} · {formatVolume(vol)} · {w.logs.reduce((n, l) => n + workingSets(l), 0)} sets
                 </Text>
               </View>
               {w.logs.map((l) => (
