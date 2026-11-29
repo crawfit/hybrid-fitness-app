@@ -1,257 +1,274 @@
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { LineChart, MacroRings, ProgressBar } from '@/components/charts';
-import { LiftCover, MapThumb } from '@/components/covers';
-import { Avatar, Badge, Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Section, Stat, Txt, type IconName } from '@/components/ui';
-import { addDays, dowShort, parseISODate, startOfWeek } from '@/lib/dates';
-import { formatPace, round1 } from '@/lib/format';
+import { ProgressBar, Ring } from '@/components/charts';
+import { PhotoCover, gymPhotoFor } from '@/components/covers';
+import { Button, Card, Icon, IconButton, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
+import { addDays, parseISODate, relativeDay } from '@/lib/dates';
+import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useQuery, useSession, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
 import { colors, F, palette, spacing } from '@/theme';
 
-const LONG_DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-const LOGO = require('../../../assets/images/icon.png');
+const KICKER_DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const STEP_GOAL = 10000;
 
-/** Rough per-run intensity used for the weekly "Effort" (relative-effort style) score. */
-const RUN_EFFORT: Record<string, number> = { easy: 0.6, long: 0.7, threshold: 0.9, intervals: 1, race: 1 };
-
+/**
+ * Today (Everfit-style home): kicker + big greeting, ONE hero card for today's workout
+ * (photo, name, duration/exercises, big red Start), then compact cards for tasks,
+ * macros and steps/weight. Lots of space, one focal action.
+ */
 export default function Today() {
   const uid = useUserId();
   const { user } = useSession();
   const { data } = useDashboard(uid);
-  const { data: week } = useQuery(
+  const { data: extra } = useQuery(
     async (r) => {
-      const [logs, runs, exercises, board] = await Promise.all([r.listWorkoutLogs(uid), r.listRunLogs(uid), r.listExercises(), r.getLeaderboard(uid, 'week')]);
-      return { logs, runs, exercises, board };
+      const t = data?.today ?? '';
+      const [upcoming, templates, metrics] = await Promise.all([
+        r.listAssignedWorkouts(uid, t, addDays(t, 7)),
+        r.listTemplates(),
+        r.listDailyMetrics(uid, addDays(t, -30), t),
+      ]);
+      return { upcoming, templates, metrics };
     },
-    [uid],
+    [uid, data?.today],
   );
-  if (!data || !week) return <Loading />;
+  if (!data || !extra) return <Loading />;
 
   const { challenge, day, habits, completed, streak, workout, run, targets, totals } = data;
-  const done = completed.length;
-  const allDone = done === habits.length && habits.length > 0;
-
-  // ---- this week (Mon–today) vs last week, all derived from real logs
   const t = data.today;
-  const wk = startOfWeek(t);
-  const lastWk = addDays(wk, -7);
-  const inRange = (d: string, a: string, b: string) => d >= a && d <= b;
-  const lifts = week.logs.filter((l) => inRange(l.date, wk, t));
-  const runs = week.runs.filter((l) => inRange(l.date, wk, t));
-  const km = round1(runs.reduce((s, r) => s + r.distanceKm, 0));
-  const lastKm = round1(week.runs.filter((l) => inRange(l.date, lastWk, addDays(wk, -1))).reduce((s, r) => s + r.distanceKm, 0));
-  const kmDelta = lastKm ? Math.round(((km - lastKm) / lastKm) * 100) : 0;
-  const minutesOn = (d: string) =>
-    Math.round((week.logs.filter((l) => l.date === d).reduce((s, l) => s + l.durationSec, 0) + week.runs.filter((l) => l.date === d).reduce((s, l) => s + l.durationSec, 0)) / 60);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(wk, i));
-  const chart = days.filter((d) => d <= t).map((d) => ({ label: dowShort(d)[0], value: minutesOn(d) }));
-  const prevChart = days.map((d) => ({ value: minutesOn(addDays(d, -7)) })).slice(0, Math.max(2, chart.length));
-  const weekMinutes = chart.reduce((s, c) => s + c.value, 0);
-  const avgRpe = (l: (typeof lifts)[number]) => {
-    const r = l.exercises.flatMap((e) => e.sets.map((s) => s.rpe ?? 0)).filter(Boolean);
-    return r.length ? r.reduce((a, b) => a + b, 0) / r.length / 10 : 0.75;
-  };
-  const effort = Math.round(lifts.reduce((s, l) => s + (l.durationSec / 60) * avgRpe(l), 0) + runs.reduce((s, r) => s + (r.durationSec / 60) * (RUN_EFFORT[r.type] ?? 0.7), 0));
-  const me = week.board.find((b) => b.isMe);
+  const first = user?.name.split(' ')[0] ?? '';
 
-  const workoutMuscles = workout?.template ? workout.template.exercises.map((e) => week.exercises.find((x) => x.id === e.exerciseId)?.muscle ?? '') : [];
-  const workoutSets = workout?.template ? workout.template.exercises.reduce((s, e) => s + (e.setPlan?.length ?? e.sets), 0) : 0;
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  // hero: today's workout, else the next assigned one this week
+  const next = workout ?? extra.upcoming.find((a) => a.date > t && !a.completedLogId);
+  const tpl = next ? (workout?.template ?? extra.templates.find((x) => x.id === next.templateId)) : undefined;
+  const isToday = !!next && next.date === t;
+  const doneToday = isToday && !!next?.completedLogId;
+  const sets = tpl ? tpl.exercises.reduce((n, e) => n + (e.setPlan?.length ?? e.sets), 0) : 0;
+
+  const todayMetrics = extra.metrics.find((m) => m.date === t);
+  const steps = todayMetrics?.steps ?? 0;
+  const lastWeight = [...extra.metrics].reverse().find((m) => m.weightKg)?.weightKg;
+  const prevWeight = [...extra.metrics].reverse().filter((m) => m.weightKg)[7]?.weightKg;
+  const weightDelta = lastWeight && prevWeight ? Math.round((lastWeight - prevWeight) * 10) / 10 : null;
 
   return (
     <Screen
-      title="Today"
-      subtitle={LONG_DATE.format(parseISODate(t))}
-      right={
-        <>
-          <IconButton circle name="notifications-outline" label="Notifications" badge={data.unread} onPress={() => router.push('/notifications')} />
-          <IconButton circle name="settings-outline" label="Settings" onPress={() => router.push('/settings')} />
-        </>
-      }>
-      {/* greeting + earned badges */}
-      <Row gap={spacing.md}>
-        <Image source={LOGO} style={styles.logo} accessibilityLabel="Hybrid Fitness" />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Txt v="h2">
-            {greeting}, {user?.name.split(' ')[0]}
-          </Txt>
-          <Row gap={6} style={{ flexWrap: 'wrap' }}>
-            {streak > 0 ? <Badge label={`${streak}-day streak`} color={colors.red} icon="flame" /> : null}
-            {me && me.rank <= 3 ? <Badge label={`#${me.rank} this week`} color={colors.gold} icon="trophy" /> : null}
-          </Row>
-        </View>
-      </Row>
-
-      {/* Day X of N */}
+      title={`Hello ${first}!`}
+      large
+      kicker={`Today, ${KICKER_DATE.format(parseISODate(t))}`}
+      right={<IconButton circle name="notifications-outline" label="Notifications" badge={data.unread} onPress={() => router.push('/notifications')} />}
+      contentStyle={{ gap: spacing.xl }}>
       {challenge ? (
-        <Card>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ gap: 2 }}>
-              <Txt v="statLabel">{challenge.name} challenge</Txt>
-              <Row gap={6} style={{ alignItems: 'baseline' }}>
-                <Text style={styles.day}>Day {day}</Text>
-                <Text style={styles.dayOf}>of {challenge.lengthDays}</Text>
-              </Row>
+        <Row gap={spacing.sm} style={{ marginTop: -spacing.sm }}>
+          <View style={styles.chip}>
+            <Text style={styles.chipStrong}>Day {day}</Text>
+            <Text style={styles.chipText}>of {challenge.lengthDays} · {challenge.name}</Text>
+          </View>
+          {streak > 0 ? (
+            <View style={styles.chip}>
+              <Icon name="flame" size={14} color={colors.red} />
+              <Text style={styles.chipStrong}>{streak}</Text>
+              <Text style={styles.chipText}>day streak</Text>
             </View>
-            <View style={styles.flame}>
-              <Icon name="flame" size={30} color={colors.red} />
-              <Text style={styles.flameNum}>{streak}</Text>
-            </View>
-          </Row>
-          <ProgressBar progress={day / challenge.lengthDays} height={6} />
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Txt v="small">{challenge.lengthDays - day} days to go</Txt>
-            <Pressable onPress={() => router.push('/share')} style={styles.inlineLink}>
-              <Icon name="share-outline" size={15} color={colors.textDim} />
-              <Txt v="small">Share</Txt>
-            </Pressable>
-          </Row>
-        </Card>
-      ) : null}
-
-      {/* This week (Strava "You" card) */}
-      <Card>
-        <Txt v="title">This week</Txt>
-        <Row>
-          <Stat label="Lifts" value={lifts.length} />
-          <Stat label="Distance" value={km} unit="km" />
-          <Stat label="Time" value={`${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m`} />
-        </Row>
-        <Row gap={6} style={{ flexWrap: 'wrap' }}>
-          <Badge label={`Effort ${effort}`} color={colors.effort} icon="pulse" />
-          {lastKm ? (
-            <Badge label={`${kmDelta >= 0 ? '▲' : '▼'} ${Math.abs(kmDelta)}% km vs last week`} color={colors.performance} icon={kmDelta >= 0 ? 'trending-up' : 'trending-down'} />
           ) : null}
         </Row>
-        <Txt v="caption">Training minutes per day</Txt>
-        <LineChart data={chart} compare={prevChart} height={120} legend={['This week', 'Last week']} />
-      </Card>
+      ) : null}
 
-      {/* Non-negotiables */}
-      <Section title="Non-negotiables" action={`${done} of ${habits.length}`}>
-        <ListGroup>
-          {habits.map((h) => {
+      {/* Hero: the one focal action */}
+      {next && tpl ? (
+        <Pressable
+          onPress={() => router.push(doneToday ? `/workout/complete?log=${next.completedLogId}` : `/workout/overview?assigned=${next.id}`)}
+          accessibilityRole="button"
+          accessibilityLabel={`${tpl.name} overview`}>
+          <PhotoCover source={gymPhotoFor(tpl.name)} height={380} rounded={20} style={styles.heroBorder}>
+            <View style={styles.heroTop}>
+              <View style={styles.heroTag}>
+                <Text style={styles.heroTagText}>{isToday ? "Today's workout" : `Up next · ${relativeDay(next.date, t)}`}</Text>
+              </View>
+            </View>
+            <View style={styles.heroBottom}>
+              <Text style={styles.heroCoach}>From Coach AJ</Text>
+              <Text style={styles.heroTitle} numberOfLines={2}>
+                {tpl.name}
+              </Text>
+              <Row gap={spacing.md}>
+                <HeroMeta icon="time-outline" label={`${tpl.estMinutes} min`} />
+                <HeroMeta icon="barbell-outline" label={`${tpl.exercises.length} exercises`} />
+                <HeroMeta icon="layers-outline" label={`${sets} sets`} />
+              </Row>
+              {doneToday ? (
+                <Button label="Completed · View summary" icon="checkmark-circle" variant="secondary" onPress={() => router.push(`/workout/complete?log=${next.completedLogId}`)} />
+              ) : (
+                <Button label={isToday ? 'Start' : 'Start early'} icon="play" onPress={() => router.push(`/workout/${next.id}`)} style={styles.heroBtn} />
+              )}
+            </View>
+          </PhotoCover>
+        </Pressable>
+      ) : (
+        <Card>
+          <Row gap={spacing.md}>
+            <View style={styles.restIcon}>
+              <Icon name="bed-outline" size={22} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt v="h3">Rest day</Txt>
+              <Txt v="small">Walk, mobility, sleep. Your tasks still count.</Txt>
+            </View>
+          </Row>
+        </Card>
+      )}
+
+      {/* Tasks */}
+      <View style={{ gap: spacing.md }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt v="title">Today's tasks</Txt>
+          <Text style={styles.count}>
+            {completed.length}/{habits.length}
+          </Text>
+        </Row>
+        <Card style={{ paddingVertical: 6, gap: 0 }}>
+          {habits.map((h, i) => {
             const on = completed.includes(h.id);
             return (
               <Pressable
                 key={h.id}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
+                accessibilityLabel={h.label}
                 onPress={() => mutate((r) => r.toggleHabit(uid, t, h.id))}
-                style={({ pressed }) => [styles.habit, pressed && { opacity: 0.6 }]}>
-                <View style={[styles.check, on && styles.checkOn]}>{on ? <Icon name="checkmark" size={16} color="#FFFFFF" /> : null}</View>
-                <Txt v="body" style={{ flex: 1, ...F.medium }} color={on ? colors.textDim : colors.text}>
-                  {h.label}
-                </Txt>
+                style={({ pressed }) => [styles.task, i > 0 && styles.taskDivider, pressed && { opacity: 0.6 }]}>
+                <View style={[styles.circle, on && styles.circleOn]}>{on ? <Icon name="checkmark" size={16} color={colors.bg} /> : null}</View>
+                <Text style={[styles.taskText, on && styles.taskDone]}>{h.label}</Text>
                 <Icon name={`${h.icon}-outline` as IconName} size={18} color={on ? colors.green : colors.textMuted} />
               </Pressable>
             );
           })}
-        </ListGroup>
-        {allDone ? (
-          <Card>
-            <Row gap={spacing.md}>
-              <Icon name="checkmark-circle" color={colors.green} size={22} />
-              <Txt v="h3" style={{ flex: 1 }}>
-                All five done. Day {day} locked in.
+        </Card>
+      </View>
+
+      {/* Macros + steps / weight */}
+      <View style={styles.pair}>
+        {targets ? (
+          <Card onPress={() => router.push('/food')} style={styles.half}>
+            <Txt v="kicker">Macros</Txt>
+            <View>
+              <Text style={styles.big}>{Math.max(0, Math.round(targets.kcal - totals.kcal))}</Text>
+              <Txt v="small">kcal left</Txt>
+            </View>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <MiniRing letter="P" value={totals.proteinG} target={targets.proteinG} color={colors.protein} />
+              <MiniRing letter="C" value={totals.carbsG} target={targets.carbsG} color={colors.carbs} />
+              <MiniRing letter="F" value={totals.fatG} target={targets.fatG} color={colors.fat} />
+            </Row>
+          </Card>
+        ) : null}
+        <Card onPress={() => router.push('/progress')} style={styles.half}>
+          <Txt v="kicker">Steps</Txt>
+          <View>
+            <Text style={styles.big}>{steps.toLocaleString('en-US')}</Text>
+            <Txt v="small">of {STEP_GOAL.toLocaleString('en-US')}</Txt>
+          </View>
+          <ProgressBar progress={steps / STEP_GOAL} height={6} color={colors.performance} />
+          <View style={styles.weightRow}>
+            <Icon name="scale-outline" size={15} color={colors.textDim} />
+            <Text style={styles.weight}>{lastWeight ? `${lastWeight} kg` : '—'}</Text>
+            {weightDelta != null ? (
+              <Text style={[styles.delta, { color: weightDelta <= 0 ? colors.green : colors.textDim }]}>
+                {weightDelta > 0 ? '+' : ''}
+                {weightDelta}
+              </Text>
+            ) : null}
+          </View>
+        </Card>
+      </View>
+
+      {run ? (
+        <Card onPress={() => router.push(`/run-log?assigned=${run.id}`)}>
+          <Row gap={spacing.md}>
+            <View style={[styles.restIcon, { backgroundColor: `${palette.performance}22` }]}>
+              <Icon name="walk-outline" size={22} color={colors.performance} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt v="h3">{RUN_TYPE_META[run.type].label} run</Txt>
+              <Txt v="small">
+                {run.targetKm} km @ {formatPace(run.targetPaceSec)}/km
               </Txt>
-              <Button small label="Share" variant="secondary" onPress={() => router.push('/share')} />
-            </Row>
-          </Card>
-        ) : null}
-      </Section>
-
-      {/* Training — feed-style cards */}
-      <Section title="Training">
-        {workout?.template ? (
-          <Card onPress={() => router.push(workout.completedLogId ? `/workout/complete?log=${workout.completedLogId}` : `/workout/${workout.id}`)}>
-            <FeedHeader icon="barbell-outline" meta={workout.completedLogId ? 'Completed today' : 'Assigned by AJ · Today'} />
-            <Txt v="title">{workout.template.name}</Txt>
-            <Row>
-              <Stat label="Exercises" value={workout.template.exercises.length} />
-              <Stat label="Sets" value={workoutSets} />
-              <Stat label="Est. time" value={`${workout.template.estMinutes}m`} />
-            </Row>
-            <LiftCover muscles={workoutMuscles} />
-            {workout.completedLogId ? (
-              <Badge label="Completed" color={colors.green} icon="checkmark-circle" />
-            ) : (
-              <Button label="Start workout" onPress={() => router.push(`/workout/${workout.id}`)} />
-            )}
-          </Card>
-        ) : null}
-        {run ? (
-          <Card onPress={() => router.push(`/run-log?assigned=${run.id}`)}>
-            <FeedHeader icon="walk-outline" meta={run.completedRunId ? 'Completed today' : 'Assigned by AJ · Today'} />
-            <Txt v="title">{RUN_TYPE_META[run.type].label} run</Txt>
-            <Row>
-              <Stat label="Distance" value={run.targetKm} unit="km" />
-              <Stat label="Target pace" value={formatPace(run.targetPaceSec)} unit="/km" />
-              <Stat label="Type" value={RUN_TYPE_META[run.type].label} />
-            </Row>
-            <MapThumb seed={run.id} height={150} />
-            {run.notes ? <Txt v="small">{run.notes}</Txt> : null}
-            {run.completedRunId ? <Badge label="Completed" color={colors.green} icon="checkmark-circle" /> : null}
-          </Card>
-        ) : null}
-        {!workout && !run ? (
-          <Card>
-            <Row gap={spacing.md}>
-              <Icon name="bed-outline" size={24} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt v="h3">Rest day</Txt>
-                <Txt v="small">Walk, mobility, sleep. Non-negotiables still count.</Txt>
-              </View>
-            </Row>
-          </Card>
-        ) : null}
-      </Section>
-
-      {targets ? (
-        <Section title="Nutrition" action="Log food" onAction={() => router.push('/food')}>
-          <Card onPress={() => router.push('/food')}>
-            <MacroRings totals={totals} targets={targets} size={68} />
-          </Card>
-        </Section>
+            </View>
+            {run.completedRunId ? <Icon name="checkmark-circle" size={22} color={colors.green} /> : <Icon name="chevron-forward" size={18} color={colors.textMuted} />}
+          </Row>
+        </Card>
       ) : null}
 
-      <ListGroup>
-        <ListRow icon="clipboard-outline" label="Weekly check-in" hint="Weight, photos and questions" onPress={() => router.push('/checkin')} />
-        <ListRow icon="stats-chart-outline" label="Progress" hint="Body weight and habit calendar" onPress={() => router.push('/progress')} />
-        <ListRow icon="timer-outline" label="Interval timer" onPress={() => router.push('/timer')} />
-      </ListGroup>
+      <Row gap={spacing.sm}>
+        <QuickLink icon="clipboard-outline" label="Check-in" onPress={() => router.push('/checkin')} />
+        <QuickLink icon="stats-chart-outline" label="Progress" onPress={() => router.push('/progress')} />
+        <QuickLink icon="share-outline" label="Share" onPress={() => router.push('/share')} />
+      </Row>
     </Screen>
   );
 }
 
-/** Feed card header: coach avatar + name + activity meta. */
-function FeedHeader({ icon, meta }: { icon: IconName; meta: string }) {
+function HeroMeta({ icon, label }: { icon: IconName; label: string }) {
   return (
-    <Row gap={spacing.md}>
-      <Avatar id="coach-aj" name="AJ Craw" size={40} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt v="h3">AJ Craw</Txt>
-        <Row gap={5}>
-          <Icon name={icon} size={14} color={colors.textDim} />
-          <Txt v="small">{meta}</Txt>
-        </Row>
-      </View>
+    <Row gap={5}>
+      <Icon name={icon} size={15} color={colors.onPhoto} />
+      <Text style={styles.heroMeta}>{label}</Text>
     </Row>
   );
 }
 
+function MiniRing({ letter, value, target, color }: { letter: string; value: number; target: number; color: string }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 4 }}>
+      <Ring progress={target ? value / target : 0} size={42} stroke={5} color={color}>
+        <Text style={[styles.ringLetter, { color }]}>{letter}</Text>
+      </Ring>
+      <Text style={styles.ringVal}>{Math.round(value)}g</Text>
+    </View>
+  );
+}
+
+function QuickLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.quick, pressed && { opacity: 0.7 }]} accessibilityRole="button">
+      <Icon name={icon} size={20} color={colors.text} />
+      <Text style={styles.quickText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  logo: { width: 40, height: 40, borderRadius: 10 },
-  day: { color: colors.text, fontSize: 44, ...F.extrabold, letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
-  dayOf: { color: colors.textDim, fontSize: 20, ...F.semibold },
-  flame: { alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: palette.accentSoft },
-  flameNum: { position: 'absolute', bottom: 4, color: '#FFFFFF', fontSize: 12, ...F.extrabold },
-  inlineLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingLeft: 12 },
-  habit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
-  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.red, borderColor: colors.red },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, paddingHorizontal: 12, paddingVertical: 7 },
+  chipStrong: { color: colors.text, fontSize: 13, ...F.bold, fontVariant: ['tabular-nums'] },
+  chipText: { color: colors.textDim, fontSize: 13, ...F.medium },
+  heroBorder: { borderWidth: 1, borderColor: colors.cardBorder },
+  heroTop: { padding: 18 },
+  heroTag: { alignSelf: 'flex-start', backgroundColor: colors.scrim, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  heroTagText: { color: colors.text, fontSize: 11, ...F.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  heroBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 10 },
+  heroCoach: { color: colors.onPhotoDim, fontSize: 13, ...F.medium },
+  heroTitle: { color: colors.text, fontSize: 28, lineHeight: 34, ...F.bold, letterSpacing: -0.5 },
+  heroMeta: { color: colors.onPhoto, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
+  heroBtn: { marginTop: 6, minHeight: 54 },
+  restIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  count: { color: colors.textDim, fontSize: 15, ...F.semibold, fontVariant: ['tabular-nums'] },
+  task: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 },
+  taskDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
+  circle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },
+  circleOn: { backgroundColor: colors.green, borderColor: colors.green },
+  taskText: { flex: 1, color: colors.text, fontSize: 15, ...F.medium },
+  taskDone: { color: colors.textDim, textDecorationLine: 'line-through' },
+  pair: { flexDirection: 'row', gap: spacing.md },
+  half: { flex: 1, minWidth: 0, gap: 14 },
+  big: { color: colors.text, fontSize: 26, ...F.bold, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  ringLetter: { fontSize: 12, ...F.bold },
+  ringVal: { color: colors.textDim, fontSize: 11, ...F.semibold, fontVariant: ['tabular-nums'] },
+  weightRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  weight: { color: colors.text, fontSize: 14, ...F.semibold, fontVariant: ['tabular-nums'] },
+  delta: { fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
+  quick: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card },
+  quickText: { color: colors.text, fontSize: 13, ...F.semibold },
 });

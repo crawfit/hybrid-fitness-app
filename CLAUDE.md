@@ -26,10 +26,11 @@ src/
     (client)/             bottom tabs: today, train, run, food, ranks
     (client)/train.tsx    Hevy-style Workout tab: Quick Start + routine folders (coach assignments, library)
     workout/[id].tsx      starter: /workout/<assignedId> | new?template= | new?empty=1 | new?copy=<logId>
-    workout/log.tsx       live workout log (full screen, no tab bar)
+    workout/overview.tsx  ?assigned=<id> | ?template=<id>: header photo, exercises (thumb, sets × reps), red Start Workout
+    workout/log.tsx       live workout log (full screen, no tab bar): one exercise/superset per page, swipe or Previous/Next, last page = Finish
     workout/add-exercise.tsx  exercise picker (multi-add, ?replace=<exerciseKey>, Create custom)
     workout/save.tsx      Save Workout review → saves completed sets only
-    workout/complete.tsx  ?log=<id>&fresh=1 post-save summary, otherwise detail (⋯ Copy / Delete); both: stat row, PR badges, muscle split, streak chips, full log
+    workout/complete.tsx  ?log=<id>&fresh=1 celebration (Celebration: confetti, trophy, PRs) → post-save summary, otherwise detail (⋯ Copy / Delete); both: stat row, PR badges, muscle split, streak chips, full log
     workout/history.tsx   Strava-style feed grouped by week (WorkoutFeedCard)
     exercise/[id].tsx     per-exercise records, trend and past sessions
     routine/[id].tsx      routine editor (new | own routine id, ?folder=) — Create/Edit Routine
@@ -42,7 +43,7 @@ src/
   components/             ui.tsx (design-system primitives), charts.tsx (SVG), sheets.tsx (Sheet/ActionSheet/Dialog), ProgressView
     workout/              ExerciseBlock (memoised; live + edit modes), ExerciseSheets (⋯ menu / superset / drag-reorder in ONE sheet),
                           LiveBars (RestBar, ElapsedText, PRBanner, ResumeBar), RoutineCard, ExerciseThumb, ReadOnly,
-                          WorkoutSummary (WorkoutFeedCard, PRBadges, MuscleBar, StatRow, bestSet/workingSets helpers)
+                          WorkoutSummary (WorkoutFeedCard, PRBadges, MuscleBar, StatRow, bestSet/workingSets helpers), Celebration
   data/
     types.ts              domain model (backend-agnostic)
     repository.ts         `Repository` interface: the ONLY data contract
@@ -75,17 +76,17 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Dates are local `YYYY-MM-DD` strings (`ISODate`). Use the helpers in `lib/dates.ts`; never `new Date('YYYY-MM-DD')` (that parses as UTC).
 - Units are stored metric (kg, km, seconds; pace is seconds per km). Format only at the edge (`lib/format.ts`).
 - Styling: colors, spacing, radius and type come from `@/theme`. Build screens from the `components/ui.tsx` primitives (`Screen`, `Card`, `ListGroup`, `ListRow`, `Txt`, `Button`, `Section`, `Segmented`, `ToggleRow`, `Field`, `Pill`, `Stat`, `Thumb`…).
-- **Visual direction: Strava-style dark mode** (see the owner's brief). Tokens live only in `src/theme/index.ts` (`palette`, `colors`, `logColors`, `type`, `F`); never hard-code a colour or font.
-  - Canvas pure black `#000`; cards a visible grey `#161616` (radius 18, no shadows, no borders); elevated/pill/chips/inputs `#212120`; dividers `#2E2E2C`.
-  - Text `#F7F7F7`, secondary `#A0A0A0`, tertiary `#8A8A88`.
-  - **One brand accent: true red `#E10600`** (never Strava orange `#FC4C02`): active tab, primary CTAs, selected chips, streak flame, current-period chart series.
-  - Semantic colours give it life, sparingly: `performance` teal `#48C0C8` (comparison series, running, km deltas), `effort` purple `#BB6DF7` (training load, lifting points), `gold` `#F5C04A` (PRs, #1, crowns), `success` `#3DDC84` (done/completed), `rank2`/`rank3` silver/bronze, `heart`, `warning`.
-  - Font: **Hanken Grotesk** (bundled via `@expo-google-fonts/hanken-grotesk`, loaded in `app/_layout.tsx`). Pick weights by spreading `...F.regular|medium|semibold|bold|extrabold` — never `fontWeight` (custom fonts don't synthesise weights). All numbers tabular; stats use `<Stat>` (label above value) and `Txt v="stat" | "hero"`.
-  - Chrome: root tabs use `Screen title=…` → `TopBar` (avatar left → settings, centered title, right = `IconButton circle`). Pushed screens get a centered native header with a circular back button. Bottom nav is the floating glass `PillTabBar`; tab screens reserve `TAB_BAR_SPACE`.
-  - Components: `Button` primary = red pill, secondary = outline pill; `Segmented` = pill chips (selected red stroke + soft red fill) or `underline` for primary views; `Badge` for coloured chips; `Avatar id=…` renders the generated faces (`assets/avatars`, `scripts/make-avatars.mjs`).
-  - Imagery for mock data is generated, never stock: `MapThumb` (dark map + red route), `LiftCover` (front/back body, worked muscles red), `MealTile` (`src/components/covers.tsx`). Every major card gets an avatar, map or graphic.
+- **Visual direction: dark theme, Everfit-style layout** (owner's brief). Tokens live only in `src/theme/index.ts` (`palette`, `colors`, `logColors`, `type`, `F`); never hard-code a colour or font.
+  - Canvas pure black `#000`; cards `#161616`, radius 16-20, padding 16-20, **1px `#262626` border** (`colors.cardBorder`), no shadows; elevated/chips/inputs `#212120`; dividers `#2E2E2C`.
+  - Text `#F7F7F7`, secondary `#A0A0A0`, tertiary `#8A8A88`. Text on photos uses `colors.onPhoto` / `onPhotoDim`, chips on photos `colors.scrim`.
+  - **One brand accent: true red `#E10600`**: active tab, primary CTAs (Start, Start Workout, Finish), selected chips, streak flame, active-set bar, current page segment.
+  - Semantic colours, sparingly: `success` `#3DDC84` (checked sets, done tasks, completed pages), `gold` `#F5C04A` (PRs, badges, #1), `performance` teal / `effort` purple (stats, rings, comparisons), `rank2`/`rank3`, `heart`, `warning`.
+  - Font: **Plus Jakarta Sans** (`@expo-google-fonts/plus-jakarta-sans`, loaded in `app/_layout.tsx`). Weights by spreading `...F.regular|medium|semibold|bold|extrabold`, never `fontWeight`. Scale: `type.page` 30/700 page titles, `type.title` 20/600 section titles, `type.body` 15, `type.kicker` 12/600 UPPERCASE letter-spaced; numbers tabular, stats via `<Stat>` / `Txt v="stat"`.
+  - Chrome: Today / Train / Food / Ranks use `Screen title large kicker=…` (big left title, kicker above, circle buttons + avatar right). Run keeps the centered `TopBar` (Run tab is frozen). Pushed screens: centered native header with a circular back button. Bottom nav: floating `PillTabBar` (icons + labels, active tab red, nothing else); tab screens reserve `TAB_BAR_SPACE`.
+  - Home (Today): kicker date + "Hello <name>!", ONE hero card (full-bleed `PhotoCover` + gradient, name, duration / exercises / sets, big red Start → starter; tap → overview), then compact cards: tasks (round check circles), macros (P/C/F mini rings), steps / weight. One focal action.
+  - Imagery is generated, never stock: `PhotoCover` + `gymPhotoFor(name)` use `assets/images/gym/*.jpg` — **placeholders** rendered by `scripts/make-gym-images.js`; swap in real photos with the same file names (see that folder's README). `ExerciseThumb` / `MuscleFigureTile` (rounded-square body figure, worked muscle red), `ExerciseMedia` (logger media frame), `MapThumb`, `LiftCover`, `MealTile` (`src/components/covers.tsx`).
   - Ionicons (`-outline` default, filled for active). No emoji in the UI.
-  - Train / workout logging keeps the Hevy structure (`logColors`): red exercise names, live duration, Rest Timer label, Finish, Start Routine, Add Exercise, Skip; checked sets green (`success`, green check box + green row wash); PRs gold; set-type glyphs W amber, D teal, F red; set-table headers are the one place uppercase is allowed; the log itself is flat (hairlines, not cards).
+  - Logger (`logColors`): paged (one exercise / superset per page, segmented progress on top, swipe or Previous/Next, final Finish page with a big Finish Workout button). Each page: `ExerciseMedia`, then `ExerciseBlock` — SET / PREV / KG / REPS (+RPE) with 44pt cells, **round check buttons that turn green**, green row wash, a thin red bar on the active (first unchecked) set, **Mark all**, dashed Add Set row. Rest: `RestBar` shows a full-width panel with a large ring, -15s / Skip / +15s and Hide (collapses to the one-line bar; sheets use `RestBar compact`). PRs gold; set glyphs W amber, D teal, F red; set-table headers are the one place uppercase is allowed besides kickers. Saving shows `Celebration` before the summary.
 - Pushed (non-tab) screens use `<Screen stackTitle="…">` to set the native header; tab screens use `title`/`subtitle`.
 - Route files export only the default component (move shared pieces into `components/`).
 - Imports use the `@/` alias for `src/`.

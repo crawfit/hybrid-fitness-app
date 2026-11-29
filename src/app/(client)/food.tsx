@@ -31,7 +31,8 @@ export default function Food() {
   return (
     <Screen
       title="Food"
-      subtitle={relativeDay(date, t) === 'Today' ? 'Targets set by your coach' : relativeDay(date, t)}
+      large
+      kicker={relativeDay(date, t) === 'Today' ? 'Nutrition' : relativeDay(date, t)}
       right={
         <Row gap={0}>
           <IconButton circle name="chevron-back" label="Previous day" onPress={() => setDate(addDays(date, -1))} />

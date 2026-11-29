@@ -1,35 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { MuscleFigureTile } from '../covers';
 
-import { colors, font, fontFamily, F } from '@/theme';
-
-const MUSCLE_ABBR: Record<string, string> = {
-  Chest: 'CH',
-  'Upper Back': 'UB',
-  Lats: 'LA',
-  Shoulders: 'SH',
-  Biceps: 'BI',
-  Triceps: 'TR',
-  Quadriceps: 'QD',
-  Hamstrings: 'HS',
-  Glutes: 'GL',
-  Calves: 'CA',
-  Abdominals: 'AB',
-  'Full Body': 'FB',
-};
-
-/** Circular exercise thumbnail: muscle-group initials (no third-party artwork). */
+/** Rounded-square exercise thumbnail: body figure with the worked muscle in red (no third-party artwork). */
 export function ExerciseThumb({ muscle, size = 36 }: { muscle?: string; size?: number }) {
-  const abbr = (muscle && MUSCLE_ABBR[muscle]) ?? (muscle ?? '?').slice(0, 2).toUpperCase();
-  return (
-    <View
-      accessibilityLabel={muscle}
-      style={[styles.wrap, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Text style={[styles.text, { fontSize: size * 0.34 }]}>{abbr}</Text>
-    </View>
-  );
+  return <MuscleFigureTile muscle={muscle} size={size} />;
 }
-
-const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fill },
-  text: { color: colors.text, ...F.bold, letterSpacing: 0.3 },
-});

@@ -11,7 +11,8 @@
 import { StyleSheet } from 'react-native';
 
 /**
- * Strava-style dark mode (see docs in CLAUDE.md):
+ * Dark mode, Everfit-style layout (see docs in CLAUDE.md):
+ *  - cards #161616 with a subtle 1px #262626 border, radius 18, padding 16-20
  *  - canvas pure black, cards a visible grey step (#161616), elevated/pill #212120
  *  - near-white text (#F7F7F7) with grey secondary text
  *  - ONE brand accent, true red #E10600 (never orange) — active tab, primary CTAs,
@@ -28,6 +29,7 @@ export const palette = {
   surface2: '#212120', // tab pill, chips, inputs, pressed rows
   surface3: '#2A2A2A', // sheets, selected chip fill
   divider: '#2E2E2C',
+  cardBorder: '#262626', // 1px card outline (Everfit-style)
   border: '#3A3A37',
   textPrimary: '#F7F7F7',
   textSecondary: '#A0A0A0',
@@ -52,6 +54,11 @@ export const colors = {
   bg: palette.bg,
   surface: palette.surface2,
   card: palette.surface,
+  cardBorder: palette.cardBorder,
+  /** text/icons on top of photos (under the dark gradient) */
+  onPhoto: 'rgba(255,255,255,0.85)',
+  onPhotoDim: 'rgba(255,255,255,0.72)',
+  scrim: 'rgba(0,0,0,0.55)',
   cardHigh: palette.surface2,
   fill: palette.surface2,
   fillHigh: palette.border,
@@ -130,24 +137,24 @@ export const font = {
 };
 
 /**
- * Hanken Grotesk, one family per weight (loaded in app/_layout.tsx).
+ * Plus Jakarta Sans, one family per weight (loaded in app/_layout.tsx).
  * Custom fonts don't synthesise weights reliably on iOS/Android/web, so styles
  * pick a weight by spreading `...F.bold` instead of setting `fontWeight`.
  */
 export const FONT_FILES = {
-  HankenGrotesk_400Regular: require('@expo-google-fonts/hanken-grotesk/400Regular/HankenGrotesk_400Regular.ttf'),
-  HankenGrotesk_500Medium: require('@expo-google-fonts/hanken-grotesk/500Medium/HankenGrotesk_500Medium.ttf'),
-  HankenGrotesk_600SemiBold: require('@expo-google-fonts/hanken-grotesk/600SemiBold/HankenGrotesk_600SemiBold.ttf'),
-  HankenGrotesk_700Bold: require('@expo-google-fonts/hanken-grotesk/700Bold/HankenGrotesk_700Bold.ttf'),
-  HankenGrotesk_800ExtraBold: require('@expo-google-fonts/hanken-grotesk/800ExtraBold/HankenGrotesk_800ExtraBold.ttf'),
+  PlusJakartaSans_400Regular: require('@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf'),
+  PlusJakartaSans_500Medium: require('@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf'),
+  PlusJakartaSans_600SemiBold: require('@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf'),
+  PlusJakartaSans_700Bold: require('@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf'),
+  PlusJakartaSans_800ExtraBold: require('@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf'),
 };
 
 export const F = {
-  regular: { fontFamily: 'HankenGrotesk_400Regular' },
-  medium: { fontFamily: 'HankenGrotesk_500Medium' },
-  semibold: { fontFamily: 'HankenGrotesk_600SemiBold' },
-  bold: { fontFamily: 'HankenGrotesk_700Bold' },
-  extrabold: { fontFamily: 'HankenGrotesk_800ExtraBold' },
+  regular: { fontFamily: 'PlusJakartaSans_400Regular' },
+  medium: { fontFamily: 'PlusJakartaSans_500Medium' },
+  semibold: { fontFamily: 'PlusJakartaSans_600SemiBold' },
+  bold: { fontFamily: 'PlusJakartaSans_700Bold' },
+  extrabold: { fontFamily: 'PlusJakartaSans_800ExtraBold' },
 } as const;
 
 /** Body family name (for places that only take a family, e.g. SVG text). */
@@ -155,25 +162,28 @@ export const fontFamily = F.regular.fontFamily;
 const TAB = { fontVariant: ['tabular-nums' as const] };
 
 /**
- * Type scale (Strava-like). Variant names are what <Txt v="…"> accepts.
- *  hero     — headline numbers (40/800, tabular)
- *  display  — big numbers (Day counter, timers)
- *  title    — section titles ("This week") 22/700
+ * Type scale (Everfit-style). Variant names are what <Txt v="…"> accepts.
+ *  page     — page titles ("Hello Jordan!", "Train") 30/700
+ *  kicker   — 12/600 UPPERCASE, letter-spaced ("TODAY, NOV 29")
+ *  title    — section titles 20/600
+ *  hero / display — big numbers (tabular)
  *  h1/h2/h3 — card headings
  *  stat     — stat values 22/700 tabular · statLabel 12/500 secondary (label ABOVE value)
- *  body / small (meta) / label / caption
+ *  body 15 / small (meta) / label / caption
  */
 export const type = {
-  hero: { ...F.extrabold, fontSize: 42, letterSpacing: -1, lineHeight: 46, color: colors.text, ...TAB },
+  page: { ...F.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6, color: colors.text },
+  kicker: { ...F.semibold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase' as const, color: colors.textDim },
+  hero: { ...F.extrabold, fontSize: 42, letterSpacing: -1, lineHeight: 48, color: colors.text, ...TAB },
   display: { ...F.extrabold, fontSize: 40, letterSpacing: -1, color: colors.text, ...TAB },
-  title: { ...F.bold, fontSize: 22, letterSpacing: -0.3, color: colors.text },
+  title: { ...F.semibold, fontSize: 20, letterSpacing: -0.3, color: colors.text },
   h1: { ...F.bold, fontSize: 24, letterSpacing: -0.4, color: colors.text },
   h2: { ...F.bold, fontSize: 19, letterSpacing: -0.2, color: colors.text },
   h3: { ...F.semibold, fontSize: 16, color: colors.text },
   stat: { ...F.bold, fontSize: 22, letterSpacing: -0.4, color: colors.text, ...TAB },
   statLabel: { ...F.medium, fontSize: 12, letterSpacing: 0.2, color: colors.textDim },
-  body: { ...F.regular, fontSize: 15, lineHeight: 20, color: colors.text },
-  small: { ...F.regular, fontSize: 13, color: colors.textDim },
+  body: { ...F.regular, fontSize: 15, lineHeight: 21, color: colors.text },
+  small: { ...F.regular, fontSize: 13, lineHeight: 18, color: colors.textDim },
   /** section headers & field labels — sentence case */
   label: { ...F.semibold, fontSize: 13, color: colors.textDim },
   caption: { ...F.medium, fontSize: 12, color: colors.textDim },

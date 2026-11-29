@@ -21,7 +21,7 @@ export default function Ranks() {
   const me = board.find((b) => b.isMe);
 
   return (
-    <Screen title="Ranks" subtitle="Team leaderboard">
+    <Screen title="Ranks" large kicker="Team leaderboard">
       <Segmented value={period} onChange={setPeriod} options={[{ value: 'week', label: 'This week' }, { value: 'all', label: 'All time' }]} />
 
       {/* hero: #1 with gold crown */}

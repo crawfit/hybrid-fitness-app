@@ -102,7 +102,7 @@ export default function AddExercise() {
         <View style={[styles.selBar, on && { backgroundColor: logColors.accent }]} />
         <ExerciseThumb muscle={e.muscle} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {e.name}
           </Text>
           <Text style={styles.muscle}>

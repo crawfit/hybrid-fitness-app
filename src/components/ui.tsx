@@ -57,20 +57,37 @@ export function Txt({
 export const TAB_BAR_SPACE = 112;
 
 /**
- * Strava-style top bar for root tabs: signed-in avatar (→ profile/settings) on the
- * left, centered title (+ optional small subtitle), circular outline buttons right.
+ * Top bar for root tabs.
+ *  - default: avatar (→ profile/settings) left, centered title, circular buttons right.
+ *  - `large` (Everfit-style): optional uppercase kicker over a big left-aligned page title,
+ *    circular buttons + avatar on the right.
  */
-export function TopBar({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
+export function TopBar({ title, subtitle, right, large, kicker }: { title: string; subtitle?: string; right?: React.ReactNode; large?: boolean; kicker?: string }) {
   const { user } = useSession();
+  const avatar = user ? (
+    <Pressable onPress={() => router.push('/settings')} accessibilityLabel="Profile and settings" style={styles.topAvatar}>
+      <Avatar id={user.id} name={user.name} color={user.avatarColor} size={36} />
+    </Pressable>
+  ) : null;
+  if (large)
+    return (
+      <View style={styles.topLarge}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          {kicker ? <Txt v="kicker">{kicker}</Txt> : null}
+          <Text style={type.page} numberOfLines={2}>
+            {title}
+          </Text>
+          {subtitle ? <Txt v="small">{subtitle}</Txt> : null}
+        </View>
+        <View style={styles.topLargeRight}>
+          {right}
+          {avatar}
+        </View>
+      </View>
+    );
   return (
     <View style={styles.topBar}>
-      <View style={styles.topSide}>
-        {user ? (
-          <Pressable onPress={() => router.push('/settings')} accessibilityLabel="Profile and settings" style={styles.topAvatar}>
-            <Avatar id={user.id} name={user.name} color={user.avatarColor} size={36} />
-          </Pressable>
-        ) : null}
-      </View>
+      <View style={styles.topSide}>{avatar}</View>
       <View style={[styles.topCenter, { pointerEvents: 'none' }]}>
         <Text style={styles.topTitle} numberOfLines={1}>
           {title}
@@ -97,6 +114,8 @@ export function Screen({
   title,
   subtitle,
   right,
+  large,
+  kicker,
   stackTitle,
   scroll = true,
   edges = ['top'],
@@ -106,6 +125,9 @@ export function Screen({
   title?: string;
   subtitle?: string;
   right?: React.ReactNode;
+  /** Everfit-style big left-aligned page title (with optional `kicker`). */
+  large?: boolean;
+  kicker?: string;
   stackTitle?: string;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
@@ -116,7 +138,7 @@ export function Screen({
   return (
     <SafeAreaView style={styles.screen} edges={stackTitle ? ['bottom'] : edges}>
       {stackTitle ? <Stack.Screen options={{ title: stackTitle }} /> : null}
-      {isTab ? <TopBar title={title!} subtitle={subtitle} right={right} /> : null}
+      {isTab ? <TopBar title={title!} subtitle={subtitle} right={right} large={large} kicker={kicker} /> : null}
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {body}
@@ -427,16 +449,18 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl * 2, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  topLarge: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  topLargeRight: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingBottom: 2 },
   topBar: { height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
   topSide: { width: 104, flexDirection: 'row', alignItems: 'center', gap: 2 },
   topAvatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topCenter: { flex: 1, alignItems: 'center' },
   topTitle: { ...F.bold, fontSize: 17, color: colors.text },
   topSub: { ...F.medium, fontSize: 11, color: colors.textDim, marginTop: 1 },
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 18, gap: spacing.md },
   cardAccent: { borderWidth: 1, borderColor: colors.red },
   cardPressed: { opacity: 0.8 },
-  group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: spacing.lg },
+  group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 18 },
   groupDivider: { height: hairline, backgroundColor: colors.hairline },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.pill },
   btnSmall: { minHeight: 36, paddingHorizontal: spacing.md, gap: 6 },
