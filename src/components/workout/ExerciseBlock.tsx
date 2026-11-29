@@ -45,7 +45,7 @@ const RPE_OPTIONS: [number, string][] = [
 ];
 
 // Column widths (fixed so tabular numbers never jitter). Check column = 44pt hit area.
-export const COL = { set: 34, kg: 60, reps: 60, rpe: 44, check: 44, gap: 6 };
+export const COL = { set: 34, kg: 66, reps: 62, rpe: 44, check: 48, gap: 6 };
 
 export type BlockMode = 'live' | 'edit';
 
@@ -91,6 +91,8 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
     });
 
   const removeSet = (id: string) => opsUpdateExercise(ops, ex.key, (e) => ({ ...e, sets: e.sets.filter((s) => s.id !== id) }));
+  const activeIdx = live ? ex.sets.findIndex((s) => !s.done) : -1;
+  const markAll = () => ex.sets.filter((s) => !s.done).forEach((s) => onToggle?.(ex.key, s.id));
   const typeSet = typeFor ? ex.sets.find((s) => s.id === typeFor) : undefined;
   const wide = COL.kg + COL.reps + COL.gap;
 
@@ -127,12 +129,18 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
             <Text style={styles.increasedText}>Increased Weight</Text>
           </View>
         ) : null}
+        {live && activeIdx >= 0 && ex.sets.length > 1 ? (
+          <Pressable onPress={markAll} style={({ pressed }) => [styles.markAll, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`Mark all sets of ${meta.name} done`}>
+            <Icon name="checkmark-done" size={16} color={logColors.done} />
+            <Text style={styles.markAllText}>Mark all</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {/* table */}
       <View style={styles.thead}>
         <Text style={[styles.th, { width: COL.set }]}>SET</Text>
-        {live ? <Text style={[styles.th, { flex: 1, textAlign: 'left', paddingLeft: 4 }]}>PREVIOUS</Text> : null}
+        {live ? <Text style={[styles.th, { flex: 1, textAlign: 'left', paddingLeft: 4 }]}>PREV</Text> : null}
         {kind === 'duration' ? (
           <Text style={[styles.th, live ? { width: wide } : { flex: 1 }]}>TIME</Text>
         ) : kind === 'reps_only' ? (
@@ -159,6 +167,7 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
             prev={previousFor(prev, ex.sets, i)}
             kind={kind}
             live={live}
+            active={i === activeIdx}
             showRpe={showRpe}
             onType={() => setTypeFor(s.id)}
             onRpe={() => setRpeFor(s.id)}
@@ -241,6 +250,7 @@ function SetRow({
   prev,
   kind,
   live,
+  active,
   showRpe,
   onType,
   onRpe,
@@ -252,6 +262,8 @@ function SetRow({
   prev: SetLog | undefined;
   kind: Exercise['kind'];
   live: boolean;
+  /** first unchecked set: gets the thin red accent bar */
+  active?: boolean;
   showRpe: boolean;
   onType: () => void;
   onRpe: () => void;
@@ -269,6 +281,7 @@ function SetRow({
 
   return (
     <View style={[styles.row, set.done && styles.rowDone]}>
+      {active ? <View style={styles.activeBar} /> : null}
       <Pressable onPress={onType} hitSlop={{ top: 6, bottom: 6, left: 8, right: 4 }} style={styles.setCell} accessibilityLabel={`Set type ${meta.label}`}>
         <Text style={[styles.glyph, { color: set.type === 'normal' ? colors.text : meta.color }]}>{glyph}</Text>
       </Pressable>
@@ -298,7 +311,7 @@ function SetRow({
       {live ? (
         <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} style={styles.checkCell}>
           <View style={[styles.check, set.done && styles.checkOn]}>
-            <Icon name="checkmark" size={20} color={set.done ? colors.bg : colors.fillHigh} />
+            <Icon name="checkmark" size={20} color={set.done ? colors.bg : colors.textMuted} />
           </View>
         </Pressable>
       ) : null}
@@ -423,22 +436,25 @@ const styles = StyleSheet.create({
   swipeWrap: { marginHorizontal: -spacing.lg, overflow: 'hidden' },
   deleteBtn: { position: 'absolute', right: 0, top: 0, bottom: 0, backgroundColor: logColors.fail, alignItems: 'center', justifyContent: 'center' },
   deleteText: { color: colors.text, ...F.semibold, fontSize: 15 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: COL.gap, height: 48, paddingHorizontal: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: COL.gap, height: 56, paddingHorizontal: spacing.lg },
+  activeBar: { position: 'absolute', left: 0, top: 8, bottom: 8, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: logColors.accent },
   rowDone: { backgroundColor: logColors.doneWash },
   setCell: { width: COL.set, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   glyph: { fontSize: 16, ...F.bold, fontVariant: ['tabular-nums'] },
   prevCell: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 3, paddingLeft: 2, height: 40 },
   prev: { flexShrink: 1, color: colors.textDim, fontSize: 13, ...F.regular, fontVariant: ['tabular-nums'] },
-  cell: { height: 36, borderRadius: radius.sm, backgroundColor: logColors.surface2, color: colors.text, textAlign: 'center', fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'], paddingVertical: 0, paddingHorizontal: 2, borderWidth: 1, borderColor: colors.line, minWidth: 0 },
+  cell: { height: 44, borderRadius: 10, backgroundColor: logColors.surface2, color: colors.text, textAlign: 'center', fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'], paddingVertical: 0, paddingHorizontal: 2, borderWidth: 1, borderColor: colors.line, minWidth: 0 },
   cellDone: { backgroundColor: 'transparent', borderColor: 'transparent' },
   cellFocus: { borderColor: logColors.accent, borderWidth: 1.5 },
   rpe: { width: COL.rpe, height: 30, borderRadius: 7, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
   rpeFilled: { backgroundColor: colors.fill, ...outline },
   rpeText: { color: colors.textMuted, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  checkCell: { width: COL.check, height: 44, alignItems: 'center', justifyContent: 'center' },
-  check: { width: 32, height: 32, borderRadius: 8, borderWidth: 1.5, borderColor: colors.fillHigh, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  checkCell: { width: COL.check, height: 48, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: colors.fillHigh, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: logColors.done, borderColor: logColors.done },
-  addSet: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 10, backgroundColor: logColors.surface2, ...outline, marginTop: spacing.sm },
+  addSet: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 50, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, marginTop: spacing.sm },
+  markAll: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 44, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: logColors.surface },
+  markAllText: { color: colors.text, fontSize: 13, ...F.semibold },
   addSetText: { color: colors.text, fontSize: 15, ...F.semibold },
   option: { height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   optionOn: { backgroundColor: logColors.surface2, ...outline },

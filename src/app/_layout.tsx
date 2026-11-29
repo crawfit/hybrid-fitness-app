@@ -25,7 +25,7 @@ function BackButton() {
 }
 
 export default function RootLayout() {
-  // Hanken Grotesk (bundled); render nothing (black) until it is ready so text never flashes in a fallback face.
+  // Plus Jakarta Sans (bundled); render nothing (black) until it is ready so text never flashes in a fallback face.
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
@@ -50,6 +50,7 @@ export default function RootLayout() {
               <Stack.Screen name="(client)" options={{ headerShown: false }} />
               <Stack.Screen name="coach/index" options={{ headerShown: false }} />
               <Stack.Screen name="workout/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="workout/overview" options={{ headerShown: false }} />
               <Stack.Screen name="workout/log" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
               <Stack.Screen name="workout/add-exercise" options={{ title: 'Add Exercise', presentation: 'modal' }} />
               <Stack.Screen name="workout/save" options={{ title: 'Save Workout' }} />

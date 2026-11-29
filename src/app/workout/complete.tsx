@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionSheet, Dialog } from '@/components/sheets';
 import { Button, Icon, Loading } from '@/components/ui';
 import { MuscleBar, PRBadges, StatRow, startTime, workingSets } from '@/components/workout/WorkoutSummary';
+import { Celebration } from '@/components/workout/Celebration';
 import { ReadOnlyExercise } from '@/components/workout/ReadOnly';
 import type { Exercise, WorkoutLog } from '@/data';
 import { addDays, formatDay, startOfWeek } from '@/lib/dates';
@@ -24,6 +25,7 @@ export default function WorkoutDetail() {
   const uid = useUserId();
   const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [celebrating, setCelebrating] = useState(fresh === '1');
   const { data } = useQuery(
     async (r) => {
       const [log, history, exercises] = await Promise.all([r.getWorkoutLog(logId), r.listWorkoutLogs(uid), r.listExercises()]);
@@ -179,6 +181,19 @@ export default function WorkoutDetail() {
           { label: 'Cancel', style: 'cancel' },
         ]}
       />
+      {isFresh && celebrating ? (
+        <Celebration
+          title={log.name}
+          stats={[
+            { label: 'Duration', value: formatDurationCompact(log.durationSec) },
+            { label: 'Volume', value: formatVolume(workoutVolume(log)) },
+            { label: 'Sets', value: String(sets) },
+          ]}
+          prs={prs}
+          meta={meta}
+          onContinue={() => setCelebrating(false)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

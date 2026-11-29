@@ -120,7 +120,7 @@ export default function Train() {
     });
 
   const ownCard = (r: WorkoutTemplate) => (
-    <RoutineCard key={r.id} tpl={r} exercises={data.exercises} onStart={() => router.push(`/workout/new?template=${r.id}`)} onMore={() => ownMenu(r)} />
+    <RoutineCard key={r.id} tpl={r} exercises={data.exercises} onOpen={() => router.push(`/workout/overview?template=${r.id}`)} onStart={() => router.push(`/workout/new?template=${r.id}`)} onMore={() => ownMenu(r)} />
   );
 
   const assignedCard = (a: AssignedWorkout) => {
@@ -134,6 +134,7 @@ export default function Train() {
         tpl={r}
         exercises={data.exercises}
         badge={{ label: done ? `Done · ${relativeDay(a.date, t)}` : missed ? `Missed · ${relativeDay(a.date, t)}` : relativeDay(a.date, t), done, muted: missed }}
+        onOpen={() => router.push(`/workout/overview?assigned=${a.id}`)}
         onStart={() => router.push(done ? `/workout/new?template=${a.templateId}` : `/workout/${a.id}`)}
         onMore={() => assignedMenu(a, r)}
       />
@@ -144,6 +145,8 @@ export default function Train() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <TopBar
         title="Train"
+        large
+        kicker="Workouts"
         right={
           <>
             <IconButton circle name="time-outline" label="Workout history" onPress={() => router.push('/workout/history')} />
@@ -267,14 +270,14 @@ const styles = StyleSheet.create({
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   folderPlus: { position: 'absolute', right: 8, bottom: 9, width: 14, height: 14, borderRadius: 7, backgroundColor: logColors.canvas, alignItems: 'center', justifyContent: 'center' },
   content: { padding: spacing.lg, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  h2: { color: colors.text, fontSize: 22, ...F.bold },
+  h2: { color: colors.text, fontSize: 20, ...F.semibold },
   routinesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, marginRight: -10 },
   pair: { flexDirection: 'row', gap: spacing.md },
-  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 48, borderRadius: radius.md, backgroundColor: logColors.surface2, paddingHorizontal: spacing.lg },
-  tonalBig: { height: 52 },
+  tonal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 52, borderRadius: 16, backgroundColor: logColors.surface, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: spacing.lg },
+  tonalBig: { height: 56 },
   tonalText: { color: colors.text, fontSize: 16, ...F.semibold },
   folder: { flexDirection: 'row', alignItems: 'center', marginRight: -10, paddingTop: spacing.xs },
   folderToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
-  folderText: { flex: 1, color: colors.textDim, fontSize: 15, ...F.regular },
+  folderText: { flex: 1, color: colors.textDim, fontSize: 12, ...F.semibold, letterSpacing: 1.2, textTransform: 'uppercase' },
   folderEmpty: { color: colors.textMuted, fontSize: 14, ...F.regular },
 });

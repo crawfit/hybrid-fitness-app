@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Dialog, Sheet, SheetAccessory, type DialogButton } from '@/components/sheets';
+import { ExerciseMedia } from '@/components/covers';
 import { Button, Field, Icon, Loading, Segmented, ToggleRow } from '@/components/ui';
 import { ExerciseBlock } from '@/components/workout/ExerciseBlock';
 import { ExerciseListSheets, cleanSupersets, supersetColorMap, type ListSheet } from '@/components/workout/ExerciseSheets';
 import { ElapsedText, PRBanner, RestBar } from '@/components/workout/LiveBars';
 import type { Exercise, SetLog } from '@/data';
-import { formatNum, formatRest } from '@/lib/format';
+import { formatDurationCompact, formatRest, formatVolume } from '@/lib/format';
 import { useQuery, useUserId } from '@/state';
 import {
   discardWorkout,
@@ -29,7 +30,10 @@ import { colors, font, fontFamily, hairline, logColors, radius, spacing, outline
 type LogSheet = null | 'settings' | 'timer' | 'rename';
 
 /**
- * The live workout log (Hevy-style). Full screen, no tab bar.
+ * The live workout log. Full screen, no tab bar.
+ * Everfit-style paging: one exercise (or one superset) per page, swipe or Previous/Next
+ * between them, a segmented progress indicator on top, and a last "Finish" page with the
+ * stats, Add Exercise, settings and a big Finish Workout button.
  * Chevron-down minimises (the session keeps running; a Resume bar shows above the tabs).
  *
  * Performance note: nothing here ticks. Elapsed time (ElapsedText) and the rest
@@ -44,6 +48,7 @@ export default function WorkoutLog() {
   const [sheet, setSheet] = useState<LogSheet>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [dialog, setDialog] = useState<{ title: string; message?: string; buttons: DialogButton[] } | null>(null);
+  const [page, setPage] = useState(0);
 
   const { data } = useQuery(async (r) => ({ exercises: await r.listExercises(), history: await r.listWorkoutLogs(uid) }), [uid]);
 
@@ -81,6 +86,41 @@ export default function WorkoutLog() {
   const onMenu = useCallback((key: string) => setListSheet({ kind: 'menu', key }), []);
   const onOpenHistory = useCallback((id: string) => router.push(`/exercise/${id}`), []);
 
+  // pages: consecutive exercises sharing a superset form one page; the last page is "Finish"
+  const pages = useMemo(() => {
+    const out: LiveExercise[][] = [];
+    for (const ex of w?.exercises ?? []) {
+      const last = out[out.length - 1];
+      if (last && ex.supersetId && last[0].supersetId === ex.supersetId) last.push(ex);
+      else out.push([ex]);
+    }
+    return out;
+  }, [w?.exercises]);
+  const finishPage = pages.length;
+  const pageRef = useRef(page);
+  pageRef.current = Math.min(page, finishPage);
+  const finishPageRef = useRef(finishPage);
+  finishPageRef.current = finishPage;
+  const go = useCallback((p: number) => setPage(Math.max(0, Math.min(p, finishPageRef.current))), []);
+
+  // jump to newly added exercises (picker returns here)
+  const prevCount = useRef<number | null>(null);
+  useEffect(() => {
+    const n = w?.exercises.length ?? 0;
+    if (prevCount.current != null && n > prevCount.current) setPage(Math.max(0, pages.length - 1));
+    prevCount.current = n;
+  }, [w?.exercises.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const swipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderRelease: (_, g) => {
+        if (g.dx < -60) go(pageRef.current + 1);
+        else if (g.dx > 60) go(pageRef.current - 1);
+      },
+    }),
+  ).current;
+
   if (!ready || !data) return <Loading />;
   if (!w)
     return (
@@ -95,6 +135,8 @@ export default function WorkoutLog() {
   const kindOf = (id: string): Exercise['kind'] => meta.get(id)?.kind ?? 'weight_reps';
   const nameOf = (id: string) => meta.get(id)?.name ?? id;
   const stats = workoutStats(w, prefs.includeWarmups);
+  const current = Math.min(page, finishPage);
+  const group = pages[current] ?? [];
   const title = w.name === 'Workout' ? 'Workout' : w.name;
   const minimise = () => (router.canGoBack() ? router.back() : router.replace('/train'));
 
@@ -150,7 +192,7 @@ export default function WorkoutLog() {
   };
 
   return (
-    <SheetAccessory.Provider value={w.rest ? <RestBar /> : null}>
+    <SheetAccessory.Provider value={w.rest ? <RestBar compact /> : null}>
       <SafeAreaView style={styles.screen} edges={['top']}>
         {/* nav: chevron | name + live duration | clock | Finish */}
         <View style={styles.nav}>
@@ -176,62 +218,121 @@ export default function WorkoutLog() {
             <Text style={styles.finishText}>Finish</Text>
           </Pressable>
         </View>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${stats.total ? (stats.done / stats.total) * 100 : 0}%` }]} />
+        {/* progress: one segment per page (green = all sets done, red = current) */}
+        <View style={styles.progressWrap}>
+          <View style={styles.segments}>
+            {pages.map((g, i) => {
+              const allDone = g.every((e) => e.sets.length > 0 && e.sets.every((x) => x.done));
+              return (
+                <Pressable key={g[0].key} onPress={() => go(i)} style={styles.segHit} accessibilityLabel={`Go to exercise ${i + 1}`}>
+                  <View style={[styles.seg, allDone && { backgroundColor: logColors.done }, i === current && { backgroundColor: logColors.accent }]} />
+                </Pressable>
+              );
+            })}
+            <Pressable onPress={() => go(finishPage)} style={styles.flagHit} accessibilityLabel="Finish page">
+              <Icon name="flag" size={14} color={current === finishPage ? logColors.accent : colors.textMuted} />
+            </Pressable>
+          </View>
+          <Text style={styles.pageLabel}>
+            {current === finishPage ? 'Finish' : `Exercise ${current + 1} of ${pages.length}`} · {stats.done}/{stats.total} sets
+          </Text>
         </View>
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1 }} {...swipe.panHandlers}>
             <PRBanner w={w} exerciseName={nameOf} />
-            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-              <View style={styles.stats}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.statLabel}>Duration</Text>
-                  <ElapsedText w={w} style={[styles.statValue, { color: logColors.accent }]} />
-                </View>
-                <Stat label="Volume" value={`${formatNum(Math.round(stats.volume))} kg`} />
-                <Stat label="Sets" value={String(stats.sets)} />
-              </View>
-
-              {w.exercises.length === 0 ? (
-                <View style={styles.empty}>
-                  <Icon name="barbell-outline" size={44} color={colors.textMuted} />
-                  <Text style={styles.emptyTitle}>Get started</Text>
-                  <Text style={styles.emptyBody}>Add an exercise to start your workout</Text>
-                </View>
+            <ScrollView key={current} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+              {current < finishPage ? (
+                <>
+                  {group.length > 1 ? (
+                    <Text style={[styles.supersetLabel, { color: supersetColors.get(group[0].supersetId ?? '') ?? logColors.accent }]}>Superset · {group.length} exercises</Text>
+                  ) : null}
+                  {group.map((ex) => {
+                    const m = meta.get(ex.exerciseId);
+                    if (!m) return null;
+                    return (
+                      <View key={ex.key}>
+                        <View style={styles.media}>
+                          <ExerciseMedia muscle={m.muscle} height={group.length > 1 ? 130 : 190} />
+                        </View>
+                        <ExerciseBlock
+                          ex={ex}
+                          meta={m}
+                          prev={prevFor(ex.exerciseId)}
+                          rpeOn={prefs.rpe}
+                          supersetColor={ex.supersetId ? supersetColors.get(ex.supersetId) : undefined}
+                          ops={workoutOps}
+                          onToggle={onToggle}
+                          onMenu={onMenu}
+                          onOpenHistory={onOpenHistory}
+                        />
+                      </View>
+                    );
+                  })}
+                  <View style={styles.pager}>
+                    <Pressable onPress={() => go(current - 1)} disabled={current === 0} style={({ pressed }) => [styles.pagerBtn, current === 0 && { opacity: 0.35 }, pressed && { opacity: 0.7 }]} accessibilityLabel="Previous exercise">
+                      <Icon name="chevron-back" size={18} color={colors.text} />
+                      <Text style={styles.pagerText}>Previous</Text>
+                    </Pressable>
+                    <Pressable onPress={() => go(current + 1)} style={({ pressed }) => [styles.pagerBtn, styles.pagerNext, pressed && { opacity: 0.85 }]} accessibilityLabel={current === finishPage - 1 ? 'Go to finish' : 'Next exercise'}>
+                      <Text style={[styles.pagerText, { color: colors.bg }]}>{current === finishPage - 1 ? 'Finish' : 'Next'}</Text>
+                      <Icon name={current === finishPage - 1 ? 'flag' : 'chevron-forward'} size={18} color={colors.bg} />
+                    </Pressable>
+                  </View>
+                  <Pressable onPress={() => router.push('/workout/add-exercise')} style={styles.addLink}>
+                    <Icon name="add" size={18} color={logColors.accent} />
+                    <Text style={styles.addLinkText}>Add Exercise</Text>
+                  </Pressable>
+                </>
               ) : (
-                w.exercises.map((ex) => {
-                  const m = meta.get(ex.exerciseId);
-                  if (!m) return null;
-                  return (
-                    <View key={ex.key} style={styles.blockSep}>
-                      <ExerciseBlock
-                        ex={ex}
-                        meta={m}
-                        prev={prevFor(ex.exerciseId)}
-                        rpeOn={prefs.rpe}
-                        supersetColor={ex.supersetId ? supersetColors.get(ex.supersetId) : undefined}
-                        ops={workoutOps}
-                        onToggle={onToggle}
-                        onMenu={onMenu}
-                        onOpenHistory={onOpenHistory}
-                      />
+                <View style={styles.finishPage}>
+                  {w.exercises.length === 0 ? (
+                    <View style={styles.empty}>
+                      <Icon name="barbell-outline" size={44} color={colors.textMuted} />
+                      <Text style={styles.emptyTitle}>Get started</Text>
+                      <Text style={styles.emptyBody}>Add an exercise to start your workout</Text>
                     </View>
-                  );
-                })
-              )}
-
-              <View style={styles.footer}>
-                <Button label="Add Exercise" icon="add" onPress={() => router.push('/workout/add-exercise')} />
-                <View style={styles.footerRow}>
-                  <Pressable onPress={() => setSheet('settings')} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
-                    <Text style={styles.tonalText}>Settings</Text>
-                  </Pressable>
-                  <Pressable onPress={confirmDiscard} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
-                    <Text style={[styles.tonalText, { color: logColors.fail }]}>Discard Workout</Text>
-                  </Pressable>
+                  ) : (
+                    <>
+                      <Text style={styles.finishTitle}>{stats.done === stats.total ? 'All sets done' : 'Almost there'}</Text>
+                      <View style={styles.finishStats}>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={styles.statLabel}>Duration</Text>
+                          <ElapsedText w={w} style={[styles.statValue, { color: logColors.accent }]} />
+                        </View>
+                        <Stat label="Volume" value={formatVolume(stats.volume)} />
+                        <Stat label="Sets" value={`${stats.done}/${stats.total}`} />
+                      </View>
+                      <View style={styles.finishList}>
+                        {pages.map((g, i) => (
+                          <Pressable key={g[0].key} onPress={() => go(i)} style={({ pressed }) => [styles.finishRow, i > 0 && styles.finishDivider, pressed && { opacity: 0.7 }]}>
+                            <Text style={styles.finishName} numberOfLines={2}>
+                              {g.map((e) => nameOf(e.exerciseId)).join(' + ')}
+                            </Text>
+                            <Text style={styles.finishCount}>
+                              {g.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0)}/{g.reduce((n, e) => n + e.sets.length, 0)}
+                            </Text>
+                            {g.every((e) => e.sets.length > 0 && e.sets.every((x) => x.done)) ? <Icon name="checkmark-circle" size={20} color={logColors.done} /> : <Icon name="ellipse-outline" size={20} color={colors.textMuted} />}
+                          </Pressable>
+                        ))}
+                      </View>
+                      <Pressable onPress={finish} style={({ pressed }) => [styles.bigFinish, pressed && { backgroundColor: logColors.accentPressed }]} accessibilityRole="button" accessibilityLabel="Finish Workout">
+                        <Icon name="flag" size={20} color={colors.text} />
+                        <Text style={styles.bigFinishText}>Finish Workout</Text>
+                      </Pressable>
+                    </>
+                  )}
+                  <Button label="Add Exercise" icon="add" variant={w.exercises.length ? 'secondary' : 'primary'} onPress={() => router.push('/workout/add-exercise')} />
+                  <View style={styles.footerRow}>
+                    <Pressable onPress={() => setSheet('settings')} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
+                      <Text style={styles.tonalText}>Settings</Text>
+                    </Pressable>
+                    <Pressable onPress={confirmDiscard} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
+                      <Text style={[styles.tonalText, { color: logColors.fail }]}>Discard Workout</Text>
+                    </Pressable>
+                  </View>
                 </View>
-              </View>
+              )}
             </ScrollView>
           </View>
           <RestBar />
@@ -331,9 +432,31 @@ const styles = StyleSheet.create({
   navTime: { color: logColors.accent, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
   finish: { backgroundColor: logColors.accent, height: 36, paddingHorizontal: 16, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs, marginRight: spacing.sm },
   finishText: { color: colors.text, fontSize: 15, ...F.bold },
-  progressTrack: { height: 3, backgroundColor: colors.border },
-  progressFill: { height: 3, backgroundColor: logColors.done },
-  scroll: { paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  progressWrap: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: 6, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  segments: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  segHit: { flex: 1, height: 24, justifyContent: 'center', alignItems: 'center' },
+  flagHit: { width: 44, height: 44, marginVertical: -10, alignItems: 'center', justifyContent: 'center' },
+  seg: { alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: logColors.surface2 },
+  pageLabel: { color: colors.textDim, fontSize: 12, ...F.semibold, letterSpacing: 1, textTransform: 'uppercase', fontVariant: ['tabular-nums'] },
+  supersetLabel: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, fontSize: 12, ...F.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  media: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  pager: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  pagerBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 52, borderRadius: 999, borderWidth: 1, borderColor: colors.line },
+  pagerNext: { backgroundColor: colors.text, borderColor: colors.text },
+  pagerText: { color: colors.text, fontSize: 16, ...F.semibold },
+  addLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 48, marginTop: spacing.sm },
+  addLinkText: { color: logColors.accent, fontSize: 15, ...F.semibold },
+  finishPage: { padding: spacing.lg, gap: spacing.md },
+  finishTitle: { color: colors.text, fontSize: 30, lineHeight: 36, ...F.bold, letterSpacing: -0.6, marginTop: spacing.sm },
+  finishStats: { flexDirection: 'row', backgroundColor: logColors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 18 },
+  finishList: { backgroundColor: logColors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 18 },
+  finishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
+  finishDivider: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
+  finishName: { flex: 1, color: colors.text, fontSize: 15, ...F.medium },
+  finishCount: { color: colors.textDim, fontSize: 14, ...F.semibold, fontVariant: ['tabular-nums'] },
+  bigFinish: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 60, borderRadius: 999, backgroundColor: logColors.accent, marginTop: spacing.sm },
+  bigFinishText: { color: colors.text, fontSize: 18, ...F.bold },
+  scroll: { paddingBottom: 140, width: '100%', maxWidth: 640, alignSelf: 'center' },
   stats: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.regular },
   statValue: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },

@@ -146,8 +146,8 @@ function shortName(name?: string) {
 export function StatRow({ items }: { items: { label: string; value: string; color?: string }[] }) {
   const [width, setWidth] = useState(0);
   const GAP = spacing.md;
-  // rough Hanken Grotesk bold advance per char (tabular digits ≈ 0.6em) + small safety margin
-  const need = (fs: number) => Math.max(...items.map((s) => s.value.length)) * fs * 0.6 + 4;
+  // rough Plus Jakarta Sans bold advance per char (tabular digits ≈ 0.64em) + small safety margin
+  const need = (fs: number) => Math.max(...items.map((s) => s.value.length)) * fs * 0.64 + 4;
   const perTile = (cols: number) => (width - GAP * (cols - 1)) / cols;
   let cols = items.length;
   let fontSize = 20;

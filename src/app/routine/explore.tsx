@@ -25,7 +25,7 @@ export default function Explore() {
         <Text style={styles.sub}>Routines from Coach AJ. Start one as-is, or save a copy to My Routines and make it yours.</Text>
         {saved ? <Text style={styles.saved}>Saved “{saved}” to My Routines.</Text> : null}
         {data.templates.map((t) => (
-          <RoutineCard key={t.id} tpl={t} exercises={data.exercises} badge={{ label: t.focus }} onStart={() => router.push(`/workout/new?template=${t.id}`)} onMore={() => setMenuFor(t)} />
+          <RoutineCard key={t.id} tpl={t} exercises={data.exercises} badge={{ label: t.focus }} onOpen={() => router.push(`/workout/overview?template=${t.id}`)} onStart={() => router.push(`/workout/new?template=${t.id}`)} onMore={() => setMenuFor(t)} />
         ))}
       </ScrollView>
       <ActionSheet
