@@ -105,6 +105,7 @@ export const logColors = {
   doneWash: 'rgba(61,220,132,0.14)',
   pr: palette.gold,
   prSoft: 'rgba(245,192,74,0.16)',
+  prLine: 'rgba(245,192,74,0.45)',
   warm: palette.warning, // W
   drop: palette.performance, // D
   fail: RED, // F + destructive

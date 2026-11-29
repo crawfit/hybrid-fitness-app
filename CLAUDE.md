@@ -29,8 +29,8 @@ src/
     workout/log.tsx       live workout log (full screen, no tab bar)
     workout/add-exercise.tsx  exercise picker (multi-add, ?replace=<exerciseKey>, Create custom)
     workout/save.tsx      Save Workout review → saves completed sets only
-    workout/complete.tsx  ?log=<id>&fresh=1 summary, otherwise read-only detail (⋯ Copy / Delete)
-    workout/history.tsx   history cards
+    workout/complete.tsx  ?log=<id>&fresh=1 post-save summary, otherwise detail (⋯ Copy / Delete); both: stat row, PR badges, muscle split, streak chips, full log
+    workout/history.tsx   Strava-style feed grouped by week (WorkoutFeedCard)
     exercise/[id].tsx     per-exercise records, trend and past sessions
     routine/[id].tsx      routine editor (new | own routine id, ?folder=) — Create/Edit Routine
     routine/explore.tsx   Explore: coach library, Save to My Routines
@@ -41,7 +41,8 @@ src/
     coach/assign/[id].tsx Program / Runs / Macros tabs (?tab=program|runs|macros)
   components/             ui.tsx (design-system primitives), charts.tsx (SVG), sheets.tsx (Sheet/ActionSheet/Dialog), ProgressView
     workout/              ExerciseBlock (memoised; live + edit modes), ExerciseSheets (⋯ menu / superset / drag-reorder in ONE sheet),
-                          LiveBars (RestBar, ElapsedText, PRBanner, ResumeBar), RoutineCard, ExerciseThumb, ReadOnly
+                          LiveBars (RestBar, ElapsedText, PRBanner, ResumeBar), RoutineCard, ExerciseThumb, ReadOnly,
+                          WorkoutSummary (WorkoutFeedCard, PRBadges, MuscleBar, StatRow, bestSet/workingSets helpers)
   data/
     types.ts              domain model (backend-agnostic)
     repository.ts         `Repository` interface: the ONLY data contract
