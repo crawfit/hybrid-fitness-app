@@ -9,7 +9,7 @@ import { MuscleBar, PRBadges, StatRow, startTime, workingSets } from '@/componen
 import { ReadOnlyExercise } from '@/components/workout/ReadOnly';
 import type { Exercise, WorkoutLog } from '@/data';
 import { addDays, formatDay, startOfWeek } from '@/lib/dates';
-import { formatElapsed, formatNum } from '@/lib/format';
+import { formatDurationCompact, formatVolume } from '@/lib/format';
 import { prsInLog } from '@/lib/prs';
 import { POINTS, workoutVolume } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
@@ -107,8 +107,8 @@ export default function WorkoutDetail() {
           </View>
           <StatRow
             items={[
-              { label: 'Duration', value: formatElapsed(log.durationSec) },
-              { label: 'Volume', value: `${formatNum(Math.round(workoutVolume(log)))} kg` },
+              { label: 'Duration', value: formatDurationCompact(log.durationSec) },
+              { label: 'Volume', value: formatVolume(workoutVolume(log)) },
               { label: 'Sets', value: String(sets) },
               { label: 'PRs', value: String(prs.length), color: prs.length ? logColors.pr : undefined },
             ]}
