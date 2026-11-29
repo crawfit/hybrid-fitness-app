@@ -54,7 +54,7 @@ export default function WorkoutDetail() {
   const prs = prsInLog(log, history, (id) => meta.get(id)?.kind ?? 'weight_reps');
   // keyed by exercise + set: seeded/imported logs may reuse set ids across exercises
   const prSets = new Set(prs.map((p) => `${p.exerciseId}:${p.setId}`));
-  const sets = log.exercises.reduce((s, e) => s + e.sets.length, 0);
+  const sets = log.exercises.reduce((s, e) => s + e.sets.filter((x) => x.type !== 'warmup').length, 0);
   const statsRow = (
     <View style={styles.stats}>
       <Stat label="Duration" value={formatElapsed(log.durationSec)} />

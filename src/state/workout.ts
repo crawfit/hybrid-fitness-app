@@ -82,7 +82,7 @@ const DEFAULT_PREFS: WorkoutPrefs = { rpe: true, includeWarmups: false, defaultR
 
 // ---------------------------------------------------------------- tiny persisted stores
 
-export function createStore<T>(key: string | null, initial: T) {
+export function createStore<T>(key: string | null, initial: T, migrate?: (v: T) => T) {
   let value = initial;
   let ready = false;
   const listeners = new Set<() => void>();
@@ -93,6 +93,7 @@ export function createStore<T>(key: string | null, initial: T) {
   hydrate
     .then((raw) => {
       if (raw) value = { ...(initial as object), ...JSON.parse(raw) } as T;
+      if (migrate) value = migrate(value);
     })
     .catch(() => {})
     .finally(() => {
@@ -119,7 +120,16 @@ export function createStore<T>(key: string | null, initial: T) {
   };
 }
 
-const workoutStore = createStore<{ w: ActiveWorkout | null }>('hybrid-fitness/active-workout', { w: null });
+/**
+ * v2 key: drops in-progress workouts persisted by earlier builds (e.g. a demo "Lower A" left running).
+ * A workout untouched for more than 24 h is treated as abandoned and not resumed.
+ */
+const ACTIVE_KEY = 'hybrid-fitness/active-workout-v2';
+const STALE_MS = 24 * 60 * 60 * 1000;
+AsyncStorage.removeItem('hybrid-fitness/active-workout').catch(() => {});
+const workoutStore = createStore<{ w: ActiveWorkout | null }>(ACTIVE_KEY, { w: null }, (v) =>
+  v.w && Date.now() - v.w.startedAt > STALE_MS ? { w: null } : v,
+);
 const prefsStore = createStore<WorkoutPrefs>('hybrid-fitness/workout-prefs', DEFAULT_PREFS);
 
 /** The active workout for `userId` (null if none, or it belongs to another demo user). */
