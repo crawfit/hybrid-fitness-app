@@ -211,6 +211,7 @@ export interface MacroTargets {
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 
+/** Legacy seed-catalog food (src/data/mock/catalog.ts); the Food tab uses FoodItem. */
 export interface Food {
   id: string;
   name: string;
@@ -220,9 +221,12 @@ export interface Food {
   proteinG: number;
   carbsG: number;
   fatG: number;
-  source: 'mock' | 'fatsecret' | 'edamam' | 'custom';
+  source: 'mock' | 'custom';
 }
 
+/**
+ * A logged item. kcal / macros are PER UNIT (one `portion`); totals = value × servings.
+ */
 export interface FoodEntry {
   id: string;
   clientId: string;
@@ -234,7 +238,68 @@ export interface FoodEntry {
   proteinG: number;
   carbsG: number;
   fatG: number;
+  fiberG?: number;
   foodId?: string;
+  brand?: string;
+  /** human unit for one serving, e.g. "1 large egg" or "g" */
+  portion?: string;
+  /** grams in one serving (portion) */
+  grams?: number;
+  /** snapshot of the food so the entry can be re-logged / edited without a lookup */
+  food?: FoodItem;
+}
+
+// ---------- Food database (Food tab v2) ----------
+
+export interface Nutrients {
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG?: number;
+}
+
+/** A human serving unit and its weight. Grams are always available as their own unit. */
+export interface FoodPortion {
+  label: string;
+  grams: number;
+}
+
+/**
+ * usda   — bundled common foods (src/data/food/common-foods.json, USDA FoodData Central values)
+ * off    — Open Food Facts branded product
+ * custom — user-created ("My Foods")
+ * quick  — Quick Add (raw calories / macros)
+ */
+export type FoodSource = 'usda' | 'off' | 'custom' | 'quick';
+
+export interface FoodItem {
+  id: string;
+  name: string;
+  brand?: string;
+  source: FoodSource;
+  category?: string;
+  barcode?: string;
+  /** nutrients per 100 g */
+  per100: Nutrients;
+  /** human portions; the first is the default */
+  portions: FoodPortion[];
+  ownerId?: string;
+}
+
+export interface SavedMealItem {
+  food: FoodItem;
+  portion: FoodPortion;
+  qty: number;
+}
+
+/** "My Foods" saved meal: a named group of foods logged together. */
+export interface SavedMeal {
+  id: string;
+  ownerId: string;
+  name: string;
+  items: SavedMealItem[];
+  createdAt: string;
 }
 
 // ---------- Body & check-ins ----------

@@ -35,7 +35,9 @@ src/
     exercise/[id].tsx     per-exercise records, trend and past sessions
     routine/[id].tsx      routine editor (new | own routine id, ?folder=) — Create/Edit Routine
     routine/explore.tsx   Explore: coach library, Save to My Routines
-    run-log.tsx food-add.tsx checkin.tsx progress.tsx timer.tsx
+    (client)/food.tsx     food log day view: 4-up totals bar, meals with subtotals, ⋯ / long-press = copy to Today/Tomorrow, save as meal, delete
+    food-add.tsx          add food (?meal=&date= | ?entry=<id> to edit): Search / Scan / Quick Add / My Foods tabs, FoodDetailSheet, Your Plate tray
+    run-log.tsx checkin.tsx progress.tsx timer.tsx
     notifications.tsx settings.tsx share.tsx
     coach/index.tsx       client list with flags
     coach/client/[id].tsx client detail
@@ -50,9 +52,11 @@ src/
     index.ts              picks the backend from EXPO_PUBLIC_DATA_BACKEND → exports `repo`
     mock/                 MockRepository (in-memory + AsyncStorage), catalog.ts (static), seed.ts (generated history)
     supabase/             client.ts (lazy client, null without keys), supabaseRepository.ts (partial stub)
-    food/                 FoodProvider interface + MockFoodProvider + RemoteFoodProvider stub
+    food/                 common-foods.json (≈350 USDA whole foods, per 100 g + human portions; built by scripts/make-food-db.mjs),
+                          common.ts (bundle search/ranking), openFoodFacts.ts (branded search + barcodes, cached, no key),
+                          nutrition.ts (nutrientsFor, entryFrom, foodFromEntry, macroShort, portionText)
   lib/                    pure logic: dates, format, scoring (points, streaks, flags), prs (PR rules), runs
-  state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks,
+  state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks, plate.ts (Your Plate tray store),
                           workout.ts (active-workout store + prefs, routine-editor draft store, ExerciseOps)
   theme/                  colors, spacing, radius, type scale
 supabase/schema.sql       target tables + RLS
@@ -69,6 +73,7 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - The **live workout** is not in the Repository until saved. `state/workout.ts` holds it (one at a time, persisted under `hybrid-fitness/active-workout-v2` so it survives minimise and reload; a workout started more than 24 h ago is dropped as abandoned). Mutate it only through its helpers (`updateWorkout`, `updateExercise`, `updateSet`, `toggleSetDone`). `toWorkoutLog()` converts **checked sets only** on Save. Check-off rules: auto-fill empty cells from PREVIOUS or else the target; live PR (`lib/prs.ts`; a first-ever log is never a PR, warm-ups never count); rest auto-starts unless rest is Off or the next set is a drop set.
 - Routines: coach templates (`listTemplates`, no ownerId) vs client-built routines (`listRoutines` / `saveRoutine`, ownerId + folderId, exact per-set `setPlan`). `getTemplate(id)` resolves both. Exercise-list editing goes through an `ExerciseOps` (`workoutOps` for the live log, `draftOps` for the routine editor) so ExerciseBlock / ExerciseSheets / the picker (`?target=routine`) serve both.
 - Logging performance: nothing in the log screen ticks. Timers live in leaf components (`ElapsedText`, `RestBar`, `PRBanner`); `ExerciseBlock` is `memo`'d with stable callbacks; text inputs keep local state while focused. Keep it that way or typing will drop keystrokes.
+- **Food**: entries store kcal/macros PER UNIT (`portion` + `grams`) and `servings` = quantity; totals use `sumMacros`. Entries carry a `food` snapshot so they can be edited and re-logged. Search sections, in order: History → Favorites & My Foods → Common (offline bundle) → Branded (Open Food Facts). OFF: search `https://search.openfoodfacts.org/search?q=…&page_size=25` (world.openfoodfacts.org search returns 503), barcode `https://world.openfoodfacts.org/api/v2/product/<code>.json`; 300 ms debounce, AsyncStorage cache, errors degrade to an offline notice (the bundle keeps working). Never add a food API that needs a key in the client. Barcode camera: `components/food/BarcodeCamera.native.tsx` (expo-camera); the web build uses manual barcode entry.
 - Adding a data capability: add it to `types.ts`, then the `Repository` method, then `MockRepository` (and the seed if needed), then a `todo()` stub (or a real query) in `SupabaseRepository`, then the column in `schema.sql`.
 
 ### Conventions

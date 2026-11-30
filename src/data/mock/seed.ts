@@ -3,6 +3,7 @@
  * looks lived-in: ~5 weeks of history and 2 weeks of upcoming assignments.
  */
 import { addDays, today as todayFn, weekday } from '@/lib/dates';
+import { getCommonFood } from '../food/common';
 import type {
   AppNotification,
   AssignedRun,
@@ -12,11 +13,13 @@ import type {
   DailyMetrics,
   Exercise,
   FoodEntry,
+  FoodItem,
   HabitLog,
   MacroTargets,
   Meal,
   RunLog,
   RoutineFolder,
+  SavedMeal,
   SetLog,
   Settings,
   WorkoutLog,
@@ -48,6 +51,9 @@ export interface MockDb {
   runLogs: RunLog[];
   macroTargets: MacroTargets[];
   foodEntries: FoodEntry[];
+  favoriteFoods: { clientId: string; food: FoodItem; addedAt: string }[];
+  customFoods: FoodItem[];
+  savedMeals: SavedMeal[];
   metrics: DailyMetrics[];
   checkIns: CheckIn[];
   notifications: AppNotification[];
@@ -57,7 +63,7 @@ export interface MockDb {
   settings: Settings[];
 }
 
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 /** Mulberry32 — tiny seeded PRNG so demo data is stable per day. */
 function prng(seed: number) {
@@ -116,6 +122,9 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     runLogs: [],
     macroTargets: [],
     foodEntries: [],
+    favoriteFoods: [],
+    customFoods: [],
+    savedMeals: [],
     metrics: [],
     checkIns: [],
     notifications: [],
@@ -322,6 +331,7 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
               carbsG: f.carbsG,
               fatG: f.fatG,
               foodId: f.id,
+              portion: f.servingLabel,
             });
           }
         });
@@ -390,6 +400,32 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
         return { exerciseId, sets };
       }),
     });
+  });
+
+  // --- Jordan's food library: favourites, one custom food, one saved meal
+  const common = (id: string) => getCommonFood(id)!;
+  const favIds = ['usda-chicken-breast-skinless-cooked-roasted', 'usda-oats-rolled-dry', 'usda-greek-yogurt-nonfat-plain', 'usda-banana', 'usda-whey-protein-powder', 'usda-white-rice-cooked'];
+  favIds.forEach((id, i) => db.favoriteFoods.push({ clientId: DEFAULT_CLIENT_ID, food: common(id), addedAt: new Date(Date.now() - i * 3600_000).toISOString() }));
+  const overnightOats: FoodItem = {
+    id: 'custom-jordan-overnight-oats',
+    ownerId: DEFAULT_CLIENT_ID,
+    name: 'Overnight protein oats',
+    source: 'custom',
+    // per 100 g of a 350 g jar: 520 kcal, 42P, 62C, 11F
+    per100: { kcal: 148.6, proteinG: 12, carbsG: 17.7, fatG: 3.1, fiberG: 2.3 },
+    portions: [{ label: '1 jar', grams: 350 }],
+  };
+  db.customFoods.push(overnightOats);
+  db.savedMeals.push({
+    id: 'meal-jordan-shake',
+    ownerId: DEFAULT_CLIENT_ID,
+    name: 'Post-workout shake',
+    createdAt: new Date().toISOString(),
+    items: [
+      { food: common('usda-whey-protein-powder'), portion: { label: '1 scoop', grams: 30 }, qty: 1 },
+      { food: common('usda-banana'), portion: { label: '1 medium', grams: 118 }, qty: 1 },
+      { food: common('usda-milk-2'), portion: { label: '1 cup', grams: 244 }, qty: 1 },
+    ],
   });
 
   db.settings.push({

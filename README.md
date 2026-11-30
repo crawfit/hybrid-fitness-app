@@ -74,7 +74,7 @@ Demo data is generated relative to today: about 5 weeks of history and 2 weeks o
 2. Copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_DATA_BACKEND=supabase`, the project URL and the anon key.
 3. Port the remaining `todo(...)` methods in `src/data/supabase/supabaseRepository.ts`. Screens need no changes.
 
-Food search: implement a Supabase edge function that proxies FatSecret or Edamam (so their keys stay server-side), then set `EXPO_PUBLIC_FOOD_PROVIDER` and `EXPO_PUBLIC_FOOD_SEARCH_URL`.
+Food search needs no keys: common foods are an offline bundle (`src/data/food/common-foods.json`, built by `node scripts/make-food-db.mjs` from USDA FoodData Central values) and branded foods / barcodes come from the public Open Food Facts API.
 
 ## Scripts
 

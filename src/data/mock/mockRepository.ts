@@ -271,6 +271,54 @@ export class MockRepository implements Repository {
     db.foodEntries = db.foodEntries.filter((f) => f.id !== id);
     await this.save();
   }
+  async updateFoodEntry(e: import('../types').FoodEntry) {
+    const db = await this.load();
+    db.foodEntries = db.foodEntries.map((x) => (x.id === e.id ? clone(e) : x));
+    await this.save();
+    return clone(e);
+  }
+  async listFavoriteFoods(clientId: string) {
+    const db = await this.load();
+    return clone(db.favoriteFoods.filter((f) => f.clientId === clientId).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).map((f) => f.food));
+  }
+  async setFavoriteFood(clientId: string, food: import('../types').FoodItem, on: boolean) {
+    const db = await this.load();
+    db.favoriteFoods = db.favoriteFoods.filter((f) => !(f.clientId === clientId && f.food.id === food.id));
+    if (on) db.favoriteFoods.push({ clientId, food: clone(food), addedAt: new Date().toISOString() });
+    await this.save();
+  }
+  async listCustomFoods(clientId: string) {
+    const db = await this.load();
+    return clone(db.customFoods.filter((f) => f.ownerId === clientId));
+  }
+  async saveCustomFood(clientId: string, food: import('../types').FoodItem) {
+    const db = await this.load();
+    const f = { ...clone(food), ownerId: clientId, source: 'custom' as const };
+    db.customFoods = [...db.customFoods.filter((x) => x.id !== f.id), f];
+    await this.save();
+    return clone(f);
+  }
+  async deleteCustomFood(id: string) {
+    const db = await this.load();
+    db.customFoods = db.customFoods.filter((f) => f.id !== id);
+    db.favoriteFoods = db.favoriteFoods.filter((f) => f.food.id !== id);
+    await this.save();
+  }
+  async listSavedMeals(clientId: string) {
+    const db = await this.load();
+    return clone(db.savedMeals.filter((m) => m.ownerId === clientId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  }
+  async saveSavedMeal(m: import('../types').SavedMeal) {
+    const db = await this.load();
+    db.savedMeals = [...db.savedMeals.filter((x) => x.id !== m.id), clone(m)];
+    await this.save();
+    return clone(m);
+  }
+  async deleteSavedMeal(id: string) {
+    const db = await this.load();
+    db.savedMeals = db.savedMeals.filter((m) => m.id !== id);
+    await this.save();
+  }
 
   // ---------------- body ----------------
   async listDailyMetrics(clientId: string, from: ISODate, to: ISODate) {
