@@ -5,14 +5,18 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TotalsBar } from '@/components/food/FoodBits';
 import { MealTile } from '@/components/covers';
 import { ActionSheet, Dialog } from '@/components/sheets';
-import { Icon, IconButton, Loading, Row, Screen } from '@/components/ui';
+import { Icon, IconButton, Loading, Row, Screen, TAB_BAR_SPACE } from '@/components/ui';
 import type { FoodEntry, Meal } from '@/data';
-import { fmtQty, foodFromEntry, macroShort } from '@/data/food';
+import { cleanBrand, fmtQty, foodFromEntry, macroShort } from '@/data/food';
 import { addDays, relativeDay, today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { sumMacros } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
+import { useActiveWorkout } from '@/state/workout';
 import { colors, F, spacing } from '@/theme';
+
+/** Height of the floating workout mini-player (ResumeBar) that sits above the tab bar. */
+const RESUME_BAR_SPACE = 72;
 
 const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -33,6 +37,7 @@ export default function Food() {
   const [menu, setMenu] = useState<Meal | null>(null);
   const [confirm, setConfirm] = useState<Meal | null>(null);
   const [toast, setToast] = useState('');
+  const { workout: active } = useActiveWorkout(uid);
   const { data } = useQuery(async (r) => ({ targets: await r.getMacroTargets(uid), entries: await r.listFoodEntries(uid, date, date) }), [uid, date]);
   if (!data) return <Loading />;
   const totals = { ...sumMacros(data.entries), fiberG: 0 };
@@ -67,6 +72,7 @@ export default function Food() {
     <Screen
       title="Food"
       large
+      contentStyle={active ? { paddingBottom: TAB_BAR_SPACE + RESUME_BAR_SPACE } : undefined}
       kicker={label === 'Today' ? 'Food log · Today' : `Food log · ${label}`}
       right={
         <Row gap={0}>
@@ -160,7 +166,7 @@ function EntryRow({ e, onPress }: { e: FoodEntry; onPress: () => void }) {
           {e.name}
         </Text>
         <Text style={styles.itemMeta} numberOfLines={1}>
-          {[e.brand, amount].filter(Boolean).join(' · ')}
+          {[cleanBrand(e.brand), amount].filter(Boolean).join(' · ')}
         </Text>
         <Text style={styles.itemMacros}>
           {Math.round(e.proteinG * e.servings)}P · {Math.round(e.fatG * e.servings)}F · {Math.round(e.carbsG * e.servings)}C

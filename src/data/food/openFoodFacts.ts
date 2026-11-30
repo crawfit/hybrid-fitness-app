@@ -73,6 +73,19 @@ const num = (v: unknown): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+/**
+ * Display brand from OFF's `brands`: first brand only, without the "xx:" language prefix
+ * that tag-style values carry ("xx:nguyen-s" → "Nguyen S", "Vinamilk, Foo" → "Vinamilk").
+ */
+export function cleanBrand(raw?: string | string[] | null): string | undefined {
+  const first = (Array.isArray(raw) ? raw[0] : String(raw ?? '').split(',')[0])?.trim();
+  if (!first || /^[a-z]{2,3}:$/i.test(first)) return undefined;
+  const m = first.match(/^[a-z]{2,3}:(.+)$/i);
+  if (!m) return first;
+  const words = m[1].replace(/[-_]+/g, ' ').trim();
+  return words ? words.replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : undefined;
+}
+
 /** Maps an OFF product to a FoodItem (null when it has no usable nutrition). */
 export function mapProduct(p: any): FoodItem | null {
   if (!p) return null;
@@ -84,8 +97,7 @@ export function mapProduct(p: any): FoodItem | null {
   if (!Number.isFinite(kcal) && protein == null && carbs == null && fat == null) return null;
   const name = String(p.product_name || p.product_name_en || p.generic_name || '').trim();
   if (!name) return null;
-  const brands = Array.isArray(p.brands) ? p.brands.join(', ') : String(p.brands ?? '');
-  const brand = brands.split(',')[0]?.trim() || undefined;
+  const brand = cleanBrand(p.brands);
   const portions: FoodPortion[] = [];
   const sq = num(p.serving_quantity);
   if (sq && sq > 0) portions.push({ label: p.serving_size ? `1 serving (${String(p.serving_size).trim()})` : '1 serving', grams: sq });

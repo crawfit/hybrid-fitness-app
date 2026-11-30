@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import { BarcodeCamera, CAMERA_SCANNING } from '@/components/food/BarcodeCamera'
 import { FoodDetailSheet } from '@/components/food/FoodDetailSheet';
 import { FoodRow, SectionLabel } from '@/components/food/FoodBits';
 import { MealPicker, PlateSheet } from '@/components/food/PlateSheet';
-import { Sheet } from '@/components/sheets';
+import { Dialog, Sheet } from '@/components/sheets';
 import { Button, Field, Icon, Loading, Row, Segmented } from '@/components/ui';
 import type { FoodEntry, FoodItem, FoodPortion, Meal } from '@/data';
 import {
@@ -30,6 +30,7 @@ import { addToPlate, clearPlate, usePlate } from '@/state/plate';
 import { colors, F, radius, spacing } from '@/theme';
 
 type Tab = 'search' | 'scan' | 'quick' | 'mine';
+const MEAL_LABEL: Record<Meal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
 type Detail = { food: FoodItem; initial?: { portion: FoodPortion; qty: number }; entry?: FoodEntry };
 
 /**
@@ -39,6 +40,8 @@ type Detail = { food: FoodItem; initial?: { portion: FoodPortion; qty: number };
  *  Quick Add — calories and/or P/C/F with a name
  *  My Foods — custom foods + saved meals
  * Everything lands on "Your Plate" first, then one "Log foods" writes it to the chosen meal.
+ * The plate tray stays pinned with a direct Log button; leaving with an unlogged plate asks
+ * to log or discard it, so nothing lingers silently (and nothing gets added twice).
  * /food-add?meal=&date=   ·   /food-add?entry=<id>  (edit a logged entry)
  */
 export default function FoodAdd() {
@@ -54,6 +57,13 @@ export default function FoodAdd() {
   const [saveMealOpen, setSaveMealOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState<{ barcode?: string; name?: string } | null>(null);
   const plate = usePlate();
+  const [leaveAsk, setLeaveAsk] = useState<{ repeat: () => void } | null>(null);
+  // Back / close with an unlogged plate → ask to log or discard it
+  const allowLeave = usePreventRemove(plate.length > 0, ({ repeat }) => setLeaveAsk({ repeat }));
+  const leave = () => {
+    allowLeave();
+    router.back();
+  };
 
   const { data } = useQuery(
     async (r) => {
@@ -107,7 +117,7 @@ export default function FoodAdd() {
 
   const quickAdd = (food: FoodItem, portion: FoodPortion = food.portions[0] ?? { label: '100 g', grams: 100 }, qty = 1) => {
     addToPlate(food, portion, qty);
-    flash(`Added ${food.name}`);
+    flash(`Added to plate · ${food.name}`);
   };
 
   const logPlate = async () => {
@@ -117,7 +127,8 @@ export default function FoodAdd() {
     });
     clearPlate();
     setPlateOpen(false);
-    router.back();
+    setLeaveAsk(null);
+    leave();
   };
 
   const toggleFavorite = (food: FoodItem) => mutate((r) => r.setFavoriteFood(uid, food, !favIds.has(food.id)));
@@ -188,21 +199,51 @@ export default function FoodAdd() {
 
       {plate.length ? (
         <View style={[styles.tray, { paddingBottom: insets.bottom + spacing.md }]}>
-          <Pressable onPress={() => setPlateOpen(true)} style={({ pressed }) => [styles.trayBtn, pressed && { opacity: 0.9 }]} accessibilityRole="button" accessibilityLabel={`Your Plate, ${plate.length} items`}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{plate.length}</Text>
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.trayTitle}>Your Plate</Text>
-              <Text style={styles.traySub} numberOfLines={1}>
-                {Math.round(plateTotals.kcal)} Cal · {Math.round(plateTotals.proteinG)}P · {Math.round(plateTotals.fatG)}F · {Math.round(plateTotals.carbsG)}C
-              </Text>
-            </View>
-            <Text style={styles.trayCta}>Review</Text>
-            <Icon name="chevron-up" size={18} color={colors.text} />
-          </Pressable>
+          <View style={styles.trayBtn}>
+            <Pressable onPress={() => setPlateOpen(true)} style={({ pressed }) => [styles.trayMain, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Your Plate, ${plate.length} items`}>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{plate.length}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Row gap={4}>
+                  <Text style={styles.trayTitle}>Your Plate</Text>
+                  <Icon name="chevron-up" size={14} color={colors.textDim} />
+                </Row>
+                <Text style={styles.traySub} numberOfLines={1}>
+                  {Math.round(plateTotals.kcal)} Cal · {Math.round(plateTotals.proteinG)}P · {Math.round(plateTotals.fatG)}F · {Math.round(plateTotals.carbsG)}C
+                </Text>
+              </View>
+            </Pressable>
+            <Pressable onPress={logPlate} style={({ pressed }) => [styles.logBtn, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={`Log ${plate.length} foods to ${MEAL_LABEL[meal]}`}>
+              <Icon name="checkmark" size={18} color={colors.text} />
+              <Text style={styles.logText}>Log</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
+
+      <Dialog
+        visible={!!leaveAsk}
+        onClose={() => setLeaveAsk(null)}
+        title={`Log ${plate.length} food${plate.length === 1 ? '' : 's'} to ${MEAL_LABEL[meal]}?`}
+        message="Your plate hasn’t been logged yet."
+        buttons={[
+          { label: `Log to ${MEAL_LABEL[meal]}`, style: 'primary', onPress: logPlate },
+          {
+            label: 'Discard plate',
+            style: 'destructive',
+            onPress: () => {
+              const repeat = leaveAsk?.repeat;
+              clearPlate();
+              allowLeave();
+              setLeaveAsk(null);
+              if (repeat) repeat();
+              else router.back();
+            },
+          },
+          { label: 'Keep adding', style: 'cancel' },
+        ]}
+      />
 
       <FoodDetailSheet
         food={detail?.food ?? null}
@@ -213,14 +254,14 @@ export default function FoodAdd() {
         onClose={() => {
           const wasEdit = !!detail?.entry;
           setDetail(null);
-          if (wasEdit) router.back();
+          if (wasEdit) leave();
         }}
         onDelete={
           detail?.entry
             ? async () => {
                 await mutate((r) => r.removeFoodEntry(detail.entry!.id));
                 setDetail(null);
-                router.back();
+                leave();
               }
             : undefined
         }
@@ -230,12 +271,12 @@ export default function FoodAdd() {
             const e = detail.entry;
             await mutate((r) => r.updateFoodEntry(entryFrom({ id: e.id, clientId: e.clientId, date: e.date, meal }, detail.food, portion, qty)));
             setDetail(null);
-            router.back();
+            leave();
             return;
           }
           addToPlate(detail.food, portion, qty);
           setDetail(null);
-          flash(`Added ${detail.food.name}`);
+          flash(`Added to plate · ${detail.food.name}`);
         }}
       />
 
@@ -685,12 +726,14 @@ const styles = StyleSheet.create({
   trash: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
   tray: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.md, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.cardBorder },
-  trayBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: 60, borderRadius: 18, paddingHorizontal: spacing.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  trayBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 64, borderRadius: 18, paddingLeft: spacing.md, paddingRight: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.red, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  trayMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: 62 },
+  logBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: 18, borderRadius: 999, backgroundColor: colors.red },
+  logText: { color: colors.text, fontSize: 15, ...F.bold },
   badge: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 6, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: colors.text, fontSize: 14, ...F.bold, fontVariant: ['tabular-nums'] },
   trayTitle: { color: colors.text, fontSize: 15, ...F.bold },
   traySub: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  trayCta: { color: colors.text, fontSize: 15, ...F.semibold },
   toast: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '90%', paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.cardBorder },
   toastText: { color: colors.text, fontSize: 14, ...F.semibold },
 });

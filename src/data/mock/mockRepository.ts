@@ -25,6 +25,25 @@ const inRange = (d: ISODate, from: ISODate, to: ISODate) => d >= from && d <= to
  * State lives in memory and is persisted to AsyncStorage (localStorage on web).
  * Returned objects are deep copies so callers can't mutate the store.
  */
+/**
+ * Seed v5 could pick the same food twice for one meal (e.g. two "Lean beef mince 5%" at lunch).
+ * Drops the repeat from stored demo data without reseeding; only seeded ids
+ * (fe-<client>-<date>-<meal>-<n>) are touched, never entries the user logged or copied.
+ */
+function dedupeSeededFood(db: MockDb): boolean {
+  const seeded = /^fe-.+-\d{4}-\d{2}-\d{2}-(breakfast|lunch|dinner|snacks)-\d+$/;
+  const seen = new Set<string>();
+  const before = db.foodEntries.length;
+  db.foodEntries = db.foodEntries.filter((e) => {
+    if (!seeded.test(e.id)) return true;
+    const key = `${e.clientId}|${e.date}|${e.meal}|${e.foodId ?? e.name}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return db.foodEntries.length !== before;
+}
+
 export class MockRepository implements Repository {
   private db: MockDb | null = null;
   private loading: Promise<MockDb> | null = null;
@@ -39,7 +58,11 @@ export class MockRepository implements Repository {
             const parsed = JSON.parse(raw) as MockDb;
             // Re-seed when the schema changes or the data is >3 days stale, keeping the session.
             const stale = parsed.seededOn < addDays(today(), -3);
-            if (parsed.version === DB_VERSION && !stale) return (this.db = parsed);
+            if (parsed.version === DB_VERSION && !stale) {
+              this.db = parsed;
+              if (dedupeSeededFood(parsed)) await this.save();
+              return parsed;
+            }
             const fresh = buildSeed();
             fresh.session = parsed.session ?? null;
             return (this.db = fresh);
