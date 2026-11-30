@@ -141,7 +141,36 @@ create table public.food_entries (
   protein_g numeric not null,
   carbs_g numeric not null,
   fat_g numeric not null,
-  food_id text
+  fiber_g numeric,
+  food_id text,
+  brand text,
+  portion text,
+  grams numeric,
+  food jsonb
+);
+
+-- Food tab v2: favourites (food snapshot), custom foods and saved meals
+create table public.favorite_foods (
+  client_id uuid references public.profiles on delete cascade,
+  food_id text not null,
+  food jsonb not null,
+  added_at timestamptz not null default now(),
+  primary key (client_id, food_id)
+);
+
+create table public.custom_foods (
+  id text primary key,
+  client_id uuid references public.profiles on delete cascade,
+  food jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+create table public.saved_meals (
+  id text primary key,
+  client_id uuid references public.profiles on delete cascade,
+  name text not null,
+  items jsonb not null,
+  created_at timestamptz not null default now()
 );
 
 create table public.daily_metrics (
@@ -195,7 +224,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['challenges','habit_logs','assigned_workouts','workout_logs','assigned_runs',
-                           'run_logs','macro_targets','food_entries','daily_metrics','check_ins'] loop
+                           'run_logs','macro_targets','food_entries','favorite_foods','custom_foods','saved_meals','daily_metrics','check_ins'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format($p$create policy "%1$s_owner_or_coach" on public.%1$I
       for all using (client_id = auth.uid() or public.is_my_client(client_id))

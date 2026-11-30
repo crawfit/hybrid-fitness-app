@@ -34,7 +34,7 @@ const config: ExpoConfig = {
     themeColor: '#000000',
     backgroundColor: '#000000',
   },
-  plugins: ['expo-router'],
+  plugins: ['expo-router', ['expo-camera', { cameraPermission: 'Hybrid Fitness uses the camera to scan food barcodes.', recordAudioAndroid: false }]],
   experiments: {
     typedRoutes: false,
     baseUrl: baseUrl || undefined,

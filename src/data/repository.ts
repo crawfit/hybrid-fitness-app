@@ -8,6 +8,7 @@ import type {
   DailyMetrics,
   Exercise,
   FoodEntry,
+  FoodItem,
   Habit,
   HabitLog,
   ISODate,
@@ -17,6 +18,7 @@ import type {
   Program,
   RoutineFolder,
   RunLog,
+  SavedMeal,
   Session,
   Settings,
   User,
@@ -87,6 +89,16 @@ export interface Repository {
   listFoodEntries(clientId: string, from: ISODate, to: ISODate): Promise<FoodEntry[]>;
   addFoodEntry(entry: FoodEntry): Promise<FoodEntry>;
   removeFoodEntry(id: string): Promise<void>;
+  updateFoodEntry(entry: FoodEntry): Promise<FoodEntry>;
+  /** favourites store a food snapshot so branded (OFF) foods work offline */
+  listFavoriteFoods(clientId: string): Promise<FoodItem[]>;
+  setFavoriteFood(clientId: string, food: FoodItem, on: boolean): Promise<void>;
+  listCustomFoods(clientId: string): Promise<FoodItem[]>;
+  saveCustomFood(clientId: string, food: FoodItem): Promise<FoodItem>;
+  deleteCustomFood(id: string): Promise<void>;
+  listSavedMeals(clientId: string): Promise<SavedMeal[]>;
+  saveSavedMeal(meal: SavedMeal): Promise<SavedMeal>;
+  deleteSavedMeal(id: string): Promise<void>;
 
   // body & check-ins
   listDailyMetrics(clientId: string, from: ISODate, to: ISODate): Promise<DailyMetrics[]>;

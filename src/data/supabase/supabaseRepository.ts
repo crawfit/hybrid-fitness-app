@@ -198,6 +198,15 @@ export class SupabaseRepository implements Repository {
   async removeFoodEntry(id: string) {
     must(await this.sb.from('food_entries').delete().eq('id', id));
   }
+  updateFoodEntry = todo('updateFoodEntry');
+  listFavoriteFoods = todo('listFavoriteFoods'); // table favorite_foods (client_id, food_id, food jsonb)
+  setFavoriteFood = todo('setFavoriteFood');
+  listCustomFoods = todo('listCustomFoods'); // table custom_foods
+  saveCustomFood = todo('saveCustomFood');
+  deleteCustomFood = todo('deleteCustomFood');
+  listSavedMeals = todo('listSavedMeals'); // table saved_meals (items jsonb)
+  saveSavedMeal = todo('saveSavedMeal');
+  deleteSavedMeal = todo('deleteSavedMeal');
 
   // ---- body
   listDailyMetrics = todo('listDailyMetrics');
