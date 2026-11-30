@@ -94,7 +94,7 @@ export default function Food() {
         return (
           <View key={m.id} style={styles.group}>
             <Pressable onLongPress={() => items.length && setMenu(m.id)} delayLongPress={350} style={styles.mealHead} accessibilityHint="Long-press for meal options">
-              <MealTile meal={m.id} size={44} />
+              <MealTile meal={m.id} size={20} />
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text style={styles.mealName}>{m.label}</Text>
                 <Text style={styles.mealMacros}>{items.length ? macroShort({ ...mt, fiberG: 0 }) : 'Nothing logged'}</Text>
@@ -109,7 +109,7 @@ export default function Food() {
               <EntryRow key={e.id} e={e} onPress={() => router.push(`/food-add?entry=${e.id}`)} />
             ))}
             <Pressable onPress={() => router.push(`/food-add?meal=${m.id}&date=${date}`)} style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]} accessibilityRole="button" accessibilityLabel={`Add food to ${m.label}`}>
-              <Icon name="add-circle" size={20} color={colors.red} />
+              <Icon name="add" size={20} color={colors.textDim} />
               <Text style={styles.addText}>Add food</Text>
             </Pressable>
           </View>
@@ -178,18 +178,18 @@ function EntryRow({ e, onPress }: { e: FoodEntry; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 16 },
+  group: { backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 16 },
   mealHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
-  mealName: { color: colors.text, fontSize: 18, ...F.semibold },
+  mealName: { color: colors.text, fontSize: 17, ...F.semibold },
   mealMacros: { color: colors.textDim, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  itemName: { color: colors.text, fontSize: 15, ...F.medium },
+  itemName: { color: colors.text, fontSize: 16, ...F.medium },
   itemMeta: { color: colors.textDim, fontSize: 13, ...F.regular },
   itemMacros: { color: colors.textMuted, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  itemKcal: { color: colors.text, fontSize: 16, ...F.bold, fontVariant: ['tabular-nums'] },
+  itemKcal: { color: colors.text, fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'] },
   add: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  addText: { color: colors.text, fontSize: 15, ...F.semibold },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.cardBorder },
-  toastText: { color: colors.text, fontSize: 14, ...F.semibold },
+  addText: { color: colors.text, fontSize: 16, ...F.semibold },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: colors.fill },
+  toastText: { color: colors.text, fontSize: 13, ...F.semibold },
 });

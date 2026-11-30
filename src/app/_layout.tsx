@@ -11,7 +11,7 @@ import { colors, F, FONT_FILES } from '@/theme';
 
 const theme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.text, text: colors.text, border: colors.hairline, notification: colors.red },
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.text, text: colors.text, border: colors.hairline, notification: colors.text },
 };
 
 /** Strava-style circular outline back button for pushed screens. */
@@ -25,7 +25,7 @@ function BackButton() {
 }
 
 export default function RootLayout() {
-  // Plus Jakarta Sans (bundled); render nothing (black) until it is ready so text never flashes in a fallback face.
+  // DM Sans (bundled); render nothing until it is ready so text never flashes in a fallback face.
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
@@ -38,7 +38,7 @@ export default function RootLayout() {
               screenOptions={{
                 headerStyle: { backgroundColor: colors.bg },
                 headerTintColor: colors.text,
-                headerTitleStyle: { color: colors.text, ...F.bold, fontSize: 17 },
+                headerTitleStyle: { color: colors.text, ...F.semibold, fontSize: 17 },
                 headerTitleAlign: 'center',
                 headerShadowVisible: false,
                 headerBackVisible: false,

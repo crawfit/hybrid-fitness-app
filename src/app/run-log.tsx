@@ -76,7 +76,7 @@ export default function RunLogScreen() {
         </Card>
       </Row>
       <Field label="Notes" value={notes} onChangeText={setNotes} placeholder="How did it feel?" multiline style={{ minHeight: 80, textAlignVertical: 'top' }} />
-      {err ? <Txt v="small" color={colors.red}>{err}</Txt> : null}
+      {err ? <Txt v="small" color={colors.amber}>{err}</Txt> : null}
       <Button label="Save run" onPress={save} />
       <Txt v="caption" style={{ textAlign: 'center' }}>Strava / Apple Health / Garmin sync is on the roadmap.</Txt>
     </Screen>

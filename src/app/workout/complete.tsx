@@ -77,9 +77,7 @@ export default function WorkoutDetail() {
       <ScrollView contentContainerStyle={styles.content}>
         {isFresh ? (
           <View style={styles.hero}>
-            <View style={[styles.heroIcon, prs.length ? { borderColor: logColors.prLine, backgroundColor: logColors.prSoft } : null]}>
-              <Icon name={prs.length ? 'trophy' : 'checkmark'} size={30} color={prs.length ? logColors.pr : logColors.done} />
-            </View>
+            <Icon name={prs.length ? 'trophy' : 'checkmark-circle'} size={32} color={prs.length ? logColors.pr : logColors.done} />
             <Text style={styles.kicker}>{prs.length ? `Workout complete · ${prs.length} new PR${prs.length > 1 ? 's' : ''}` : 'Workout complete'}</Text>
           </View>
         ) : null}
@@ -87,25 +85,9 @@ export default function WorkoutDetail() {
         <View style={styles.card}>
           <View style={{ gap: 4 }}>
             <Text style={styles.date}>
-              {formatDay(log.date)} at {startTime(log)}
+              {formatDay(log.date)} at {startTime(log)} · {ordinal(weekCount)} workout this week{weekStreak > 1 ? ` · ${weekStreak} weeks in a row` : ''}
             </Text>
             <Text style={styles.h1}>{log.name}</Text>
-          </View>
-          <View style={styles.chips}>
-            <View style={[styles.chip, { borderColor: colors.red }]}>
-              <Icon name="flame" size={14} color={colors.red} />
-              <Text style={styles.chipText}>{weekStreak > 1 ? `${weekStreak}-week streak` : 'Streak started'}</Text>
-            </View>
-            <View style={styles.chip}>
-              <Icon name="calendar-outline" size={14} color={colors.textDim} />
-              <Text style={styles.chipText}>{ordinal(weekCount)} workout this week</Text>
-            </View>
-            {isFresh ? (
-              <View style={[styles.chip, { borderColor: palette.effort }]}>
-                <Icon name="add-circle-outline" size={14} color={palette.effort} />
-                <Text style={styles.chipText}>{POINTS.workout} points</Text>
-              </View>
-            ) : null}
           </View>
           <StatRow
             items={[
@@ -219,15 +201,11 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg },
-  heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
-  kicker: { color: colors.textDim, fontSize: 14, ...F.medium },
-  card: { backgroundColor: logColors.surface, borderRadius: 18, padding: spacing.lg, gap: spacing.md },
+  kicker: { color: colors.textDim, fontSize: 13, ...F.medium },
+  card: { backgroundColor: logColors.surface, borderRadius: 16, padding: spacing.lg, gap: spacing.md },
   date: { color: colors.textDim, fontSize: 13, ...F.medium },
-  h1: { color: colors.text, fontSize: 28, lineHeight: 33, ...F.extrabold },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingVertical: 5 },
-  chipText: { color: colors.text, fontSize: 12, ...F.semibold },
-  notes: { color: colors.text, fontSize: 15, lineHeight: 21, ...F.regular },
-  sectionTitle: { color: colors.text, fontSize: 17, ...F.bold },
+  h1: { color: colors.text, fontSize: 28, lineHeight: 33, ...F.semibold },
+  notes: { color: colors.text, fontSize: 16, lineHeight: 21, ...F.regular },
+  sectionTitle: { color: colors.text, fontSize: 17, ...F.semibold },
   sep: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
 });

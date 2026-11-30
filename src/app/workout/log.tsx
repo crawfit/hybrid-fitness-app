@@ -225,12 +225,12 @@ export default function WorkoutLog() {
               const allDone = g.every((e) => e.sets.length > 0 && e.sets.every((x) => x.done));
               return (
                 <Pressable key={g[0].key} onPress={() => go(i)} style={styles.segHit} accessibilityLabel={`Go to exercise ${i + 1}`}>
-                  <View style={[styles.seg, allDone && { backgroundColor: logColors.done }, i === current && { backgroundColor: logColors.accent }]} />
+                  <View style={[styles.seg, allDone && { backgroundColor: logColors.done }, i === current && { backgroundColor: logColors.current }]} />
                 </Pressable>
               );
             })}
             <Pressable onPress={() => go(finishPage)} style={styles.flagHit} accessibilityLabel="Finish page">
-              <Icon name="flag" size={14} color={current === finishPage ? logColors.accent : colors.textMuted} />
+              <Icon name="flag" size={14} color={current === finishPage ? logColors.current : colors.textMuted} />
             </Pressable>
           </View>
           <Text style={styles.pageLabel}>
@@ -245,7 +245,7 @@ export default function WorkoutLog() {
               {current < finishPage ? (
                 <>
                   {group.length > 1 ? (
-                    <Text style={[styles.supersetLabel, { color: supersetColors.get(group[0].supersetId ?? '') ?? logColors.accent }]}>Superset · {group.length} exercises</Text>
+                    <Text style={[styles.supersetLabel, { color: supersetColors.get(group[0].supersetId ?? '') ?? colors.textDim }]}>Superset · {group.length} exercises</Text>
                   ) : null}
                   {group.map((ex) => {
                     const m = meta.get(ex.exerciseId);
@@ -280,7 +280,7 @@ export default function WorkoutLog() {
                     </Pressable>
                   </View>
                   <Pressable onPress={() => router.push('/workout/add-exercise')} style={styles.addLink}>
-                    <Icon name="add" size={18} color={logColors.accent} />
+                    <Icon name="add" size={18} color={colors.text} />
                     <Text style={styles.addLinkText}>Add Exercise</Text>
                   </Pressable>
                 </>
@@ -298,7 +298,7 @@ export default function WorkoutLog() {
                       <View style={styles.finishStats}>
                         <View style={{ flex: 1, gap: 2 }}>
                           <Text style={styles.statLabel}>Duration</Text>
-                          <ElapsedText w={w} style={[styles.statValue, { color: logColors.accent }]} />
+                          <ElapsedText w={w} style={styles.statValue} />
                         </View>
                         <Stat label="Volume" value={formatVolume(stats.volume)} />
                         <Stat label="Sets" value={`${stats.done}/${stats.total}`} />
@@ -429,48 +429,48 @@ const styles = StyleSheet.create({
   navBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   navTitleWrap: { flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
   navTitle: { color: colors.text, fontSize: 16, ...F.semibold },
-  navTime: { color: logColors.accent, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
-  finish: { backgroundColor: logColors.accent, height: 36, paddingHorizontal: 16, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs, marginRight: spacing.sm },
-  finishText: { color: colors.text, fontSize: 15, ...F.bold },
+  navTime: { color: colors.textDim, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
+  finish: { backgroundColor: colors.fill, height: 36, paddingHorizontal: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs, marginRight: spacing.sm },
+  finishText: { color: colors.text, fontSize: 16, ...F.semibold },
   progressWrap: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: 6, width: '100%', maxWidth: 640, alignSelf: 'center' },
   segments: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   segHit: { flex: 1, height: 24, justifyContent: 'center', alignItems: 'center' },
   flagHit: { width: 44, height: 44, marginVertical: -10, alignItems: 'center', justifyContent: 'center' },
   seg: { alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: logColors.surface2 },
-  pageLabel: { color: colors.textDim, fontSize: 12, ...F.semibold, letterSpacing: 1, textTransform: 'uppercase', fontVariant: ['tabular-nums'] },
-  supersetLabel: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, fontSize: 12, ...F.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  pageLabel: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
+  supersetLabel: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, fontSize: 12, ...F.semibold },
   media: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   pager: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   pagerBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 52, borderRadius: 999, borderWidth: 1, borderColor: colors.line },
   pagerNext: { backgroundColor: colors.text, borderColor: colors.text },
   pagerText: { color: colors.text, fontSize: 16, ...F.semibold },
   addLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 48, marginTop: spacing.sm },
-  addLinkText: { color: logColors.accent, fontSize: 15, ...F.semibold },
+  addLinkText: { color: colors.text, fontSize: 16, ...F.semibold },
   finishPage: { padding: spacing.lg, gap: spacing.md },
-  finishTitle: { color: colors.text, fontSize: 30, lineHeight: 36, ...F.bold, letterSpacing: -0.6, marginTop: spacing.sm },
-  finishStats: { flexDirection: 'row', backgroundColor: logColors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 18 },
-  finishList: { backgroundColor: logColors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 18 },
+  finishTitle: { color: colors.text, fontSize: 28, lineHeight: 36, ...F.semibold, marginTop: spacing.sm },
+  finishStats: { flexDirection: 'row', backgroundColor: logColors.surface, borderRadius: 16, padding: 18 },
+  finishList: { backgroundColor: logColors.surface, borderRadius: 16, paddingHorizontal: 18 },
   finishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
   finishDivider: { borderTopWidth: hairline, borderTopColor: logColors.hairline },
-  finishName: { flex: 1, color: colors.text, fontSize: 15, ...F.medium },
-  finishCount: { color: colors.textDim, fontSize: 14, ...F.semibold, fontVariant: ['tabular-nums'] },
+  finishName: { flex: 1, color: colors.text, fontSize: 16, ...F.medium },
+  finishCount: { color: colors.textDim, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
   bigFinish: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 60, borderRadius: 999, backgroundColor: logColors.accent, marginTop: spacing.sm },
-  bigFinishText: { color: colors.text, fontSize: 18, ...F.bold },
+  bigFinishText: { color: colors.text, fontSize: 17, ...F.semibold },
   scroll: { paddingBottom: 140, width: '100%', maxWidth: 640, alignSelf: 'center' },
   stats: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.regular },
-  statValue: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
+  statValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   blockSep: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline, paddingBottom: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.sm, paddingTop: 56, paddingBottom: spacing.xl },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
-  emptyTitle: { color: colors.text, fontSize: 20, ...F.bold, marginTop: spacing.sm },
-  emptyBody: { color: colors.textDim, fontSize: 15, ...F.regular },
+  emptyTitle: { color: colors.text, fontSize: 17, ...F.semibold, marginTop: spacing.sm },
+  emptyBody: { color: colors.textDim, fontSize: 16, ...F.regular },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.md },
   footerRow: { flexDirection: 'row', gap: spacing.md },
   tonal: { flex: 1, height: 44, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
-  tonalText: { color: colors.text, fontSize: 15, ...F.semibold },
-  sheetHint: { color: colors.textDim, fontSize: 14, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
-  timerBig: { color: logColors.accent, fontSize: 40, ...F.bold, textAlign: 'center', fontVariant: ['tabular-nums'], marginVertical: spacing.md },
-  settingsGroup: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  tonalText: { color: colors.text, fontSize: 16, ...F.semibold },
+  sheetHint: { color: colors.textDim, fontSize: 13, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
+  timerBig: { color: colors.text, fontSize: 34, ...F.semibold, textAlign: 'center', fontVariant: ['tabular-nums'], marginVertical: spacing.md },
+  settingsGroup: { backgroundColor: logColors.surface2, borderRadius: radius.md, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
   settingsLabel: { color: colors.textDim, fontSize: 13, ...F.regular, marginTop: spacing.md, marginBottom: spacing.sm },
 });

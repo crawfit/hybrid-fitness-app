@@ -112,7 +112,7 @@ function planLabel(e: TemplateExercise, kind?: Exercise['kind']) {
 function Stat({ icon, value, label }: { icon: React.ComponentProps<typeof Icon>['name']; value: string; label: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-      <Icon name={icon} size={18} color={colors.red} />
+      <Icon name={icon} size={18} color={colors.textDim} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
@@ -124,19 +124,19 @@ const styles = StyleSheet.create({
   headerBar: { paddingHorizontal: spacing.lg, flexDirection: 'row' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },
   headerText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 4 },
-  kicker: { color: colors.onPhotoDim, fontSize: 12, ...F.semibold, letterSpacing: 1.3, textTransform: 'uppercase' },
-  title: { color: colors.text, fontSize: 30, lineHeight: 36, ...F.bold, letterSpacing: -0.6 },
-  focus: { color: colors.onPhoto, fontSize: 15, ...F.medium },
+  kicker: { color: colors.onPhotoDim, fontSize: 12, ...F.semibold },
+  title: { color: colors.text, fontSize: 28, lineHeight: 36, ...F.semibold },
+  focus: { color: colors.onPhoto, fontSize: 16, ...F.medium },
   body: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  stats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingVertical: 16 },
+  stats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 16, paddingVertical: 16 },
   vr: { width: 1, alignSelf: 'stretch', backgroundColor: colors.cardBorder },
-  statValue: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
+  statValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.medium },
-  section: { color: colors.text, fontSize: 20, ...F.semibold, marginTop: spacing.sm },
-  list: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 16 },
+  section: { color: colors.text, fontSize: 17, ...F.semibold, marginTop: spacing.sm },
+  list: { backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  superset: { color: logColors.superset[0], fontSize: 11, ...F.bold, letterSpacing: 1, textTransform: 'uppercase' },
+  superset: { color: logColors.superset[0], fontSize: 12, ...F.semibold },
   exName: { color: colors.text, fontSize: 16, ...F.semibold },
   exMeta: { color: colors.textDim, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.md, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.cardBorder },

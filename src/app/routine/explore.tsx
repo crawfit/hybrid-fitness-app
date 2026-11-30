@@ -51,6 +51,6 @@ export default function Explore() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  sub: { color: colors.textDim, fontSize: 15, lineHeight: 21, ...F.regular },
-  saved: { color: logColors.done, fontSize: 14, ...F.regular },
+  sub: { color: colors.textDim, fontSize: 16, lineHeight: 21, ...F.regular },
+  saved: { color: logColors.done, fontSize: 13, ...F.regular },
 });

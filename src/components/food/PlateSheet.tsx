@@ -23,7 +23,7 @@ export function MealPicker({ value, onChange }: { value: Meal; onChange: (m: Mea
         const on = m.value === value;
         return (
           <Pressable key={m.value} onPress={() => onChange(m.value)} style={[styles.mealChip, on && styles.mealChipOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-            <Text style={[styles.mealText, on && { color: colors.red }]} numberOfLines={1}>
+            <Text style={[styles.mealText, on && { color: colors.selected }]} numberOfLines={1}>
               {m.label}
             </Text>
           </Pressable>
@@ -135,20 +135,20 @@ export function PlateSheet({
 const styles = StyleSheet.create({
   meals: { flexDirection: 'row', gap: 6 },
   mealChip: { flex: 1, minWidth: 0, height: 40, borderRadius: 999, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  mealChipOn: { borderColor: colors.red, borderWidth: 1.5, backgroundColor: colors.redSoft },
+  mealChipOn: { backgroundColor: colors.selectedFill },
   mealText: { color: colors.textDim, fontSize: 13, ...F.semibold },
   totals: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md },
-  tLabel: { color: colors.textDim, fontSize: 11, ...F.semibold, letterSpacing: 0.8, textTransform: 'uppercase' },
-  tValue: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
+  tLabel: { color: colors.textDim, fontSize: 12, ...F.semibold },
+  tValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   tOf: { color: colors.textMuted, fontSize: 12, ...F.medium, fontVariant: ['tabular-nums'] },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  name: { color: colors.text, fontSize: 15, ...F.semibold },
+  name: { color: colors.text, fontSize: 16, ...F.semibold },
   meta: { color: colors.textDim, fontSize: 13, ...F.regular },
   macros: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
   mini: { flexDirection: 'row', alignItems: 'center' },
   miniBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  miniQty: { minWidth: 30, textAlign: 'center', color: colors.text, fontSize: 15, ...F.bold, fontVariant: ['tabular-nums'] },
+  miniQty: { minWidth: 30, textAlign: 'center', color: colors.text, fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'] },
   remove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
   saveMeal: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, marginTop: spacing.sm },
-  saveMealText: { color: colors.textDim, fontSize: 14, ...F.semibold },
+  saveMealText: { color: colors.textDim, fontSize: 13, ...F.semibold },
 });

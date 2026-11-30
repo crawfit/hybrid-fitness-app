@@ -99,7 +99,7 @@ export default function AddExercise() {
     const on = selected.includes(e.id);
     return (
       <Pressable onPress={() => toggle(e.id)} style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && !on && { opacity: 0.7 }]}>
-        <View style={[styles.selBar, on && { backgroundColor: logColors.accent }]} />
+        <View style={[styles.selBar, on && { backgroundColor: colors.text }]} />
         <ExerciseThumb muscle={e.muscle} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={styles.name} numberOfLines={2}>
@@ -204,7 +204,7 @@ export default function AddExercise() {
 
 function Chip({ label, active, onPress, grow }: { label: string; active: boolean; onPress: () => void; grow?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, grow && styles.chipGrow, active && { backgroundColor: logColors.accent }]}>
+    <Pressable onPress={onPress} style={[styles.chip, grow && styles.chipGrow, active && { backgroundColor: colors.selectedFill }]}>
       <Text style={[styles.chipText, active && { color: colors.text }]} numberOfLines={1}>
         {label}
       </Text>
@@ -249,23 +249,23 @@ function CreateExercise({ visible, onClose, onCreated }: { visible: boolean; onC
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
-  navText: { color: logColors.accent, fontSize: 17, ...F.regular, paddingHorizontal: spacing.sm },
+  navText: { color: colors.text, fontSize: 17, ...F.regular, paddingHorizontal: spacing.sm },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 40, borderRadius: radius.md, backgroundColor: logColors.surface2, ...outline, paddingHorizontal: spacing.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 40, borderRadius: radius.md, backgroundColor: logColors.surface2, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, color: colors.text, fontSize: 16, ...F.regular, height: 40 },
   chips: { flexDirection: 'row', gap: spacing.sm },
-  chip: { height: 36, borderRadius: 10, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
+  chip: { height: 36, borderRadius: 12, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   chipGrow: { flexGrow: 1, flexBasis: 0 },
-  chipText: { color: colors.text, fontSize: 14, ...F.semibold },
-  section: { color: colors.textDim, fontSize: 14, ...F.regular, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  chipText: { color: colors.text, fontSize: 13, ...F.semibold },
+  section: { color: colors.textDim, fontSize: 13, ...F.regular, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingRight: spacing.lg, height: 60, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  rowOn: { backgroundColor: logColors.accentSoft },
+  rowOn: { backgroundColor: colors.surface },
   selBar: { width: 4, alignSelf: 'stretch', backgroundColor: 'transparent', marginRight: spacing.md - 4 },
   name: { color: colors.text, fontSize: 16, ...F.semibold },
   muscle: { color: colors.textDim, fontSize: 13, ...F.regular },
   clearBtn: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
   chartBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  none: { color: colors.textDim, fontSize: 15, ...F.regular, textAlign: 'center', padding: spacing.xl },
+  none: { color: colors.textDim, fontSize: 16, ...F.regular, textAlign: 'center', padding: spacing.xl },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.lg, paddingBottom: spacing.xl, backgroundColor: logColors.canvas, borderTopWidth: hairline, borderTopColor: logColors.hairline },
   formLabel: { color: colors.textDim, fontSize: 13, ...F.regular },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

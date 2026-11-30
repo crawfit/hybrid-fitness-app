@@ -24,7 +24,7 @@ export default function SettingsScreen() {
     <Screen stackTitle="Settings">
       <Card>
         <Row gap={spacing.md}>
-          <Avatar id={user.id} name={user.name} color={user.avatarColor} size={56} ring={colors.red} />
+          <Avatar id={user.id} name={user.name} color={user.avatarColor} size={56} />
           <Row style={{ flex: 1, flexDirection: 'column', alignItems: 'flex-start' }} gap={2}>
             <Txt v="h2">{user.name}</Txt>
             <Txt v="small">{isCoach ? 'Coach' : `Client · ${user.goal ?? ''}`}</Txt>

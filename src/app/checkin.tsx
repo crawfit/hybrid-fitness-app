@@ -65,7 +65,7 @@ export default function CheckInScreen() {
               <Field key={q} label={q} value={answers[i]} onChangeText={(t) => setAnswers((a) => a.map((v, j) => (j === i ? t : v)))} multiline />
             ))}
           </Section>
-          {err ? <Txt v="small" color={colors.red}>{err}</Txt> : null}
+          {err ? <Txt v="small" color={colors.amber}>{err}</Txt> : null}
           <Button label="Submit check-in" onPress={submit} />
         </>
       )}
@@ -96,5 +96,5 @@ export default function CheckInScreen() {
 const styles = StyleSheet.create({
   photo: { flex: 1, aspectRatio: 0.75, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.card },
   photoOn: { borderColor: colors.outline, borderStyle: 'solid' },
-  reply: { backgroundColor: colors.cardHigh, ...outline, borderRadius: radius.sm, padding: spacing.md, gap: 4 },
+  reply: { backgroundColor: colors.cardHigh, borderRadius: radius.sm, padding: spacing.md, gap: 4 },
 });

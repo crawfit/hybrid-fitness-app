@@ -28,10 +28,10 @@ export default function ClientTabs() {
       tabBar={(props) => <PillTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.red,
+        tabBarActiveTintColor: colors.selected,
         tabBarInactiveTintColor: colors.text,
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
-        tabBarLabelStyle: { ...F.medium, fontSize: 10 },
+        tabBarLabelStyle: { ...F.medium, fontSize: 12 },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       {TABS.map((t) => (

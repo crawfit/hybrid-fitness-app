@@ -42,7 +42,7 @@ export default function SignIn() {
     <Screen>
       <View style={{ gap: spacing.sm, marginTop: spacing.xxl * 1.5, marginBottom: spacing.sm }}>
         <View style={styles.mark}>
-          <Icon name="pulse" size={26} color={colors.red} />
+          <Icon name="pulse" size={28} color={colors.text} />
         </View>
         <Txt v="title">Hybrid Fitness</Txt>
         <Txt v="small">Run. Lift. Coached by AJ Craw.</Txt>
@@ -64,5 +64,5 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   row: { minHeight: 60, justifyContent: 'center', paddingVertical: 10 },
-  mark: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.card, ...outline, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  mark: { alignSelf: 'flex-start' },
 });

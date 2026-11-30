@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polyline, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Polyline, Rect } from 'react-native-svg';
 
 import { colors, palette, radius } from '@/theme';
 import { Icon, type IconName } from './ui';
@@ -31,7 +31,7 @@ function useWidth(initial: number) {
 
 // ---------------------------------------------------------------- map
 
-/** Dark street map with the run route in brand red (start dot white, finish red). */
+/** Dark street map with the run route as a light line (start dot filled, finish ring). */
 export function MapThumb({ seed, height = 160, width, rounded = 12, loop = true }: { seed: string; height?: number; width?: number; rounded?: number; loop?: boolean }) {
   const auto = useWidth(width ?? 320);
   const w = width ?? auto.w;
@@ -72,17 +72,16 @@ export function MapThumb({ seed, height = 160, width, rounded = 12, loop = true 
   const [ex, ey] = pts[pts.length - 1].split(',').map(Number);
 
   return (
-    <View onLayout={width ? undefined : auto.onLayout} style={{ height: h, width: width ?? '100%', borderRadius: rounded, overflow: 'hidden', backgroundColor: '#1B1B1A' }}>
+    <View onLayout={width ? undefined : auto.onLayout} style={{ height: h, width: width ?? '100%', borderRadius: rounded, overflow: 'hidden', backgroundColor: colors.mapBg }}>
       <Svg width={w} height={h}>
-        <Rect x={parkX} y={parkY} width={w * 0.3} height={h * 0.35} rx={10} fill="rgba(61,220,132,0.07)" />
-        <Path d={`M0,${riverY} C${w * 0.3},${riverY - 30} ${w * 0.6},${riverY + 30} ${w},${riverY - 10}`} stroke="rgba(72,192,200,0.16)" strokeWidth={14} fill="none" />
+        <Rect x={parkX} y={parkY} width={w * 0.3} height={h * 0.35} rx={10} fill={colors.mapPark} />
+        <Path d={`M0,${riverY} C${w * 0.3},${riverY - 30} ${w * 0.6},${riverY + 30} ${w},${riverY - 10}`} stroke={colors.mapWater} strokeWidth={14} fill="none" />
         {streets.map((d, i) => (
-          <Path key={i} d={d} stroke={i % 3 === 0 ? '#34342F' : '#272725'} strokeWidth={i % 3 === 0 ? 3 : 1.5} fill="none" />
+          <Path key={i} d={d} stroke={i % 3 === 0 ? colors.mapStreetMajor : colors.mapStreet} strokeWidth={i % 3 === 0 ? 3 : 1.5} fill="none" />
         ))}
-        <Polyline points={pts.join(' ')} stroke={palette.accentHalo} strokeWidth={9} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-        <Polyline points={pts.join(' ')} stroke={colors.red} strokeWidth={3.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-        <Circle cx={sx} cy={sy} r={5} fill="#FFFFFF" stroke="#000" strokeWidth={1.5} />
-        {!loop ? <Circle cx={ex} cy={ey} r={5} fill={colors.red} stroke="#000" strokeWidth={1.5} /> : null}
+        <Polyline points={pts.join(' ')} stroke={colors.mapRoute} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <Circle cx={sx} cy={sy} r={4.5} fill={colors.mapRoute} stroke={colors.mapBg} strokeWidth={1.5} />
+        {!loop ? <Circle cx={ex} cy={ey} r={4.5} fill={colors.mapBg} stroke={colors.mapRoute} strokeWidth={2} /> : null}
       </Svg>
     </View>
   );
@@ -112,8 +111,8 @@ export function regionsFor(muscles: string[]): Set<Region> {
 }
 
 export function Figure({ x, back, on }: { x: number; back: boolean; on: Set<Region> }) {
-  const base = '#3A3A37';
-  const hot = colors.red;
+  const base = colors.figureBase;
+  const hot = colors.figureHot;
   const c = (r: Region) => (on.has(r) ? hot : base);
   return (
     <G x={x}>
@@ -158,7 +157,7 @@ export function Figure({ x, back, on }: { x: number; back: boolean; on: Set<Regi
 export function LiftCover({ muscles, height = 170 }: { muscles: string[]; height?: number }) {
   const on = regionsFor(muscles);
   return (
-    <View style={{ height, borderRadius: 12, backgroundColor: '#1B1B1A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ height, borderRadius: 12, backgroundColor: colors.mapBg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <Svg width={200} height={160} viewBox="0 0 200 160">
         <Figure x={10} back={false} on={on} />
         <Figure x={110} back on={on} />
@@ -169,23 +168,17 @@ export function LiftCover({ muscles, height = 170 }: { muscles: string[]; height
 
 // ---------------------------------------------------------------- meal tile
 
-export const MEAL_STYLE: Record<string, { icon: IconName; color: string }> = {
-  breakfast: { icon: 'sunny', color: palette.gold },
-  lunch: { icon: 'leaf', color: palette.success },
-  dinner: { icon: 'restaurant', color: palette.effort },
-  snacks: { icon: 'nutrition', color: palette.performance },
+export const MEAL_STYLE: Record<string, { icon: IconName }> = {
+  breakfast: { icon: 'sunny' },
+  lunch: { icon: 'leaf' },
+  dinner: { icon: 'restaurant' },
+  snacks: { icon: 'nutrition' },
 };
 
-/** Coloured plate tile for a meal (stands in for a journal photo). */
-export function MealTile({ meal, size = 44 }: { meal: string; size?: number }) {
+/** Meal glyph: a plain line icon in secondary text colour (no coloured tile). */
+export function MealTile({ meal, size = 22 }: { meal: string; size?: number }) {
   const m = MEAL_STYLE[meal] ?? MEAL_STYLE.snacks;
-  return (
-    <View style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: `${m.color}26`, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: size * 0.7, height: size * 0.7, borderRadius: size, borderWidth: 2, borderColor: `${m.color}66`, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={m.icon} size={size * 0.36} color={m.color} />
-      </View>
-    </View>
-  );
+  return <Icon name={m.icon} size={size} color={colors.textDim} />;
 }
 
 // ---------------------------------------------------------------- gym photo covers
@@ -207,21 +200,12 @@ export function gymPhotoFor(name = ''): ImageSourcePropType {
   return GYM.barbell;
 }
 
-/** Full-bleed photo with a dark bottom gradient so white text on top stays readable. */
+/** Full-bleed photo under a flat dark scrim (no gradient) so text on top stays readable. */
 export function PhotoCover({ source, height, rounded = 0, children, style }: { source: ImageSourcePropType; height: number; rounded?: number; children?: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ height, borderRadius: rounded, overflow: 'hidden', backgroundColor: palette.surface2 }, style]}>
       <Image source={source} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
-        <Defs>
-          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity="0.15" />
-            <Stop offset="0.45" stopColor="#000" stopOpacity="0.25" />
-            <Stop offset="1" stopColor="#000" stopOpacity="0.92" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="10" height="10" fill="url(#shade)" />
-      </Svg>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.photoShade }]} />
       {children}
     </View>
   );
@@ -248,7 +232,7 @@ export function MuscleFigureTile({ muscle, size = 44, rounded }: { muscle?: stri
 export function ExerciseMedia({ muscle, height = 180 }: { muscle?: string; height?: number }) {
   const on = regionsFor(muscle ? [muscle] : []);
   return (
-    <View style={{ height, borderRadius: 18, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.cardBorder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+    <View style={{ height, borderRadius: 16, backgroundColor: palette.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <Svg width={height * 1.25} height={height * 0.9} viewBox="0 0 200 160">
         <Figure x={10} back={false} on={on} />
         <Figure x={110} back on={on} />

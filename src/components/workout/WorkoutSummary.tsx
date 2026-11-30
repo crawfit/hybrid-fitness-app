@@ -10,7 +10,7 @@ import type { Exercise, ExerciseLog, PersonalRecord, User, WorkoutLog } from '@/
 import { formatDay } from '@/lib/dates';
 import { formatClock, formatDurationCompact, formatNum, formatVolume, plural } from '@/lib/format';
 import { workoutVolume } from '@/lib/scoring';
-import { colors, F, logColors, palette, radius, spacing } from '@/theme';
+import { colors, F, hairline, logColors, palette, radius, spacing } from '@/theme';
 
 export type ExerciseMeta = Map<string, Exercise>;
 
@@ -62,11 +62,11 @@ const MUSCLE_GROUP: Record<string, string> = {
   'Full Body': 'Full body',
 };
 const GROUP_COLOR: Record<string, string> = {
-  Legs: palette.accent,
-  Push: palette.effort,
-  Pull: palette.performance,
-  Core: palette.gold,
-  'Full body': palette.success,
+  Legs: colors.protein,
+  Push: colors.fat,
+  Pull: colors.carbs,
+  Core: colors.effort,
+  'Full body': colors.textDim,
 };
 
 export function muscleSplit(log: WorkoutLog, meta: ExerciseMeta): { group: string; sets: number; color: string }[] {
@@ -139,23 +139,23 @@ function shortName(name?: string) {
 // ---------------------------------------------------------------- stat row
 
 /**
- * Stat tiles that never ellipsize: values use compact formats, the font steps down (20 → 16) until all
+ * Stat tiles that never ellipsize: values use compact formats, the font steps down (17 → 16) until all
  * tiles fit on one row, and below that the row wraps to a 2-column grid. Width is measured, because
  * react-native-web ignores adjustsFontSizeToFit.
  */
 export function StatRow({ items }: { items: { label: string; value: string; color?: string }[] }) {
   const [width, setWidth] = useState(0);
   const GAP = spacing.md;
-  // rough Plus Jakarta Sans bold advance per char (tabular digits ≈ 0.64em) + small safety margin
-  const need = (fs: number) => Math.max(...items.map((s) => s.value.length)) * fs * 0.64 + 4;
+  // rough DM Sans semibold advance per char (tabular digits ≈ 0.62em) + small safety margin
+  const need = (fs: number) => Math.max(...items.map((s) => s.value.length)) * fs * 0.62 + 4;
   const perTile = (cols: number) => (width - GAP * (cols - 1)) / cols;
   let cols = items.length;
-  let fontSize = 20;
+  let fontSize = 17;
   if (width > 0) {
-    fontSize = [20, 19, 18, 17, 16].find((fs) => need(fs) <= perTile(items.length)) ?? 0;
+    fontSize = [17, 16].find((fs) => need(fs) <= perTile(items.length)) ?? 0;
     if (!fontSize) {
       cols = Math.min(2, items.length);
-      fontSize = [20, 19, 18, 17, 16].find((fs) => need(fs) <= perTile(cols)) ?? 16;
+      fontSize = [17, 16].find((fs) => need(fs) <= perTile(cols)) ?? 16;
     }
   }
   const basis = width > 0 ? Math.floor(perTile(cols)) : undefined;
@@ -241,7 +241,7 @@ export function WorkoutFeedCard({
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: palette.surface, borderRadius: 18, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: palette.surface, borderRadius: 16, padding: spacing.lg, gap: spacing.md },
   bar: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: palette.surface2 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -249,24 +249,24 @@ const styles = StyleSheet.create({
   legendText: { color: colors.text, fontSize: 13, ...F.medium },
   legendPct: { color: colors.textDim, ...F.regular, fontVariant: ['tabular-nums'] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  prChip: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', backgroundColor: logColors.prSoft, borderWidth: 1, borderColor: logColors.prLine, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6 },
+  prChip: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6 },
   prChipCompact: { paddingHorizontal: 8, paddingVertical: 4, gap: 4 },
-  prChipText: { flexShrink: 1, color: logColors.pr, fontSize: 13, ...F.semibold },
-  prChipLabel: { color: colors.text, ...F.medium, fontVariant: ['tabular-nums'] },
+  prChipText: { flexShrink: 1, color: colors.text, fontSize: 13, ...F.medium },
+  prChipLabel: { color: colors.textDim, ...F.regular, fontVariant: ['tabular-nums'] },
   statRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.md },
   statTile: { gap: 2, minWidth: 0 },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.medium },
-  statValue: { color: colors.text, fontSize: 20, ...F.bold, fontVariant: ['tabular-nums'] },
+  statValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   feedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  feedName: { color: colors.text, fontSize: 15, ...F.semibold },
+  feedName: { color: colors.text, fontSize: 16, ...F.semibold },
   feedMeta: { color: colors.textDim, fontSize: 13, ...F.regular },
-  feedTitle: { color: colors.text, fontSize: 20, ...F.bold },
-  prCount: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: logColors.prSoft, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 4 },
-  prCountText: { color: logColors.pr, fontSize: 13, ...F.bold, fontVariant: ['tabular-nums'] },
-  topList: { gap: 8, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.divider },
+  feedTitle: { color: colors.text, fontSize: 17, ...F.semibold },
+  prCount: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 4 },
+  prCountText: { color: colors.text, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
+  topList: { gap: 8, paddingTop: spacing.md, borderTopWidth: hairline, borderTopColor: colors.hairline },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   topDot: { width: 8, height: 8, borderRadius: 4 },
-  topName: { flex: 1, minWidth: 0, color: colors.text, fontSize: 14, ...F.regular },
-  topBest: { color: colors.textDim, fontSize: 14, ...F.medium, fontVariant: ['tabular-nums'] },
+  topName: { flex: 1, minWidth: 0, color: colors.text, fontSize: 13, ...F.regular },
+  topBest: { color: colors.textDim, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
   more: { color: colors.textDim, fontSize: 13, ...F.regular },
 });

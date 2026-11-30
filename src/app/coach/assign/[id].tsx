@@ -63,7 +63,7 @@ function ProgramTab({ clientId }: { clientId: string }) {
             <Card key={p.id} accent={on} onPress={() => setProgramId(p.id)} style={on ? { borderColor: colors.text } : undefined}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Txt v="h3" style={{ flex: 1 }}>{p.name}</Txt>
-                <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? colors.red : colors.textMuted} />
+                <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? colors.green : colors.textMuted} />
               </Row>
               <Txt v="small">{p.description}</Txt>
               <Row gap={6} style={{ flexWrap: 'wrap' }}>
@@ -243,11 +243,11 @@ function DateChips({ value, onChange, from, days }: { value: string; onChange: (
 }
 
 const styles = StyleSheet.create({
-  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.fill, ...outline },
+  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.fill },
   chipOn: { backgroundColor: colors.text, borderColor: colors.text },
-  chipText: { color: colors.text, ...F.medium, fontSize: 14 },
+  chipText: { color: colors.text, ...F.medium, fontSize: 13 },
   chipTextOn: { color: colors.bg },
   date: { width: 50, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line },
   dateDow: { color: colors.textDim, ...F.medium, fontSize: 12 },
-  dateNum: { color: colors.text, ...F.semibold, fontSize: 18 },
+  dateNum: { color: colors.text, ...F.semibold, fontSize: 17 },
 });

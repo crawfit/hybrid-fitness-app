@@ -2,11 +2,11 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import type { FoodItem, FoodPortion, Nutrients } from '@/data';
 import { cleanBrand, fmtQty, macroShort, nutrientsFor, portionText } from '@/data/food';
-import { colors, F, radius, spacing } from '@/theme';
+import { colors, F, hairline, radius, spacing } from '@/theme';
 import { Icon } from '../ui';
 
 const MACROS = [
-  { key: 'kcal', label: 'Calories', color: colors.red, unit: '' },
+  { key: 'kcal', label: 'Calories', color: colors.kcal, unit: '' },
   { key: 'proteinG', label: 'Protein', color: colors.protein, unit: 'g' },
   { key: 'carbsG', label: 'Carbs', color: colors.carbs, unit: 'g' },
   { key: 'fatG', label: 'Fat', color: colors.fat, unit: 'g' },
@@ -55,7 +55,9 @@ export function FoodRow({
   onAdd,
   right,
   meta,
+  divider,
 }: {
+  divider?: boolean;
   food: FoodItem;
   portion: FoodPortion;
   qty?: number;
@@ -66,7 +68,7 @@ export function FoodRow({
 }) {
   const n = nutrientsFor(food, portion, qty);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`${food.name} details`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, divider && styles.rowDivider, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`${food.name} details`}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={styles.rowName} numberOfLines={2}>
           {food.name}
@@ -127,26 +129,27 @@ export function QtyStepper({ value, onChange, step, unit }: { value: number; onC
 const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {};
 
 const styles = StyleSheet.create({
-  totals: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 16, gap: 12 },
+  rowDivider: { borderTopWidth: hairline, borderTopColor: colors.hairline },
+  totals: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 12 },
   totalsRow: { flexDirection: 'row', gap: 12 },
   totalCol: { flex: 1, minWidth: 0, gap: 5 },
-  totalLabel: { color: colors.textDim, fontSize: 11, ...F.semibold, letterSpacing: 0.8, textTransform: 'uppercase' },
-  totalValue: { color: colors.text, fontSize: 17, ...F.bold, fontVariant: ['tabular-nums'] },
+  totalLabel: { color: colors.textDim, fontSize: 12, ...F.semibold },
+  totalValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   totalTarget: { color: colors.textMuted, fontSize: 12, ...F.medium },
   track: { height: 5, borderRadius: 3, backgroundColor: colors.fill, overflow: 'hidden' },
   fill: { height: 5, borderRadius: 3 },
-  remaining: { color: colors.textDim, fontSize: 14, ...F.medium },
-  remainingNum: { color: colors.text, ...F.bold, fontVariant: ['tabular-nums'] },
+  remaining: { color: colors.textDim, fontSize: 13, ...F.medium },
+  remainingNum: { color: colors.text, ...F.semibold, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, minHeight: 64 },
-  rowName: { color: colors.text, fontSize: 15, ...F.semibold },
+  rowName: { color: colors.text, fontSize: 16, ...F.semibold },
   rowMeta: { color: colors.textDim, fontSize: 13, ...F.regular },
   rowMacros: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.lg, paddingBottom: 4 },
-  sectionTitle: { color: colors.textDim, fontSize: 12, ...F.semibold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  sectionTitle: { color: colors.textDim, fontSize: 12, ...F.semibold },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stepBtn: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   stepMid: { flex: 1, height: 52, borderRadius: radius.md, backgroundColor: colors.fill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  stepInput: { minWidth: 60, color: colors.text, fontSize: 22, ...F.bold, textAlign: 'center', fontVariant: ['tabular-nums'], padding: 0, ...noOutline },
-  stepUnit: { color: colors.textDim, fontSize: 15, ...F.medium },
+  stepInput: { minWidth: 60, color: colors.text, fontSize: 17, ...F.semibold, textAlign: 'center', fontVariant: ['tabular-nums'], padding: 0, ...noOutline },
+  stepUnit: { color: colors.textDim, fontSize: 16, ...F.medium },
 });

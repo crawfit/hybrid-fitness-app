@@ -122,7 +122,7 @@ export function ExerciseListSheets({
                 <Text style={styles.pickText} numberOfLines={1}>
                   {nameOf(e.exerciseId)}
                 </Text>
-                <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? logColors.accent : colors.fillHigh} />
+                <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? colors.text : colors.textMuted} />
               </Pressable>
             );
           })}
@@ -316,12 +316,12 @@ function ReorderRow({
 }
 
 const styles = StyleSheet.create({
-  hint: { color: colors.textDim, fontSize: 14, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
+  hint: { color: colors.textDim, fontSize: 13, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.sm, borderRadius: radius.sm },
   pickBar: { width: 4, height: 28, borderRadius: 2 },
   pickText: { flex: 1, color: colors.text, fontSize: 16, ...F.regular },
   reRow: { position: 'absolute', left: 0, right: 0, height: ROW - 4, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: logColors.surface2, borderRadius: radius.md, borderWidth: hairline, borderColor: logColors.hairline },
-  reRowActive: { zIndex: 10, borderColor: colors.red },
+  reRowActive: { zIndex: 10, borderColor: colors.text },
   handle: { width: 48, height: '100%', alignItems: 'center', justifyContent: 'center', cursor: 'grab' } as object,
   reBody: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   moveBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },

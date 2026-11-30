@@ -24,7 +24,7 @@ function buildPhases(work: number, rest: number, rounds: number): Phase[] {
   return p;
 }
 
-const PHASE_COLOR = { prep: colors.textDim, work: colors.red, rest: colors.text, done: colors.text };
+const PHASE_COLOR = { prep: colors.textDim, work: colors.green, rest: colors.text, done: colors.text };
 const PHASE_LABEL = { prep: 'Get ready', work: 'Work', rest: 'Rest', done: 'Done' };
 
 /** Interval timer (work/rest/rounds — EMOMs, run reps, Hyrox stations) + simple rest timer. */
@@ -160,11 +160,11 @@ function Stepper({ label, value, step, min, onChange, fmt = String, disabled }: 
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 64, ...F.semibold, fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
-  step: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.fill, ...outline, alignItems: 'center', justifyContent: 'center' },
-  stepText: { color: colors.text, fontSize: 20, ...F.medium },
+  big: { fontSize: 34, ...F.semibold, fontVariant: ['tabular-nums'] },
+  step: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  stepText: { color: colors.text, fontSize: 17, ...F.medium },
   stepVal: { color: colors.text, fontSize: 17, ...F.semibold, minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  preset: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.card, ...outline, flexGrow: 1, flexBasis: '30%', alignItems: 'center' },
-  presetOn: { borderColor: colors.red, borderWidth: 1.5 },
+  preset: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.card, flexGrow: 1, flexBasis: '30%', alignItems: 'center' },
+  presetOn: { backgroundColor: colors.selectedFill },
   presetText: { color: colors.text, ...F.semibold, fontSize: 16 },
 });

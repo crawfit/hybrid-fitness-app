@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ProgressBar, Ring } from '@/components/charts';
 import { PhotoCover, gymPhotoFor } from '@/components/covers';
-import { Button, Card, Icon, IconButton, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
+import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
 import { addDays, parseISODate, relativeDay } from '@/lib/dates';
 import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
@@ -58,39 +58,18 @@ export default function Today() {
     <Screen
       title={`Hello ${first}!`}
       large
-      kicker={`Today, ${KICKER_DATE.format(parseISODate(t))}`}
+      kicker={`Today, ${KICKER_DATE.format(parseISODate(t))}${challenge ? ` · Day ${day} of ${challenge.lengthDays}` : ''}`}
       right={<IconButton circle name="notifications-outline" label="Notifications" badge={data.unread} onPress={() => router.push('/notifications')} />}
       contentStyle={{ gap: spacing.xl }}>
-      {challenge ? (
-        <Row gap={spacing.sm} style={{ marginTop: -spacing.sm }}>
-          <View style={styles.chip}>
-            <Text style={styles.chipStrong}>Day {day}</Text>
-            <Text style={styles.chipText}>of {challenge.lengthDays} · {challenge.name}</Text>
-          </View>
-          {streak > 0 ? (
-            <View style={styles.chip}>
-              <Icon name="flame" size={14} color={colors.red} />
-              <Text style={styles.chipStrong}>{streak}</Text>
-              <Text style={styles.chipText}>day streak</Text>
-            </View>
-          ) : null}
-        </Row>
-      ) : null}
-
       {/* Hero: the one focal action */}
       {next && tpl ? (
         <Pressable
           onPress={() => router.push(doneToday ? `/workout/complete?log=${next.completedLogId}` : `/workout/overview?assigned=${next.id}`)}
           accessibilityRole="button"
           accessibilityLabel={`${tpl.name} overview`}>
-          <PhotoCover source={gymPhotoFor(tpl.name)} height={380} rounded={20} style={styles.heroBorder}>
-            <View style={styles.heroTop}>
-              <View style={styles.heroTag}>
-                <Text style={styles.heroTagText}>{isToday ? "Today's workout" : `Up next · ${relativeDay(next.date, t)}`}</Text>
-              </View>
-            </View>
+          <PhotoCover source={gymPhotoFor(tpl.name)} height={380} rounded={16}>
             <View style={styles.heroBottom}>
-              <Text style={styles.heroCoach}>From Coach AJ</Text>
+              <Text style={styles.heroCoach}>{isToday ? "Today's workout" : `Up next · ${relativeDay(next.date, t)}`} · From Coach AJ</Text>
               <Text style={styles.heroTitle} numberOfLines={2}>
                 {tpl.name}
               </Text>
@@ -110,9 +89,7 @@ export default function Today() {
       ) : (
         <Card>
           <Row gap={spacing.md}>
-            <View style={styles.restIcon}>
-              <Icon name="bed-outline" size={22} />
-            </View>
+            <Icon name="bed-outline" size={22} color={colors.textDim} />
             <View style={{ flex: 1, gap: 2 }}>
               <Txt v="h3">Rest day</Txt>
               <Txt v="small">Walk, mobility, sleep. Your tasks still count.</Txt>
@@ -171,7 +148,7 @@ export default function Today() {
             <Text style={styles.big}>{steps.toLocaleString('en-US')}</Text>
             <Txt v="small">of {STEP_GOAL.toLocaleString('en-US')}</Txt>
           </View>
-          <ProgressBar progress={steps / STEP_GOAL} height={6} color={colors.performance} />
+          <ProgressBar progress={steps / STEP_GOAL} height={6} color={colors.kcal} />
           <View style={styles.weightRow}>
             <Icon name="scale-outline" size={15} color={colors.textDim} />
             <Text style={styles.weight}>{lastWeight ? `${lastWeight} kg` : '—'}</Text>
@@ -188,9 +165,7 @@ export default function Today() {
       {run ? (
         <Card onPress={() => router.push(`/run-log?assigned=${run.id}`)}>
           <Row gap={spacing.md}>
-            <View style={[styles.restIcon, { backgroundColor: `${palette.performance}22` }]}>
-              <Icon name="walk-outline" size={22} color={colors.performance} />
-            </View>
+            <Icon name="walk-outline" size={22} color={colors.textDim} />
             <View style={{ flex: 1, gap: 2 }}>
               <Txt v="h3">{RUN_TYPE_META[run.type].label} run</Txt>
               <Txt v="small">
@@ -202,11 +177,11 @@ export default function Today() {
         </Card>
       ) : null}
 
-      <Row gap={spacing.sm}>
-        <QuickLink icon="clipboard-outline" label="Check-in" onPress={() => router.push('/checkin')} />
-        <QuickLink icon="stats-chart-outline" label="Progress" onPress={() => router.push('/progress')} />
-        <QuickLink icon="share-outline" label="Share" onPress={() => router.push('/share')} />
-      </Row>
+      <ListGroup>
+        <ListRow icon="clipboard-outline" label="Weekly check-in" onPress={() => router.push('/checkin')} />
+        <ListRow icon="stats-chart-outline" label="Progress" onPress={() => router.push('/progress')} />
+        <ListRow icon="share-outline" label="Share your day" onPress={() => router.push('/share')} />
+      </ListGroup>
     </Screen>
   );
 }
@@ -231,44 +206,25 @@ function MiniRing({ letter, value, target, color }: { letter: string; value: num
   );
 }
 
-function QuickLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.quick, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-      <Icon name={icon} size={20} color={colors.text} />
-      <Text style={styles.quickText}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, paddingHorizontal: 12, paddingVertical: 7 },
-  chipStrong: { color: colors.text, fontSize: 13, ...F.bold, fontVariant: ['tabular-nums'] },
-  chipText: { color: colors.textDim, fontSize: 13, ...F.medium },
-  heroBorder: { borderWidth: 1, borderColor: colors.cardBorder },
-  heroTop: { padding: 18 },
-  heroTag: { alignSelf: 'flex-start', backgroundColor: colors.scrim, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  heroTagText: { color: colors.text, fontSize: 11, ...F.bold, letterSpacing: 1.2, textTransform: 'uppercase' },
   heroBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 10 },
   heroCoach: { color: colors.onPhotoDim, fontSize: 13, ...F.medium },
-  heroTitle: { color: colors.text, fontSize: 28, lineHeight: 34, ...F.bold, letterSpacing: -0.5 },
+  heroTitle: { color: colors.text, fontSize: 28, lineHeight: 34, ...F.semibold },
   heroMeta: { color: colors.onPhoto, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
   heroBtn: { marginTop: 6, minHeight: 54 },
-  restIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
-  count: { color: colors.textDim, fontSize: 15, ...F.semibold, fontVariant: ['tabular-nums'] },
+  count: { color: colors.textDim, fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'] },
   task: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 },
   taskDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
   circle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },
   circleOn: { backgroundColor: colors.green, borderColor: colors.green },
-  taskText: { flex: 1, color: colors.text, fontSize: 15, ...F.medium },
+  taskText: { flex: 1, color: colors.text, fontSize: 16, ...F.medium },
   taskDone: { color: colors.textDim, textDecorationLine: 'line-through' },
   pair: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1, minWidth: 0, gap: 14 },
-  big: { color: colors.text, fontSize: 26, ...F.bold, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
-  ringLetter: { fontSize: 12, ...F.bold },
-  ringVal: { color: colors.textDim, fontSize: 11, ...F.semibold, fontVariant: ['tabular-nums'] },
+  big: { color: colors.text, fontSize: 28, ...F.semibold, fontVariant: ['tabular-nums'] },
+  ringLetter: { fontSize: 12, ...F.semibold },
+  ringVal: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
   weightRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  weight: { color: colors.text, fontSize: 14, ...F.semibold, fontVariant: ['tabular-nums'] },
+  weight: { color: colors.text, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
   delta: { fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  quick: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card },
-  quickText: { color: colors.text, fontSize: 13, ...F.semibold },
 });
