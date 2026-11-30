@@ -27,7 +27,7 @@ import { uid as makeId } from '@/lib/format';
 import { sumMacros } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
 import { addToPlate, clearPlate, usePlate } from '@/state/plate';
-import { colors, F, radius, spacing } from '@/theme';
+import { colors, F, hairline, radius, spacing } from '@/theme';
 
 type Tab = 'search' | 'scan' | 'quick' | 'mine';
 const MEAL_LABEL: Record<Meal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
@@ -197,7 +197,7 @@ export default function FoodAdd() {
         </View>
       ) : null}
 
-      {plate.length ? (
+      {plate.length && !plateOpen ? (
         <View style={[styles.tray, { paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.trayBtn}>
             <Pressable onPress={() => setPlateOpen(true)} style={({ pressed }) => [styles.trayMain, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Your Plate, ${plate.length} items`}>
@@ -318,6 +318,11 @@ export default function FoodAdd() {
   );
 }
 
+/** Rows grouped in one card, separated by hairlines (no per-row boxes). */
+function RowGroup({ children }: { children: React.ReactNode }) {
+  return <View style={styles.group}>{children}</View>;
+}
+
 // ---------------------------------------------------------------- search
 
 function SearchTab({
@@ -413,33 +418,37 @@ function SearchTab({
           ) : null}
           <SectionLabel title="Recent" />
           {history.length === 0 ? <Text style={styles.muted}>Foods you log show up here.</Text> : null}
-          {history.slice(0, 15).map((h) => (
-            <FoodRow key={h.food.id} food={h.food} portion={h.portion} qty={h.qty} onPress={() => onOpen(h.food, { portion: h.portion, qty: h.qty })} onAdd={() => onAdd(h.food, h.portion, h.qty)} />
-          ))}
+          {history.length ? <RowGroup>{history.slice(0, 15).map((h, i) => (
+            <FoodRow divider={i > 0} key={h.food.id} food={h.food} portion={h.portion} qty={h.qty} onPress={() => onOpen(h.food, { portion: h.portion, qty: h.qty })} onAdd={() => onAdd(h.food, h.portion, h.qty)} />
+          ))}</RowGroup> : null}
         </>
       ) : (
         <>
           {sections.hist.length ? (
             <>
               <SectionLabel title="History" />
-              {sections.hist.map((h) => (
-                <FoodRow key={`h-${h.food.id}`} food={h.food} portion={h.portion} qty={h.qty} onPress={() => onOpen(h.food, { portion: h.portion, qty: h.qty })} onAdd={() => onAdd(h.food, h.portion, h.qty)} />
-              ))}
+              <RowGroup>{sections.hist.map((h, i) => (
+                <FoodRow divider={i > 0} key={`h-${h.food.id}`} food={h.food} portion={h.portion} qty={h.qty} onPress={() => onOpen(h.food, { portion: h.portion, qty: h.qty })} onAdd={() => onAdd(h.food, h.portion, h.qty)} />
+              ))}</RowGroup>
             </>
           ) : null}
           {sections.mine.length ? (
             <>
               <SectionLabel title="Favorites & My Foods" />
-              {sections.mine.map((f) => (
-                <FoodRow key={`m-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
-              ))}
+              <RowGroup>{sections.mine.map((f, i) => (
+                <FoodRow divider={i > 0} key={`m-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
+              ))}</RowGroup>
             </>
           ) : null}
           <SectionLabel title="Common foods" right={<Text style={styles.sourceTag}>USDA</Text>} />
           {sections.common.length === 0 ? <Text style={styles.muted}>No common foods match “{query}”.</Text> : null}
-          {sections.common.map((f) => (
-            <FoodRow key={`c-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
-          ))}
+          {sections.common.length ? (
+            <RowGroup>
+              {sections.common.map((f, i) => (
+                <FoodRow divider={i > 0} key={`c-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
+              ))}
+            </RowGroup>
+          ) : null}
           <SectionLabel title="Branded" right={<Text style={styles.sourceTag}>Open Food Facts</Text>} />
           {branded.status === 'loading' || (query.length >= 2 && debounced !== query) ? (
             <Row gap={spacing.sm} style={{ paddingVertical: spacing.md }}>
@@ -454,9 +463,11 @@ function SearchTab({
           ) : branded.status === 'done' && branded.items.length === 0 ? (
             <Text style={styles.muted}>No branded results.</Text>
           ) : (
-            branded.items.map((f) => (
-              <FoodRow key={`b-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
-            ))
+            <RowGroup>
+              {branded.items.map((f, i) => (
+                <FoodRow divider={i > 0} key={`b-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
+              ))}
+            </RowGroup>
           )}
         </>
       )}
@@ -502,7 +513,7 @@ function ScanTab({ onFound, onQuickAdd, onCreate }: { onFound: (f: FoodItem) => 
           accessibilityLabel="Barcode number"
         />
       </View>
-      <Button label="Look up barcode" icon="search" onPress={() => look(code)} disabled={state.status === 'loading'} />
+      <Button variant="inverse" label="Look up barcode" icon="search" onPress={() => look(code)} disabled={state.status === 'loading'} />
       {state.status === 'loading' ? (
         <Row gap={spacing.sm}>
           <ActivityIndicator color={colors.textDim} />
@@ -550,6 +561,7 @@ function QuickAddTab({ onAdd }: { onAdd: (f: FoodItem) => void }) {
         <Field label="Fat g" value={f} onChangeText={setF} keyboardType="decimal-pad" style={{ flex: 1 }} />
       </Row>
       <Button
+        variant="inverse"
         label={`Add ${total} Cal to plate`}
         icon="add"
         disabled={total <= 0}
@@ -592,8 +604,9 @@ function MyFoodsTab({
     <View>
       <SectionLabel title="My foods" />
       {custom.length === 0 ? <Text style={styles.muted}>Create foods you eat often, like a home recipe.</Text> : null}
-      {custom.map((f) => (
+      {custom.length ? <RowGroup>{custom.map((f, i) => (
         <FoodRow
+          divider={i > 0}
           key={f.id}
           food={f}
           portion={f.portions[0] ?? { label: '100 g', grams: 100 }}
@@ -605,15 +618,15 @@ function MyFoodsTab({
             </Pressable>
           }
         />
-      ))}
+      ))}</RowGroup> : null}
       <Button variant="secondary" label="Create food" icon="add" onPress={onCreate} style={{ marginTop: spacing.sm }} />
 
       <SectionLabel title="Saved meals" />
       {meals.length === 0 ? <Text style={styles.muted}>Put foods on your plate, then “Save plate as a meal”.</Text> : null}
-      {meals.map((m) => {
+      {meals.length ? <RowGroup>{meals.map((m, idx) => {
         const n = m.items.reduce((t, i) => addNutrients(t, nutrientsFor(i.food, i.portion, i.qty)), ZERO);
         return (
-          <View key={m.id} style={styles.mealRow}>
+          <View key={m.id} style={[styles.mealRow, idx > 0 && styles.rowDivider]}>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.cardTitle}>{m.name}</Text>
               <Text style={styles.muted} numberOfLines={1}>
@@ -631,7 +644,7 @@ function MyFoodsTab({
             </Pressable>
           </View>
         );
-      })}
+      })}</RowGroup> : null}
     </View>
   );
 }
@@ -707,33 +720,35 @@ function SaveMealSheet({ visible, onClose, onSave }: { visible: boolean; onClose
 const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {};
 
 const styles = StyleSheet.create({
+  group: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: spacing.lg, marginTop: 4 },
+  rowDivider: { borderTopWidth: hairline, borderTopColor: colors.hairline },
   screen: { flex: 1, backgroundColor: colors.bg },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 50, borderRadius: radius.md, backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.cardBorder, paddingLeft: spacing.md, marginTop: spacing.md },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 50, borderRadius: radius.md, backgroundColor: colors.fill, paddingLeft: spacing.md, marginTop: spacing.md },
   searchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 16, ...F.medium, height: 50, ...noOutline },
   clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: 4 },
-  favChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, maxWidth: '100%', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card },
+  favChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, maxWidth: '100%', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card },
   favText: { flexShrink: 1, color: colors.text, fontSize: 13, ...F.semibold },
-  muted: { color: colors.textDim, fontSize: 14, ...F.regular, lineHeight: 20 },
-  sourceTag: { color: colors.textMuted, fontSize: 11, ...F.semibold },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, marginTop: 4 },
-  card: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 18, gap: spacing.md },
+  muted: { color: colors.textDim, fontSize: 13, ...F.regular, lineHeight: 20 },
+  sourceTag: { color: colors.textMuted, fontSize: 12, ...F.semibold },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.card, marginTop: 4 },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 18, gap: spacing.md },
   cardTitle: { color: colors.text, fontSize: 16, ...F.semibold },
   mealRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 12 },
   macroLine: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
   trash: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   tray: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.md, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.cardBorder },
-  trayBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 64, borderRadius: 18, paddingLeft: spacing.md, paddingRight: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.red, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  trayBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 64, borderRadius: 16, paddingLeft: spacing.md, paddingRight: 8, backgroundColor: colors.surface, width: '100%', maxWidth: 640, alignSelf: 'center' },
   trayMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: 62 },
   logBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: 18, borderRadius: 999, backgroundColor: colors.red },
-  logText: { color: colors.text, fontSize: 15, ...F.bold },
-  badge: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 6, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: colors.text, fontSize: 14, ...F.bold, fontVariant: ['tabular-nums'] },
-  trayTitle: { color: colors.text, fontSize: 15, ...F.bold },
+  logText: { color: colors.text, fontSize: 16, ...F.semibold },
+  badge: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 6, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: colors.bg, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
+  trayTitle: { color: colors.text, fontSize: 16, ...F.semibold },
   traySub: { color: colors.textDim, fontSize: 12, ...F.semibold, fontVariant: ['tabular-nums'] },
-  toast: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '90%', paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.cardBorder },
-  toastText: { color: colors.text, fontSize: 14, ...F.semibold },
+  toast: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '90%', paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: colors.fill },
+  toastText: { color: colors.text, fontSize: 13, ...F.semibold },
 });

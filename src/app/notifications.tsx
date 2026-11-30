@@ -40,7 +40,7 @@ export default function Notifications() {
           {data.map((n) => (
             <Row key={n.id} gap={spacing.md} style={styles.row}>
               <View style={styles.icon}>
-                <Icon name={ICON[n.kind]} size={18} color={colors.text} />
+                <Icon name={ICON[n.kind]} size={20} color={colors.textDim} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt v="h3">{n.title}</Txt>
@@ -60,6 +60,6 @@ export default function Notifications() {
 
 const styles = StyleSheet.create({
   row: { paddingVertical: 14, alignItems: 'flex-start' },
-  icon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.fill, ...outline, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red },
+  icon: { width: 24, paddingTop: 2, alignItems: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.text },
 });

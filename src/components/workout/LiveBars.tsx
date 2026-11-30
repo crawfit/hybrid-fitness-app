@@ -86,7 +86,7 @@ export function RestBar({ compact }: { compact?: boolean }) {
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={r}
-            stroke={over ? logColors.done : logColors.accent}
+            stroke={over ? logColors.done : colors.text}
             strokeWidth={STROKE}
             fill="none"
             strokeLinecap="round"
@@ -155,40 +155,40 @@ export function ResumeBar() {
         <Text style={styles.resumeTime}>{formatElapsed(elapsedSec(workout, now))}{workout.pausedAt ? ' · paused' : ''}</Text>
       </View>
       <Text style={styles.resumeCta}>Resume</Text>
-      <Icon name="chevron-up" size={18} color={logColors.accent} />
+      <Icon name="chevron-up" size={18} color={colors.text} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 30, backgroundColor: logColors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.lg },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 30, backgroundColor: logColors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.lg },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%', maxWidth: 640, alignSelf: 'center' },
-  panelTitle: { color: colors.text, fontSize: 20, ...F.semibold },
+  panelTitle: { color: colors.text, fontSize: 17, ...F.semibold },
   hide: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 8 },
-  hideText: { color: colors.textDim, fontSize: 15, ...F.semibold },
-  ringClock: { color: colors.text, fontSize: 56, ...F.bold, letterSpacing: -1.5, fontVariant: ['tabular-nums'] },
-  ringSub: { color: colors.textDim, fontSize: 14, ...F.medium, fontVariant: ['tabular-nums'] },
+  hideText: { color: colors.textDim, fontSize: 16, ...F.semibold },
+  ringClock: { color: colors.text, fontSize: 34, ...F.semibold, fontVariant: ['tabular-nums'] },
+  ringSub: { color: colors.textDim, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
   panelBtns: { flexDirection: 'row', gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   bigAdj: { flex: 1, height: 56, borderRadius: 999, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   bigAdjText: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
-  bigSkip: { flex: 1.3, height: 56, borderRadius: 999, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center' },
-  bigSkipText: { color: colors.text, fontSize: 17, ...F.bold },
+  bigSkip: { flex: 1.3, height: 56, borderRadius: 999, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' },
+  bigSkipText: { color: colors.bg, fontSize: 17, ...F.semibold },
   restWrap: { backgroundColor: logColors.surface, borderTopWidth: hairline, borderTopColor: logColors.hairline },
   track: { height: 2, backgroundColor: logColors.hairline },
-  trackFill: { height: 2, backgroundColor: logColors.accent },
+  trackFill: { height: 2, backgroundColor: colors.text },
   restInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, height: 56, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  adj: { height: 44, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: logColors.surface2, ...outline, alignItems: 'center', justifyContent: 'center' },
-  adjText: { color: colors.text, fontSize: 15, ...F.semibold, fontVariant: ['tabular-nums'] },
-  clock: { flex: 1, textAlign: 'center', color: colors.text, fontSize: 26, ...F.bold, fontVariant: ['tabular-nums'] },
-  skip: { height: 44, paddingHorizontal: 18, borderRadius: radius.sm, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center' },
-  skipText: { color: colors.text, fontSize: 15, ...F.bold },
+  adj: { height: 44, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
+  adjText: { color: colors.text, fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'] },
+  clock: { flex: 1, textAlign: 'center', color: colors.text, fontSize: 28, ...F.semibold, fontVariant: ['tabular-nums'] },
+  skip: { height: 44, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  skipText: { color: colors.text, fontSize: 16, ...F.semibold },
   banner: { position: 'absolute', top: 8, left: spacing.lg, right: spacing.lg, zIndex: 20, flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: logColors.surface2, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: logColors.pr, maxWidth: 608, alignSelf: 'center' },
   bannerIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: logColors.prSoft, alignItems: 'center', justifyContent: 'center' },
-  bannerTitle: { color: colors.text, fontSize: 15, ...F.semibold },
-  bannerLabel: { color: logColors.pr, fontSize: 14, ...F.semibold },
+  bannerTitle: { color: colors.text, fontSize: 16, ...F.semibold },
+  bannerLabel: { color: logColors.pr, fontSize: 13, ...F.semibold },
   resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.md, marginBottom: spacing.sm, paddingHorizontal: spacing.lg, height: 54, borderRadius: radius.md, backgroundColor: logColors.surface2, borderWidth: 1, borderColor: colors.line },
-  resumeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: logColors.accent },
-  resumeName: { color: colors.text, fontSize: 15, ...F.semibold },
-  resumeTime: { color: logColors.accent, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
-  resumeCta: { color: logColors.accent, fontSize: 15, ...F.semibold },
+  resumeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.green },
+  resumeName: { color: colors.text, fontSize: 16, ...F.semibold },
+  resumeTime: { color: colors.textDim, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
+  resumeCta: { color: colors.text, fontSize: 16, ...F.semibold },
 });

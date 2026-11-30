@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import React from 'react';
 import {
@@ -21,12 +20,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/state';
 import { colors, F, hairline, radius, spacing, type } from '@/theme';
 import { avatarFor } from './avatars';
+import { LucideIconByName, type IconName } from './icons';
 
-export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+export type { IconName } from './icons';
 
-/** Ionicons — prefer the `-outline` variants; use filled only for active/selected states. */
+/** Lucide line icon (stroke 1.6-1.75) by its app name; never placed on a coloured tile. */
 export function Icon({ name, size = 20, color = colors.text }: { name: IconName; size?: number; color?: string }) {
-  return <Ionicons name={name} size={size} color={color} />;
+  return <LucideIconByName name={name} size={size} color={color} />;
 }
 
 // ---------------------------------------------------------------- text
@@ -170,7 +170,7 @@ export function Section({ title, action, onAction, children }: { title: string; 
   return (
     <View style={{ gap: spacing.sm + 2 }}>
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Txt v="title" style={{ fontSize: 20 }}>
+        <Txt v="title">
           {title}
         </Txt>
         {action ? (
@@ -203,7 +203,7 @@ export function ListGroup({ children, style }: { children: React.ReactNode; styl
 
 // ---------------------------------------------------------------- controls
 
-/** Primary = red pill, white text. Secondary = transparent pill with a 1px border. */
+/** Primary = the screen's one red CTA. Secondary = raised neutral pill (no border). */
 export function Button({
   label,
   onPress,
@@ -215,13 +215,14 @@ export function Button({
 }: {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** primary = the screen's single red CTA; inverse = white pill for a strong action on overlays */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'inverse';
   icon?: IconName;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
 }) {
-  const fg = variant === 'danger' ? colors.red : variant === 'ghost' ? colors.textDim : variant === 'primary' ? '#FFFFFF' : colors.text;
+  const fg = variant === 'danger' ? colors.heart : variant === 'ghost' ? colors.textDim : variant === 'primary' ? colors.onAccent : variant === 'inverse' ? colors.bg : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -231,8 +232,9 @@ export function Button({
         styles.btn,
         small && styles.btnSmall,
         variant === 'primary' && { backgroundColor: pressed ? colors.redPressed : colors.red },
-        (variant === 'secondary' || variant === 'danger') && { borderWidth: 1, borderColor: variant === 'danger' ? colors.red : colors.outline },
-        pressed && variant !== 'primary' && { opacity: 0.7 },
+        (variant === 'secondary' || variant === 'danger') && { backgroundColor: colors.surface },
+        variant === 'inverse' && { backgroundColor: colors.text },
+        pressed && variant !== 'primary' && { opacity: 0.75 },
         disabled && { opacity: 0.35 },
         style,
       ]}>
@@ -278,7 +280,7 @@ export function Pill({ label, color, filled }: { label: string; color?: string; 
   return (
     <View style={[styles.pill, filled && { backgroundColor: color ?? colors.text, borderColor: color ?? colors.text }]}>
       {color && !filled ? <View style={[styles.pillDot, { backgroundColor: color }]} /> : null}
-      <Text style={[styles.pillText, { color: filled ? '#000000' : colors.text }]}>{label}</Text>
+      <Text style={[styles.pillText, { color: filled ? colors.bg : colors.text }]}>{label}</Text>
     </View>
   );
 }
@@ -297,7 +299,7 @@ export function Segmented<T extends string>({ options, value, onChange, underlin
           return (
             <Pressable key={o.value} onPress={() => onChange(o.value)} style={styles.underlineItem} accessibilityRole="tab" accessibilityState={{ selected: active }}>
               <Text style={[styles.underlineText, active && { color: colors.text }]}>{o.label}</Text>
-              <View style={[styles.underlineBar, active && { backgroundColor: colors.red }]} />
+              <View style={[styles.underlineBar, active && { backgroundColor: colors.selected }]} />
             </Pressable>
           );
         })}
@@ -330,9 +332,9 @@ export function ToggleRow({ label, hint, value, onChange, icon }: { label: strin
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: colors.fillHigh, true: colors.red }}
-        thumbColor="#FFFFFF"
-        {...({ activeThumbColor: '#FFFFFF' } as object)}
+        trackColor={{ false: colors.fillHigh, true: colors.green }}
+        thumbColor={colors.white}
+        {...({ activeThumbColor: colors.white } as object)}
       />
     </Row>
   );
@@ -362,11 +364,11 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
   );
 }
 
-/** Rounded-square icon tile on the elevated grey (activity type, routine icon). */
-export function Thumb({ icon = 'barbell-outline', size = 44, color = colors.text, tint }: { icon?: IconName; size?: number; color?: string; tint?: string }) {
+/** Leading icon for a row: a plain line icon in a fixed-width slot (no coloured tile). */
+export function Thumb({ icon = 'barbell-outline', size = 44, color = colors.textDim }: { icon?: IconName; size?: number; color?: string; tint?: string }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: tint ?? colors.fill, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={size * 0.5} color={color} />
+    <View style={{ width: size * 0.6, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={Math.min(22, size * 0.5)} color={color} />
     </View>
   );
 }
@@ -382,7 +384,7 @@ export function Avatar({ name, color, size = 40, id, ring }: { name: string; col
   const inner = ring ? size - 6 : size;
   const face = (
     <View style={{ width: inner, height: inner, borderRadius: inner / 2, overflow: 'hidden', backgroundColor: color ?? colors.fill, alignItems: 'center', justifyContent: 'center' }}>
-      {src ? <Image source={src} style={{ width: inner, height: inner }} accessibilityLabel={name} /> : <Text style={{ color: '#FFFFFF', ...F.bold, fontSize: inner * 0.38 }}>{initials}</Text>}
+      {src ? <Image source={src} style={{ width: inner, height: inner }} accessibilityLabel={name} /> : <Text style={{ color: colors.white, ...F.semibold, fontSize: inner * 0.38 }}>{initials}</Text>}
     </View>
   );
   if (!ring) return face;
@@ -404,12 +406,12 @@ export function Stat({ label, value, unit, color }: { label: string; value: stri
   );
 }
 
-/** Coloured badge (PR gold, effort purple, performance teal…). */
+/** Quiet tag: neutral chip fill, coloured dot/icon only (no tinted fills or outlines). */
 export function Badge({ label, color, icon }: { label: string; color: string; icon?: IconName }) {
   return (
-    <View style={[styles.badge, { borderColor: color, backgroundColor: `${color}22` }]}>
-      {icon ? <Icon name={icon} size={13} color={color} /> : null}
-      <Text style={[styles.badgeText, { color }]}>{label}</Text>
+    <View style={styles.badge}>
+      {icon ? <Icon name={icon} size={13} color={color} /> : <View style={[styles.pillDot, { backgroundColor: color }]} />}
+      <Text style={styles.badgeText}>{label}</Text>
     </View>
   );
 }
@@ -417,7 +419,7 @@ export function Badge({ label, color, icon }: { label: string; color: string; ic
 export function Loading() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl }}>
-      <ActivityIndicator color={colors.red} />
+      <ActivityIndicator color={colors.textDim} />
     </View>
   );
 }
@@ -448,41 +450,41 @@ export function goBack(fallback: string) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { flexGrow: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl * 2, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  topLarge: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  content: { paddingHorizontal: spacing.page, paddingTop: spacing.sm, paddingBottom: spacing.xxl * 2, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  topLarge: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.page, paddingTop: spacing.md, paddingBottom: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   topLargeRight: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingBottom: 2 },
   topBar: { height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, width: '100%', maxWidth: 640, alignSelf: 'center' },
   topSide: { width: 104, flexDirection: 'row', alignItems: 'center', gap: 2 },
   topAvatar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topCenter: { flex: 1, alignItems: 'center' },
-  topTitle: { ...F.bold, fontSize: 17, color: colors.text },
-  topSub: { ...F.medium, fontSize: 11, color: colors.textDim, marginTop: 1 },
-  card: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, padding: 18, gap: spacing.md },
-  cardAccent: { borderWidth: 1, borderColor: colors.red },
+  topTitle: { ...F.semibold, fontSize: 17, color: colors.text },
+  topSub: { ...F.medium, fontSize: 12, color: colors.textDim, marginTop: 1 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  cardAccent: { backgroundColor: colors.surface },
   cardPressed: { opacity: 0.8 },
-  group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingHorizontal: 18 },
+  group: { overflow: 'hidden', backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: spacing.lg },
   groupDivider: { height: hairline, backgroundColor: colors.hairline },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.pill },
   btnSmall: { minHeight: 36, paddingHorizontal: spacing.md, gap: 6 },
   btnText: { ...F.semibold, fontSize: 16 },
-  btnTextSmall: { fontSize: 14 },
+  btnTextSmall: { fontSize: 13 },
   iconBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  circleBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  badgeDot: { position: 'absolute', top: 9, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.bg },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.fill },
+  circleBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  badgeDot: { position: 'absolute', top: 9, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.text, borderWidth: 1.5, borderColor: colors.bg },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.fill, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   pillDot: { width: 7, height: 7, borderRadius: 4 },
-  pillText: { ...F.semibold, fontSize: 12 },
+  pillText: { ...F.medium, fontSize: 12 },
   chipRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  chip: { flexGrow: 1, flexBasis: 0, minWidth: 64, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
-  chipActive: { borderColor: colors.red, borderWidth: 1.5, backgroundColor: colors.redSoft },
-  chipText: { ...F.semibold, fontSize: 14, color: colors.textDim },
-  chipTextActive: { color: colors.red },
-  underlineWrap: { flexDirection: 'row', borderBottomWidth: hairline, borderBottomColor: colors.hairline },
+  chip: { flexGrow: 1, flexBasis: 0, minWidth: 64, height: 36, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
+  chipActive: { backgroundColor: colors.selectedFill },
+  chipText: { ...F.medium, fontSize: 13, color: colors.textDim },
+  chipTextActive: { color: colors.selected },
+  underlineWrap: { flexDirection: 'row', borderBottomWidth: hairline, borderBottomColor: colors.pageHairline },
   underlineItem: { flex: 1, alignItems: 'center', paddingTop: 10, minHeight: 44, justifyContent: 'space-between' },
-  underlineText: { ...F.bold, fontSize: 16, color: colors.textDim },
+  underlineText: { ...F.medium, fontSize: 16, color: colors.textDim },
   underlineBar: { height: 2, alignSelf: 'stretch', marginHorizontal: spacing.lg, borderRadius: 1, backgroundColor: 'transparent', marginTop: 8 },
   listRow: { minHeight: 56, paddingVertical: 12, justifyContent: 'center' },
-  input: { ...F.medium, backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.fill, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 13, fontSize: 16 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
-  badgeText: { ...F.bold, fontSize: 12 },
+  input: { ...F.regular, backgroundColor: colors.fill, borderRadius: radius.md, color: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 13, fontSize: 16 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.pill, backgroundColor: colors.fill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  badgeText: { ...F.medium, fontSize: 12, color: colors.text },
 });

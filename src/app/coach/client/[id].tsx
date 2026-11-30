@@ -52,7 +52,7 @@ export default function ClientDetail() {
     <Screen stackTitle={s.user.name}>
       <Card>
         <Row gap={spacing.md}>
-          <Avatar id={s.user.id} name={s.user.name} color={s.user.avatarColor} size={60} ring={colors.red} />
+          <Avatar id={s.user.id} name={s.user.name} color={s.user.avatarColor} size={60} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt v="h2">{s.user.name}</Txt>
             <Txt v="small">{s.user.goal}</Txt>
@@ -81,7 +81,7 @@ export default function ClientDetail() {
         <Card style={{ gap: spacing.md }}>
           {sessions.map((x) => (
             <Row key={x.id}>
-              <Icon name={x.done ? 'checkmark-circle' : x.date < t ? 'close-circle-outline' : 'ellipse-outline'} color={x.done ? colors.green : x.date < t ? colors.red : colors.textMuted} size={18} />
+              <Icon name={x.done ? 'checkmark-circle' : x.date < t ? 'close-circle-outline' : 'ellipse-outline'} color={x.done ? colors.green : x.date < t ? colors.amber : colors.textMuted} size={18} />
               <Txt v="body" style={{ flex: 1 }} numberOfLines={1}>{x.label}</Txt>
               <Txt v="caption">{relativeDay(x.date, t)}</Txt>
             </Row>
@@ -100,7 +100,7 @@ export default function ClientDetail() {
             <Txt v="small">No targets set.</Txt>
           )}
           <Row>
-            <Stat label="Logged" value={`${loggedDays.size}/7`} unit="days" color={loggedDays.size < 4 ? colors.red : undefined} />
+            <Stat label="Logged" value={`${loggedDays.size}/7`} unit="days" color={loggedDays.size < 4 ? colors.amber : undefined} />
             <Stat label="Avg kcal" value={Math.round(avg.kcal / n)} />
             <Stat label="Avg protein" value={Math.round(avg.proteinG / n)} unit="g" />
           </Row>

@@ -42,7 +42,7 @@ export default function CoachHome() {
       <Card>
         <Row>
           <Stat label="Clients" value={data.clients.length} />
-          <Stat label="Need attention" value={flagged.length} color={flagged.length ? colors.red : undefined} />
+          <Stat label="Need attention" value={flagged.length} color={flagged.length ? colors.amber : undefined} />
           <Stat label="7-day compliance" value={`${Math.round(avgCompliance * 100)}%`} />
         </Row>
       </Card>
@@ -67,7 +67,7 @@ function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
         <View style={{ flex: 1, gap: 4 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Txt v="h3">{c.user.name}</Txt>
-            <Txt v="h3" color={pct < 50 ? colors.red : colors.text}>
+            <Txt v="h3" color={pct < 50 ? colors.amber : colors.text}>
               {pct}%
             </Txt>
           </Row>
@@ -89,7 +89,7 @@ function ClientRow({ c, last }: { c: ClientSummary; last: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  group: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
+  group: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden' },
   row: { paddingHorizontal: spacing.lg, paddingVertical: 14 },
   rowDivider: { borderBottomWidth: hairline, borderBottomColor: colors.hairline },
 });

@@ -1,190 +1,202 @@
 /**
- * Design tokens — the single source of truth for the look.
+ * Design tokens — the single source of truth for the look. Never hard-code a colour,
+ * font or size in a screen; pull it from here.
  *
- * Direction: black + white, iOS-style neutrals, ONE red accent used sparingly
- * (primary CTA, active states, PR/streak highlights). No glows, no gradients,
- * no all-caps. Type uses the platform system font (SF Pro on iOS / Safari,
- * Roboto on Android) with a tight weight range: 400 / 500 / 600 / 700.
- *
- * Never hard-code hex values or font sizes in screens — pull them from here.
+ * Direction: MacroFactor-style dark UI.
+ *  - Surfaces step up in lightness instead of using borders or shadows:
+ *    page #141414 → card #1F1F1F → raised #2A2A2A → chips / inputs #383838.
+ *  - Dividers are 0.5 px hairlines (#2C2C2C on the page, #333333 inside cards).
+ *  - Text #F2F2F2 / #A3A3A3 / #6B6B6B. Sentence case everywhere, no letter-spaced caps.
+ *  - ONE accent, red #E8202A, for at most one element per screen: the main CTA.
+ *    Active tabs, selections and progress are white / neutral.
+ *  - Data colours: protein #6E9BF5, carbs #5FC48A, fat #E3B95A, calories #E6E6E6;
+ *    success green #4CC38A (checked sets, done tasks).
  */
 import { StyleSheet } from 'react-native';
 
-/**
- * Dark mode, Everfit-style layout (see docs in CLAUDE.md):
- *  - cards #161616 with a subtle 1px #262626 border, radius 18, padding 16-20
- *  - canvas pure black, cards a visible grey step (#161616), elevated/pill #212120
- *  - near-white text (#F7F7F7) with grey secondary text
- *  - ONE brand accent, true red #E10600 (never orange) — active tab, primary CTAs,
- *    selected chips, streak flame, current-period chart series
- *  - semantic colours give the UI life: performance teal, effort purple, gold PRs,
- *    success green
- * Legacy token names are kept so components stay stable.
- */
-const RED = '#E10600';
+const RED = '#E8202A';
 
 export const palette = {
-  bg: '#000000',
-  surface: '#161616', // cards
-  surface2: '#212120', // tab pill, chips, inputs, pressed rows
-  surface3: '#2A2A2A', // sheets, selected chip fill
-  divider: '#2E2E2C',
-  cardBorder: '#262626', // 1px card outline (Everfit-style)
-  border: '#3A3A37',
-  textPrimary: '#F7F7F7',
-  textSecondary: '#A0A0A0',
-  textTertiary: '#8A8A88',
+  bg: '#141414', // page
+  surface: '#1F1F1F', // cards
+  surface2: '#2A2A2A', // raised: sheets, pressed rows, secondary buttons, tab bar
+  surface3: '#383838', // chips, inputs, toggles
+  divider: '#2C2C2C', // hairline on the page
+  dividerOnCard: '#333333', // hairline inside cards
+  textPrimary: '#F2F2F2',
+  textSecondary: '#A3A3A3',
+  textTertiary: '#6B6B6B',
   accent: RED,
-  accentPressed: '#B80500',
-  accentSoft: 'rgba(225,6,0,0.16)',
-  accentHalo: 'rgba(225,6,0,0.30)',
-  performance: '#48C0C8',
-  effort: '#BB6DF7',
-  effortDeep: '#710AB1',
-  gold: '#F5C04A',
-  success: '#3DDC84',
-  warning: '#F5A623',
-  heart: '#FF4D4D',
-  rank2: '#C6C6C6',
-  rank3: '#CD7F32',
+  accentPressed: '#C41A23',
+  protein: '#6E9BF5',
+  carbs: '#5FC48A',
+  fat: '#E3B95A',
+  calories: '#E6E6E6',
+  success: '#4CC38A',
+  gold: '#E3B95A', // PRs, #1 — shares the warm macro hue, used sparingly
+  warning: '#E0A24E',
+  heart: '#E5484D',
+  rank2: '#BDBDBD',
+  rank3: '#B8865B',
+  black: '#000000',
 } as const;
 
 export const colors = {
   // surfaces
   bg: palette.bg,
-  surface: palette.surface2,
   card: palette.surface,
-  cardBorder: palette.cardBorder,
-  /** text/icons on top of photos (under the dark gradient) */
-  onPhoto: 'rgba(255,255,255,0.85)',
-  onPhotoDim: 'rgba(255,255,255,0.72)',
-  scrim: 'rgba(0,0,0,0.55)',
+  /** raised surface (sheets, pressed rows, secondary buttons) */
+  surface: palette.surface2,
   cardHigh: palette.surface2,
-  fill: palette.surface2,
-  fillHigh: palette.border,
-  sheet: palette.surface3,
+  sheet: palette.surface2,
+  /** chips, inputs, toggles, progress tracks */
+  fill: palette.surface3,
+  fillHigh: palette.surface3,
+  /** cards have no borders; kept so older styles resolve to nothing visible */
+  cardBorder: 'transparent',
   border: palette.divider,
-  hairline: palette.divider,
-  /** outline for chips / inputs */
-  line: palette.border,
-  /** outline for secondary buttons */
-  outline: palette.border,
+  hairline: palette.dividerOnCard,
+  pageHairline: palette.divider,
+  line: palette.surface3,
+  outline: palette.surface3,
+  /** text / icons over photos (flat scrim, no gradients) */
+  onPhoto: 'rgba(242,242,242,0.9)',
+  onPhotoDim: 'rgba(242,242,242,0.72)',
+  scrim: 'rgba(0,0,0,0.5)',
+  photoShade: 'rgba(0,0,0,0.45)',
+  modalBackdrop: 'rgba(0,0,0,0.6)',
+  tabBarGlass: 'rgba(31,31,31,0.92)',
+  shadow: palette.black,
+  white: '#FFFFFF',
 
   // text
   text: palette.textPrimary,
   textDim: palette.textSecondary,
   textMuted: palette.textTertiary,
+  /** text on the red CTA */
+  onAccent: '#FFFFFF',
 
-  // brand
+  // brand — the main CTA only
   red: RED,
   redPressed: palette.accentPressed,
-  redSoft: palette.accentSoft,
+  redSoft: 'rgba(232,32,42,0.14)',
+  /** neutral "selected" state for chips, segments, tabs */
+  selected: palette.textPrimary,
+  selectedFill: palette.surface3,
 
   // semantic
   green: palette.success,
   amber: palette.warning,
-  blue: palette.performance,
-  performance: palette.performance,
-  effort: palette.effort,
+  blue: palette.protein,
+  performance: palette.protein,
+  effort: '#A48BE0',
   gold: palette.gold,
   heart: palette.heart,
   rank2: palette.rank2,
   rank3: palette.rank3,
 
   // data viz
-  kcal: palette.textPrimary,
-  protein: palette.performance,
-  carbs: palette.gold,
-  fat: palette.effort,
-  chart: RED,
+  kcal: palette.calories,
+  protein: palette.protein,
+  carbs: palette.carbs,
+  fat: palette.fat,
+  chart: palette.calories,
+  chartCompare: palette.textTertiary,
+
+  // generated imagery (maps, body figures)
+  mapBg: '#1A1A1A',
+  mapStreet: '#262626',
+  mapStreetMajor: '#303030',
+  mapPark: 'rgba(76,195,138,0.06)',
+  mapWater: 'rgba(110,155,245,0.12)',
+  mapRoute: palette.textPrimary,
+  figureBase: palette.surface3,
+  figureHot: palette.calories,
 } as const;
 
-/** Workout-logging tokens (Train tab + live Hevy-style log). */
+/** Workout-logging tokens (Train tab + live log). */
 export const logColors = {
   canvas: palette.bg,
   surface: palette.surface,
   surface2: palette.surface2,
-  hairline: palette.divider,
+  hairline: palette.dividerOnCard,
   accent: RED,
   accentPressed: palette.accentPressed,
-  accentSoft: palette.accentSoft,
-  done: palette.success, // checked sets (Hevy green)
-  doneWash: 'rgba(61,220,132,0.14)',
+  accentSoft: 'rgba(232,32,42,0.14)',
+  /** current item (active set bar, current page) — neutral, not red */
+  current: palette.textPrimary,
+  done: palette.success, // checked sets stay green
+  doneWash: 'rgba(76,195,138,0.12)',
   pr: palette.gold,
-  prSoft: 'rgba(245,192,74,0.16)',
-  prLine: 'rgba(245,192,74,0.45)',
+  prSoft: 'rgba(227,185,90,0.14)',
+  prLine: 'rgba(227,185,90,0.4)',
   warm: palette.warning, // W
-  drop: palette.performance, // D
-  fail: RED, // F + destructive
-  superset: [palette.effort, palette.performance, palette.gold, palette.success, palette.heart, RED],
+  drop: palette.protein, // D
+  fail: palette.heart, // F
+  superset: [palette.protein, palette.carbs, palette.fat, '#A48BE0', palette.textSecondary, palette.heart],
 } as const;
 
-/** Spread into a style to give a control its outline. */
-export const outline = { borderWidth: 1, borderColor: palette.border } as const;
+/** Controls are separated by fill, not outlines. */
+export const outline = {} as const;
 
-/** 4-pt grid; 16 is the default gutter. */
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 14, xl: 20, pill: 999 } as const;
-export const hairline = StyleSheet.hairlineWidth;
+/** 4-pt grid. `page` is the 20 px side padding of every screen. */
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, page: 20, xl: 24, xxl: 32 } as const;
+/** Radii: 8 / 12 / 16, plus pills. */
+export const radius = { sm: 8, md: 12, lg: 16, xl: 16, pill: 999 } as const;
+/** 0.5 px dividers (hairline on high-density screens). */
+export const hairline = Math.max(StyleSheet.hairlineWidth, 0.5);
 
-/** Legacy weight strings (still used by react-native-svg text). Prefer `F`. */
+/** Weight strings for react-native-svg text. Only 400 / 500 / 600 exist in the app. */
 export const font = {
   regular: '400' as const,
   medium: '500' as const,
   semibold: '600' as const,
-  bold: '700' as const,
-  extrabold: '800' as const,
 };
 
 /**
- * Plus Jakarta Sans, one family per weight (loaded in app/_layout.tsx).
- * Custom fonts don't synthesise weights reliably on iOS/Android/web, so styles
- * pick a weight by spreading `...F.bold` instead of setting `fontWeight`.
+ * DM Sans, one family per weight (loaded in app/_layout.tsx). Only 400 / 500 / 600 —
+ * there is no bold. Spread `...F.medium` etc.; never set `fontWeight`.
  */
 export const FONT_FILES = {
-  PlusJakartaSans_400Regular: require('@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf'),
-  PlusJakartaSans_500Medium: require('@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf'),
-  PlusJakartaSans_600SemiBold: require('@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf'),
-  PlusJakartaSans_700Bold: require('@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf'),
-  PlusJakartaSans_800ExtraBold: require('@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf'),
+  DMSans_400Regular: require('@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf'),
+  DMSans_500Medium: require('@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf'),
+  DMSans_600SemiBold: require('@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf'),
 };
 
 export const F = {
-  regular: { fontFamily: 'PlusJakartaSans_400Regular' },
-  medium: { fontFamily: 'PlusJakartaSans_500Medium' },
-  semibold: { fontFamily: 'PlusJakartaSans_600SemiBold' },
-  bold: { fontFamily: 'PlusJakartaSans_700Bold' },
-  extrabold: { fontFamily: 'PlusJakartaSans_800ExtraBold' },
+  regular: { fontFamily: 'DMSans_400Regular' },
+  medium: { fontFamily: 'DMSans_500Medium' },
+  semibold: { fontFamily: 'DMSans_600SemiBold' },
 } as const;
 
 /** Body family name (for places that only take a family, e.g. SVG text). */
 export const fontFamily = F.regular.fontFamily;
 const TAB = { fontVariant: ['tabular-nums' as const] };
 
+/** Allowed sizes: 34 (big numbers), 28 (screen titles), 17, 16 (body), 13, 12. */
+export const fontSize = { big: 34, title: 28, lg: 17, body: 16, sm: 13, xs: 12 } as const;
+
 /**
- * Type scale (Everfit-style). Variant names are what <Txt v="…"> accepts.
- *  page     — page titles ("Hello Jordan!", "Train") 30/700
- *  kicker   — 12/600 UPPERCASE, letter-spaced ("TODAY, NOV 29")
- *  title    — section titles 20/600
- *  hero / display — big numbers (tabular)
- *  h1/h2/h3 — card headings
- *  stat     — stat values 22/700 tabular · statLabel 12/500 secondary (label ABOVE value)
- *  body 15 / small (meta) / label / caption
+ * Type scale (DM Sans, sentence case, tabular numbers for stats).
+ *  page    — screen titles 28/600
+ *  kicker  — small line above a title 13/500 secondary (sentence case, no tracking)
+ *  hero / display — big numbers 34/600
+ *  title   — section titles 17/600
+ *  h1/h2/h3, stat / statLabel, body 16, small 13, label, caption 12
  */
 export const type = {
-  page: { ...F.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6, color: colors.text },
-  kicker: { ...F.semibold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase' as const, color: colors.textDim },
-  hero: { ...F.extrabold, fontSize: 42, letterSpacing: -1, lineHeight: 48, color: colors.text, ...TAB },
-  display: { ...F.extrabold, fontSize: 40, letterSpacing: -1, color: colors.text, ...TAB },
-  title: { ...F.semibold, fontSize: 20, letterSpacing: -0.3, color: colors.text },
-  h1: { ...F.bold, fontSize: 24, letterSpacing: -0.4, color: colors.text },
-  h2: { ...F.bold, fontSize: 19, letterSpacing: -0.2, color: colors.text },
-  h3: { ...F.semibold, fontSize: 16, color: colors.text },
-  stat: { ...F.bold, fontSize: 22, letterSpacing: -0.4, color: colors.text, ...TAB },
-  statLabel: { ...F.medium, fontSize: 12, letterSpacing: 0.2, color: colors.textDim },
-  body: { ...F.regular, fontSize: 15, lineHeight: 21, color: colors.text },
+  page: { ...F.semibold, fontSize: 28, lineHeight: 34, color: colors.text },
+  kicker: { ...F.medium, fontSize: 13, color: colors.textDim },
+  hero: { ...F.semibold, fontSize: 34, lineHeight: 40, color: colors.text, ...TAB },
+  display: { ...F.semibold, fontSize: 34, color: colors.text, ...TAB },
+  title: { ...F.semibold, fontSize: 17, color: colors.text },
+  h1: { ...F.semibold, fontSize: 28, lineHeight: 34, color: colors.text },
+  h2: { ...F.semibold, fontSize: 17, color: colors.text },
+  h3: { ...F.medium, fontSize: 16, color: colors.text },
+  stat: { ...F.semibold, fontSize: 17, color: colors.text, ...TAB },
+  statLabel: { ...F.regular, fontSize: 13, color: colors.textDim },
+  body: { ...F.regular, fontSize: 16, lineHeight: 22, color: colors.text },
   small: { ...F.regular, fontSize: 13, lineHeight: 18, color: colors.textDim },
-  /** section headers & field labels — sentence case */
-  label: { ...F.semibold, fontSize: 13, color: colors.textDim },
-  caption: { ...F.medium, fontSize: 12, color: colors.textDim },
+  label: { ...F.medium, fontSize: 13, color: colors.textDim },
+  caption: { ...F.regular, fontSize: 12, color: colors.textDim },
 };

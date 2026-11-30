@@ -110,17 +110,17 @@ function defaultName() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
-  navSave: { color: logColors.accent, fontSize: 17, ...F.semibold, paddingHorizontal: spacing.sm },
+  navSave: { color: colors.text, fontSize: 17, ...F.semibold, paddingHorizontal: spacing.sm },
   content: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   titleWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: logColors.surface2, borderRadius: radius.md, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: logColors.hairline },
-  titleInput: { flex: 1, color: colors.text, fontSize: 20, ...F.bold, paddingVertical: 12, outlineStyle: 'none' } as object,
+  titleInput: { flex: 1, color: colors.text, fontSize: 17, ...F.semibold, paddingVertical: 12, outlineStyle: 'none' } as object,
   stats: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   stat: { flex: 1, gap: 4, paddingBottom: 10 },
   label: { color: colors.textDim, fontSize: 13, ...F.regular },
-  value: { color: colors.text, fontSize: 18, ...F.bold, fontVariant: ['tabular-nums'] },
-  durInput: { color: logColors.accent, fontSize: 18, ...F.bold, paddingVertical: 8, backgroundColor: logColors.surface2, ...outline, fontVariant: ['tabular-nums'] },
+  value: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
+  durInput: { color: colors.text, fontSize: 17, ...F.semibold, paddingVertical: 8, backgroundColor: logColors.surface2, fontVariant: ['tabular-nums'] },
   whenRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg, borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
-  whenValue: { color: colors.text, fontSize: 15, ...F.regular },
-  notes: { minHeight: 100, textAlignVertical: 'top', backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md },
+  whenValue: { color: colors.text, fontSize: 16, ...F.regular },
+  notes: { minHeight: 100, textAlignVertical: 'top', backgroundColor: logColors.surface2, borderRadius: radius.md },
   foot: { color: colors.textDim, fontSize: 13, lineHeight: 18, ...F.regular },
 });

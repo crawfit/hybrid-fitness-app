@@ -10,7 +10,7 @@ export function Ring({
   progress,
   size = 72,
   stroke = 8,
-  color = colors.red,
+  color = colors.kcal,
   children,
 }: {
   progress: number;
@@ -64,8 +64,8 @@ export function MacroRings({
       {items.map((i) => (
         <View key={i.label} style={{ alignItems: 'center', gap: 6 }}>
           <Ring progress={i.t ? i.v / i.t : 0} size={size} stroke={7} color={i.color}>
-            <Text style={{ color: colors.text, ...F.bold, fontSize: 16 }}>{Math.round(i.v)}</Text>
-            <Text style={{ color: colors.textDim, fontSize: 11, ...F.medium }}>/ {Math.round(i.t)}{i.unit}</Text>
+            <Text style={{ color: colors.text, ...F.semibold, fontSize: 16 }}>{Math.round(i.v)}</Text>
+            <Text style={{ color: colors.textDim, fontSize: 12, ...F.medium }}>/ {Math.round(i.t)}{i.unit}</Text>
           </Ring>
           <Txt v="caption">{i.label}</Txt>
         </View>
@@ -74,7 +74,7 @@ export function MacroRings({
   );
 }
 
-export function ProgressBar({ progress, color = colors.red, height = 8 }: { progress: number; color?: string; height?: number }) {
+export function ProgressBar({ progress, color = colors.kcal, height = 8 }: { progress: number; color?: string; height?: number }) {
   return (
     <View style={{ height, backgroundColor: colors.border, borderRadius: height, overflow: 'hidden' }}>
       <View style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, height, backgroundColor: color, borderRadius: height }} />
@@ -113,13 +113,13 @@ export function BarChart({
           const isLast = highlightLast && i === data.length - 1;
           return (
             <React.Fragment key={i}>
-              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.red : colors.chart) : colors.border} />
+              <Rect x={x} y={chartH - h} width={bw} height={h} rx={3} fill={d.value > 0 ? (isLast ? colors.chart : colors.chartCompare) : colors.fill} />
               {d.value > 0 && data.length <= 14 ? (
-                <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={chartH - h - 4} fontSize={10} fill={colors.textDim} textAnchor="middle">
+                <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={chartH - h - 4} fontSize={12} fill={colors.textDim} textAnchor="middle">
                   {`${Math.round(d.value * 10) / 10}${valueSuffix}`}
                 </SvgText>
               ) : null}
-              <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor="middle">
+              <SvgText fontFamily={F.medium.fontFamily} x={x + bw / 2} y={height - 4} fontSize={12} fill={colors.textMuted} textAnchor="middle">
                 {d.label}
               </SvgText>
             </React.Fragment>
@@ -176,7 +176,7 @@ export function LineChart({
     <View onLayout={onLayout} style={{ gap: 8 }}>
       {legend ? (
         <View style={{ flexDirection: 'row', gap: 16 }}>
-          <LegendDot color={colors.red} label={legend[0]} />
+          <LegendDot color={colors.chart} label={legend[0]} />
           {cd ? <LegendDot color={colors.performance} label={legend[1]} /> : null}
         </View>
       ) : null}
@@ -184,23 +184,22 @@ export function LineChart({
         {ticks.map((t, i) => (
           <React.Fragment key={i}>
             <Line x1={padL} x2={w - 8} y1={y(t)} y2={y(t)} stroke={colors.hairline} strokeWidth={1} />
-            <SvgText fontFamily={F.medium.fontFamily} x={padL - 6} y={y(t) + 3} fontSize={10} fill={colors.textMuted} textAnchor="end">
+            <SvgText fontFamily={F.medium.fontFamily} x={padL - 6} y={y(t) + 3} fontSize={12} fill={colors.textMuted} textAnchor="end">
               {`${t.toFixed(1)}`}
             </SvgText>
           </React.Fragment>
         ))}
-        <Path d={area} fill={colors.red} opacity={0.18} />
         {cd ? <Path d={cd} stroke={colors.performance} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
-        <Path d={d} stroke={colors.red} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <Path d={d} stroke={colors.chart} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
         {dots
           ? data.map((p, i) =>
-              i % dotEvery === 0 && i !== data.length - 1 ? <Circle key={i} cx={x(i)} cy={y(p.value)} r={3} fill={colors.bg} stroke={colors.red} strokeWidth={1.8} /> : null,
+              i % dotEvery === 0 && i !== data.length - 1 ? <Circle key={i} cx={x(i)} cy={y(p.value)} r={3} fill={colors.card} stroke={colors.chart} strokeWidth={1.6} /> : null,
             )
           : null}
-        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={5.5} fill={colors.red} stroke={colors.bg} strokeWidth={2} />
+        <Circle cx={x(data.length - 1)} cy={y(vals[vals.length - 1])} r={4.5} fill={colors.chart} stroke={colors.card} strokeWidth={2} />
         {data.map((p, i) =>
           (i % labelEvery === 0 && data.length - 1 - i >= labelEvery / 2) || i === data.length - 1 ? (
-            <SvgText fontFamily={F.medium.fontFamily} key={i} x={x(i)} y={height - 4} fontSize={10} fill={colors.textMuted} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>
+            <SvgText fontFamily={F.medium.fontFamily} key={i} x={x(i)} y={height - 4} fontSize={12} fill={colors.textMuted} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>
               {p.label}
             </SvgText>
           ) : null,
@@ -252,7 +251,7 @@ export function CalendarGrid({
           {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
             if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 1 }} />;
             const s = status(iso(d));
-            const bg = s === 'full' ? colors.red : 'transparent';
+            const bg = s === 'full' ? colors.green : 'transparent';
             const isToday = iso(d) === todayISO;
             return (
               <View key={i} style={{ flex: 1, aspectRatio: 1, padding: 3 }}>
@@ -274,7 +273,7 @@ export function CalendarGrid({
         </View>
       ))}
       <View style={{ flexDirection: 'row', gap: spacing.lg, marginTop: 4 }}>
-        <Legend color={colors.red} label="All 5 done" />
+        <Legend color={colors.green} label="All 5 done" />
         <Legend color={colors.textDim} label="Partial" hollow />
       </View>
     </View>

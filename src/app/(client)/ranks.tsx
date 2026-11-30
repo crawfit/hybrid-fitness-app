@@ -9,7 +9,7 @@ import { colors, font, fontFamily, hairline, spacing, F } from '@/theme';
 
 const BREAKDOWN_LABEL: Record<string, string> = { workouts: 'Lifts', runs: 'Runs', habits: 'Habits', logging: 'Food', streak: 'Streak' };
 /** Colour per points source: lifting effort purple, running performance teal, habits green, food gold, streak red. */
-const BREAKDOWN_COLOR: Record<string, string> = { workouts: colors.effort, runs: colors.performance, habits: colors.green, logging: colors.gold, streak: colors.red };
+const BREAKDOWN_COLOR: Record<string, string> = { workouts: colors.effort, runs: colors.performance, habits: colors.green, logging: colors.gold, streak: colors.rank2 };
 const MEDAL: Record<number, string> = { 1: colors.gold, 2: colors.rank2, 3: colors.rank3 };
 
 export default function Ranks() {
@@ -24,14 +24,11 @@ export default function Ranks() {
     <Screen title="Ranks" large kicker="Team leaderboard">
       <Segmented value={period} onChange={setPeriod} options={[{ value: 'week', label: 'This week' }, { value: 'all', label: 'All time' }]} />
 
-      {/* hero: #1 with gold crown */}
+      {/* hero: #1 */}
       {board[0] ? (
         <Card style={{ alignItems: 'center', gap: 6, paddingVertical: spacing.xl }}>
           <View>
-            <Avatar id={board[0].userId} name={board[0].name} color={board[0].avatarColor} size={84} ring={colors.gold} />
-            <View style={styles.crown}>
-              <Icon name="trophy" size={16} color="#000000" />
-            </View>
+            <Avatar id={board[0].userId} name={board[0].name} color={board[0].avatarColor} size={80} />
           </View>
           <Text style={styles.heroNum}>{board[0].points.toLocaleString()}</Text>
           <Txt v="statLabel">points · {period === 'week' ? 'this week' : 'all time'}</Txt>
@@ -92,7 +89,7 @@ export default function Ranks() {
                 ) : (
                   <Text style={[styles.rank, medal ? { color: medal } : null]}>{b.rank}</Text>
                 )}
-                <Avatar id={b.userId} name={b.name} color={b.avatarColor} size={42} ring={medal} />
+                <Avatar id={b.userId} name={b.name} color={b.avatarColor} size={40} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt v="h3">
                     {b.name}
@@ -102,7 +99,7 @@ export default function Ranks() {
                     Lifts {b.breakdown.workouts} · Runs {b.breakdown.runs} · Habits {b.breakdown.habits}
                   </Txt>
                 </View>
-                <Txt v="stat" style={{ fontSize: 18 }}>
+                <Txt v="stat" style={{ fontSize: 17 }}>
                   {b.points.toLocaleString()}
                 </Txt>
               </Row>
@@ -143,12 +140,11 @@ function Rule({ label, pts }: { label: string; pts: string }) {
 }
 
 const styles = StyleSheet.create({
-  crown: { position: 'absolute', top: -6, right: -6, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.card },
-  heroNum: { color: colors.text, fontSize: 42, ...F.extrabold, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
+  heroNum: { color: colors.text, fontSize: 34, ...F.semibold, fontVariant: ['tabular-nums'], marginTop: 8 },
   rankCell: { width: 22, alignItems: 'center' },
   breakdown: { flexDirection: 'row', borderTopWidth: hairline, borderTopColor: colors.hairline, paddingTop: spacing.md },
   row: { paddingVertical: 11, paddingHorizontal: spacing.lg },
-  rowMe: { backgroundColor: colors.redSoft },
-  rank: { width: 22, color: colors.textDim, ...F.semibold, fontSize: 15, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  rowMe: { backgroundColor: colors.surface },
+  rank: { width: 22, color: colors.textDim, ...F.semibold, fontSize: 16, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });
 

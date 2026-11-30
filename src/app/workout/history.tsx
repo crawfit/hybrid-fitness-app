@@ -62,8 +62,8 @@ export default function History() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  empty: { color: colors.textDim, fontSize: 15, ...F.regular, textAlign: 'center', padding: spacing.xl },
+  empty: { color: colors.textDim, fontSize: 16, ...F.regular, textAlign: 'center', padding: spacing.xl },
   weekHead: { gap: 2 },
-  weekTitle: { color: colors.text, fontSize: 18, ...F.bold },
+  weekTitle: { color: colors.text, fontSize: 17, ...F.semibold },
   weekMeta: { color: colors.textDim, fontSize: 13, ...F.regular, fontVariant: ['tabular-nums'] },
 });

@@ -110,6 +110,6 @@ export default function StartWorkout() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: logColors.canvas },
   box: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 480, alignSelf: 'center' },
-  title: { color: colors.text, fontSize: 22, ...F.bold, textAlign: 'center' },
-  body: { color: colors.textDim, fontSize: 15, lineHeight: 21, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
+  title: { color: colors.text, fontSize: 17, ...F.semibold, textAlign: 'center' },
+  body: { color: colors.textDim, fontSize: 16, lineHeight: 21, ...F.regular, textAlign: 'center', marginBottom: spacing.md },
 });

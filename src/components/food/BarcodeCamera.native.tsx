@@ -31,7 +31,7 @@ export function BarcodeCamera({ onScanned, paused }: { onScanned: (code: string)
 }
 
 const styles = StyleSheet.create({
-  frame: { height: 260, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, alignItems: 'center', justifyContent: 'center' },
-  reticle: { width: '70%', height: 110, borderRadius: radius.md, borderWidth: 2, borderColor: colors.red },
-  text: { color: colors.text, fontSize: 15, ...F.medium, textAlign: 'center' },
+  frame: { height: 260, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  reticle: { width: '70%', height: 110, borderRadius: radius.md, borderWidth: 2, borderColor: colors.text },
+  text: { color: colors.text, fontSize: 16, ...F.medium, textAlign: 'center' },
 });

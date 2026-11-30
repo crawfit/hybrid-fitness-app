@@ -116,7 +116,7 @@ export function ActionList({ actions, onDone }: { actions: SheetAction[]; onDone
                 {a.glyph ? <Text style={[styles.glyph, { color: a.glyphColor ?? colors.text }]}>{a.glyph}</Text> : a.icon ? <Icon name={a.icon} size={20} color={c} /> : null}
               </View>
               <Text style={[styles.actionText, { color: c }]}>{a.label}</Text>
-              {a.selected ? <Icon name="checkmark" size={18} color={logColors.accent} /> : null}
+              {a.selected ? <Icon name="checkmark" size={18} color={colors.text} /> : null}
             </Pressable>
           );
         })}
@@ -149,7 +149,7 @@ export function Dialog({ visible, onClose, title, message, buttons }: { visible:
                 }}
                 style={({ pressed }) => [
                   styles.dialogBtn,
-                  b.style === 'primary' && { backgroundColor: logColors.accent, borderColor: logColors.accent },
+                  b.style === 'primary' && { backgroundColor: colors.text },
                   pressed && { opacity: 0.75 },
                 ]}>
                 <Text
@@ -157,6 +157,7 @@ export function Dialog({ visible, onClose, title, message, buttons }: { visible:
                     styles.dialogBtnText,
                     b.style === 'destructive' && { color: logColors.fail },
                     b.style === 'cancel' && { color: colors.textDim },
+                    b.style === 'primary' && { color: colors.bg },
                   ]}>
                   {b.label}
                 </Text>
@@ -170,23 +171,23 @@ export function Dialog({ visible, onClose, title, message, buttons }: { visible:
 }
 
 const styles = StyleSheet.create({
-  backdropWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.6)' },
-  sheet: { backgroundColor: logColors.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, borderTopWidth: hairline, borderColor: logColors.hairline, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  backdropWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.modalBackdrop },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: colors.fillHigh, marginTop: 8, marginBottom: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline, marginBottom: spacing.md },
+  head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.page, paddingVertical: spacing.md, borderBottomWidth: hairline, borderBottomColor: logColors.hairline, marginBottom: spacing.md },
   headRight: { position: 'absolute', right: spacing.lg },
   title: { color: colors.text, fontSize: 17, ...F.semibold },
-  subtitle: { color: colors.textDim, fontSize: 14, ...F.regular, marginTop: 2 },
-  group: { backgroundColor: logColors.surface2, ...outline, borderRadius: radius.md, overflow: 'hidden', marginBottom: spacing.sm },
+  subtitle: { color: colors.textDim, fontSize: 13, ...F.regular, marginTop: 2 },
+  group: { backgroundColor: colors.fill, borderRadius: radius.md, overflow: 'hidden', marginBottom: spacing.sm },
   action: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52 },
   actionDivider: { borderBottomWidth: hairline, borderBottomColor: logColors.hairline },
   actionIcon: { width: 24, alignItems: 'center' },
-  glyph: { fontSize: 17, ...F.bold },
+  glyph: { fontSize: 17, ...F.semibold },
   actionText: { flex: 1, fontSize: 16, ...F.regular },
-  dialogWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', padding: spacing.xl },
-  dialog: { width: '100%', maxWidth: 340, backgroundColor: logColors.canvas, borderRadius: 16, padding: spacing.xl, borderWidth: 1, borderColor: colors.line },
-  dialogTitle: { color: colors.text, fontSize: 18, ...F.semibold, textAlign: 'center' },
-  dialogMsg: { color: colors.textDim, fontSize: 15, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21, ...F.regular },
-  dialogBtn: { height: 46, borderRadius: radius.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.outline, alignItems: 'center', justifyContent: 'center' },
-  dialogBtnText: { color: colors.text, fontSize: 16, ...F.semibold },
+  dialogWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.modalBackdrop, padding: spacing.xl },
+  dialog: { width: '100%', maxWidth: 340, backgroundColor: colors.sheet, borderRadius: radius.lg, padding: spacing.xl },
+  dialogTitle: { color: colors.text, fontSize: 17, ...F.semibold, textAlign: 'center' },
+  dialogMsg: { color: colors.textDim, fontSize: 16, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21, ...F.regular },
+  dialogBtn: { height: 46, borderRadius: radius.pill, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  dialogBtnText: { color: colors.text, fontSize: 16, ...F.medium },
 });

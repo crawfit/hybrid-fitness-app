@@ -96,7 +96,7 @@ export default function ShareScreen() {
 function CardStat({ value, label, accent }: { value: string | number; label: string; accent?: boolean }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text style={[styles.statNum, accent && { color: colors.red }]}>{value}</Text>
+      <Text style={[styles.statNum, accent && { color: colors.text }]}>{value}</Text>
       <Txt v="caption">{label}</Txt>
     </View>
   );
@@ -104,10 +104,10 @@ function CardStat({ value, label, accent }: { value: string | number; label: str
 
 const styles = StyleSheet.create({
   card: { aspectRatio: 9 / 16, width: '100%', maxWidth: 360, alignSelf: 'center', backgroundColor: colors.bg, borderRadius: radius.xl, borderWidth: hairline, borderColor: colors.fillHigh, padding: spacing.xl, overflow: 'hidden', gap: spacing.lg },
-  day: { color: colors.textDim, fontSize: 22, ...F.semibold },
-  num: { color: colors.text, fontSize: 128, ...F.bold, letterSpacing: -5, lineHeight: 132, fontVariant: ['tabular-nums'] },
-  of: { color: colors.textDim, fontSize: 22, ...F.semibold },
-  statBox: { backgroundColor: colors.card, ...outline, borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  day: { color: colors.textDim, fontSize: 17, ...F.semibold },
+  num: { color: colors.text, fontSize: 34, ...F.semibold, lineHeight: 132, fontVariant: ['tabular-nums'] },
+  of: { color: colors.textDim, fontSize: 17, ...F.semibold },
+  statBox: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   stats: { borderTopWidth: hairline, borderTopColor: colors.hairline, paddingTop: spacing.lg },
-  statNum: { color: colors.text, fontSize: 24, ...F.bold },
+  statNum: { color: colors.text, fontSize: 17, ...F.semibold },
 });

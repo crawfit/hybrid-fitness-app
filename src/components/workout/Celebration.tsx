@@ -7,7 +7,7 @@ import { colors, F, logColors, palette, spacing } from '@/theme';
 import { Button, Icon } from '../ui';
 
 const NATIVE = Platform.OS !== 'web';
-const CONFETTI = [palette.accent, palette.gold, palette.success, palette.performance, palette.effort, palette.textPrimary];
+const CONFETTI = [colors.protein, colors.carbs, colors.fat, colors.kcal, colors.textDim];
 
 /**
  * Full-screen celebration shown right after saving a workout, before the summary:
@@ -98,7 +98,7 @@ export function Celebration({
 
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}>
         <Animated.View style={[styles.trophy, { transform: [{ scale: pop }] }]}>
-          <Icon name="trophy" size={64} color={logColors.pr} />
+          <Icon name="trophy" size={48} color={logColors.pr} />
         </Animated.View>
         <Animated.View style={{ opacity: fade, gap: spacing.lg, alignSelf: 'stretch' }}>
           <View style={{ alignItems: 'center', gap: 6 }}>
@@ -136,7 +136,7 @@ export function Celebration({
             </View>
           ) : null}
 
-          <Button label="View summary" icon="arrow-forward" onPress={onContinue} style={{ minHeight: 56, marginTop: spacing.sm }} />
+          <Button variant="inverse" label="View summary" icon="arrow-forward" onPress={onContinue} style={{ minHeight: 56, marginTop: spacing.sm }} />
         </Animated.View>
       </ScrollView>
     </View>
@@ -146,19 +146,19 @@ export function Celebration({
 const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.bg, zIndex: 50 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, gap: spacing.xl, width: '100%', maxWidth: 520, alignSelf: 'center' },
-  trophy: { width: 128, height: 128, borderRadius: 64, backgroundColor: logColors.prSoft, borderWidth: 1, borderColor: logColors.prLine, alignItems: 'center', justifyContent: 'center' },
-  kicker: { color: logColors.pr, fontSize: 12, ...F.bold, letterSpacing: 1.4, textTransform: 'uppercase' },
-  title: { color: colors.text, fontSize: 30, lineHeight: 36, ...F.bold, letterSpacing: -0.6, textAlign: 'center' },
-  sub: { color: colors.textDim, fontSize: 15, ...F.medium, textAlign: 'center' },
-  stats: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, paddingVertical: 18 },
+  trophy: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center' },
+  kicker: { color: logColors.pr, fontSize: 12, ...F.semibold },
+  title: { color: colors.text, fontSize: 28, lineHeight: 36, ...F.semibold, textAlign: 'center' },
+  sub: { color: colors.textDim, fontSize: 16, ...F.medium, textAlign: 'center' },
+  stats: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 16, paddingVertical: 18 },
   stat: { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4 },
   statDivider: { borderLeftWidth: 1, borderLeftColor: colors.cardBorder },
-  statValue: { color: colors.text, fontSize: 20, ...F.bold, fontVariant: ['tabular-nums'] },
+  statValue: { color: colors.text, fontSize: 17, ...F.semibold, fontVariant: ['tabular-nums'] },
   statLabel: { color: colors.textDim, fontSize: 12, ...F.medium },
-  prCard: { backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: logColors.prLine, paddingHorizontal: 18 },
+  prCard: { backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 18 },
   prRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
   prDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  prIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: logColors.prSoft, alignItems: 'center', justifyContent: 'center' },
-  prName: { color: colors.text, fontSize: 15, ...F.semibold },
-  prLabel: { color: logColors.pr, fontSize: 14, ...F.semibold, fontVariant: ['tabular-nums'] },
+  prIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
+  prName: { color: colors.text, fontSize: 16, ...F.semibold },
+  prLabel: { color: logColors.pr, fontSize: 13, ...F.semibold, fontVariant: ['tabular-nums'] },
 });

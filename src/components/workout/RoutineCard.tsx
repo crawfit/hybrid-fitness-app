@@ -71,16 +71,16 @@ export function RoutineCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 18, backgroundColor: logColors.surface, borderWidth: 1, borderColor: colors.cardBorder, padding: 18, gap: spacing.md },
+  card: { borderRadius: 16, backgroundColor: logColors.surface, padding: 18, gap: spacing.md },
   thumbs: { flexDirection: 'row', gap: 8 },
   moreTile: { width: 48, height: 48, borderRadius: 12, backgroundColor: logColors.surface2, alignItems: 'center', justifyContent: 'center' },
-  moreText: { color: colors.textDim, fontSize: 14, ...F.bold },
+  moreText: { color: colors.textDim, fontSize: 13, ...F.semibold },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  title: { color: colors.text, fontSize: 18, ...F.bold },
+  title: { color: colors.text, fontSize: 17, ...F.semibold },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   badgeText: { color: colors.textDim, fontSize: 13, ...F.medium },
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginRight: -10 },
-  exercises: { color: colors.textDim, fontSize: 14, lineHeight: 20, ...F.regular },
-  start: { flexDirection: 'row', gap: 8, height: 50, borderRadius: radius.pill, backgroundColor: logColors.accent, alignItems: 'center', justifyContent: 'center' },
-  startText: { color: colors.text, fontSize: 16, ...F.bold },
+  exercises: { color: colors.textDim, fontSize: 13, lineHeight: 20, ...F.regular },
+  start: { flexDirection: 'row', gap: 8, height: 50, borderRadius: radius.pill, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  startText: { color: colors.text, fontSize: 16, ...F.semibold },
 });
