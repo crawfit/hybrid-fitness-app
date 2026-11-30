@@ -316,8 +316,11 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
             meal === 'snacks' ? ['f-bar', 'f-apple', 'f-greek', 'f-pb', 'f-cottage'] :
             ['f-chicken', 'f-rice', 'f-salmon', 'f-potato', 'f-beef', 'f-pasta', 'f-broccoli', 'f-avocado', 'f-wrap', 'f-tuna'];
           const n = meal === 'snacks' ? 1 : 3;
+          const chosen = new Set<string>();
           for (let k = 0; k < n; k++) {
-            const foodId = pick(pool);
+            let foodId = pick(pool);
+            while (chosen.has(foodId)) foodId = pick(pool); // no duplicates within a meal
+            chosen.add(foodId);
             const f = FOODS.find((x) => x.id === foodId)!;
             db.foodEntries.push({
               id: `fe-${c.id}-${date}-${meal}-${k}`,

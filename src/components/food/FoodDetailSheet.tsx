@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { FoodItem, FoodPortion } from '@/data';
-import { fmtQty, nutrientsFor, portionsFor } from '@/data/food';
+import { cleanBrand, fmtQty, nutrientsFor, portionsFor } from '@/data/food';
 import { colors, F, logColors, radius, spacing } from '@/theme';
 import { Sheet } from '../sheets';
 import { Button, Icon } from '../ui';
@@ -65,7 +65,7 @@ export function FoodDetailSheet({
       <View style={styles.head}>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={styles.name}>{food.name}</Text>
-          <Text style={styles.meta}>{[food.brand, sourceLabel(food)].filter(Boolean).join(' · ')}</Text>
+          <Text style={styles.meta}>{[cleanBrand(food.brand), sourceLabel(food)].filter(Boolean).join(' · ')}</Text>
         </View>
         <Pressable onPress={onToggleFavorite} style={styles.star} accessibilityRole="button" accessibilityLabel={favorite ? 'Remove from favorites' : 'Add to favorites'} accessibilityState={{ selected: favorite }}>
           <Icon name={favorite ? 'star' : 'star-outline'} size={24} color={favorite ? logColors.pr : colors.textDim} />

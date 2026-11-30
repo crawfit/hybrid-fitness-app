@@ -1,7 +1,7 @@
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { FoodItem, FoodPortion, Nutrients } from '@/data';
-import { fmtQty, macroShort, nutrientsFor, portionText } from '@/data/food';
+import { cleanBrand, fmtQty, macroShort, nutrientsFor, portionText } from '@/data/food';
 import { colors, F, radius, spacing } from '@/theme';
 import { Icon } from '../ui';
 
@@ -72,7 +72,7 @@ export function FoodRow({
           {food.name}
         </Text>
         <Text style={styles.rowMeta} numberOfLines={1}>
-          {[meta, food.brand, portionText(portion, qty)].filter(Boolean).join(' · ')}
+          {[meta, cleanBrand(food.brand), portionText(portion, qty)].filter(Boolean).join(' · ')}
         </Text>
         <Text style={styles.rowMacros}>{macroShort(n)}</Text>
       </View>
