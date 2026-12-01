@@ -6,6 +6,7 @@ import { PhotoCover, gymPhotoFor } from '@/components/covers';
 import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
 import { addDays, parseISODate, relativeDay } from '@/lib/dates';
 import { formatPace } from '@/lib/format';
+import { routineSummary } from '@/lib/routines';
 import { RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useQuery, useSession, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
@@ -46,7 +47,7 @@ export default function Today() {
   const tpl = next ? (workout?.template ?? extra.templates.find((x) => x.id === next.templateId)) : undefined;
   const isToday = !!next && next.date === t;
   const doneToday = isToday && !!next?.completedLogId;
-  const sets = tpl ? tpl.exercises.reduce((n, e) => n + (e.setPlan?.length ?? e.sets), 0) : 0;
+  const sets = tpl ? routineSummary(tpl).sets : 0;
 
   const todayMetrics = extra.metrics.find((m) => m.date === t);
   const steps = todayMetrics?.steps ?? 0;

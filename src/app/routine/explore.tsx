@@ -22,8 +22,8 @@ export default function Explore() {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <Stack.Screen options={{ title: 'Explore' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.sub}>Routines from Coach AJ. Start one as-is, or save a copy to My Routines and make it yours.</Text>
-        {saved ? <Text style={styles.saved}>Saved “{saved}” to My Routines.</Text> : null}
+        <Text style={styles.sub}>Routines from Coach AJ. Start one as-is, or save a copy to My routines and make it yours.</Text>
+        {saved ? <Text style={styles.saved}>Saved “{saved}” to My routines.</Text> : null}
         {data.templates.map((t) => (
           <RoutineCard key={t.id} tpl={t} exercises={data.exercises} badge={{ label: t.focus }} onOpen={() => router.push(`/workout/overview?template=${t.id}`)} onStart={() => router.push(`/workout/new?template=${t.id}`)} onMore={() => setMenuFor(t)} />
         ))}
@@ -34,7 +34,7 @@ export default function Explore() {
         title={menuFor?.name}
         actions={[
           {
-            label: 'Save to My Routines',
+            label: 'Save to my routines',
             icon: 'copy-outline',
             onPress: async () => {
               if (!menuFor) return;

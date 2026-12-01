@@ -5,18 +5,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TotalsBar } from '@/components/food/FoodBits';
 import { MealTile } from '@/components/covers';
 import { ActionSheet, Dialog } from '@/components/sheets';
-import { Icon, IconButton, Loading, Row, Screen, TAB_BAR_SPACE } from '@/components/ui';
+import { Icon, IconButton, Loading, Row, Screen } from '@/components/ui';
 import type { FoodEntry, Meal } from '@/data';
 import { cleanBrand, fmtQty, foodFromEntry, macroShort } from '@/data/food';
 import { addDays, relativeDay, today } from '@/lib/dates';
 import { uid as makeId } from '@/lib/format';
 import { sumMacros } from '@/lib/scoring';
 import { mutate, useQuery, useUserId } from '@/state';
-import { useActiveWorkout } from '@/state/workout';
 import { colors, F, spacing } from '@/theme';
-
-/** Height of the floating workout mini-player (ResumeBar) that sits above the tab bar. */
-const RESUME_BAR_SPACE = 72;
 
 const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -37,7 +33,6 @@ export default function Food() {
   const [menu, setMenu] = useState<Meal | null>(null);
   const [confirm, setConfirm] = useState<Meal | null>(null);
   const [toast, setToast] = useState('');
-  const { workout: active } = useActiveWorkout(uid);
   const { data } = useQuery(async (r) => ({ targets: await r.getMacroTargets(uid), entries: await r.listFoodEntries(uid, date, date) }), [uid, date]);
   if (!data) return <Loading />;
   const totals = { ...sumMacros(data.entries), fiberG: 0 };
@@ -65,14 +60,13 @@ export default function Food() {
     });
     const name = `${MEALS.find((x) => x.id === m)?.label} · ${label}`;
     await mutate((r) => r.saveSavedMeal({ id: makeId('meal'), ownerId: uid, name, items, createdAt: new Date().toISOString() }));
-    flash(`Saved “${name}” to My Foods`);
+    flash(`Saved “${name}” to My foods`);
   };
 
   return (
     <Screen
       title="Food"
       large
-      contentStyle={active ? { paddingBottom: TAB_BAR_SPACE + RESUME_BAR_SPACE } : undefined}
       kicker={label === 'Today' ? 'Food log · Today' : `Food log · ${label}`}
       right={
         <Row gap={0}>
@@ -124,8 +118,8 @@ export default function Food() {
         actions={
           menu
             ? [
-                ...(date !== t ? [{ label: 'Copy to Today', icon: 'copy-outline' as const, onPress: () => copyTo(menu, t) }] : []),
-                { label: 'Copy to Tomorrow', icon: 'arrow-redo-outline' as const, onPress: () => copyTo(menu, addDays(t, 1)) },
+                ...(date !== t ? [{ label: 'Copy to today', icon: 'copy-outline' as const, onPress: () => copyTo(menu, t) }] : []),
+                { label: 'Copy to tomorrow', icon: 'arrow-redo-outline' as const, onPress: () => copyTo(menu, addDays(t, 1)) },
                 { label: 'Save as meal', icon: 'bookmark-outline' as const, onPress: () => saveAsMeal(menu) },
                 { label: 'Add food', icon: 'add' as const, onPress: () => router.push(`/food-add?meal=${menu}&date=${date}`) },
                 { label: 'Delete meal', icon: 'trash-outline' as const, destructive: true, onPress: () => setTimeout(() => setConfirm(menu), 50) },

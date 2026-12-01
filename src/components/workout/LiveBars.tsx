@@ -150,7 +150,7 @@ export function ResumeBar() {
       <View style={styles.resumeDot} />
       <View style={{ flex: 1 }}>
         <Text style={styles.resumeName} numberOfLines={1}>
-          {workout.name === 'Workout' ? 'Log Workout' : workout.name}
+          {workout.name === 'Workout' ? 'Log workout' : workout.name}
         </Text>
         <Text style={styles.resumeTime}>{formatElapsed(elapsedSec(workout, now))}{workout.pausedAt ? ' · paused' : ''}</Text>
       </View>

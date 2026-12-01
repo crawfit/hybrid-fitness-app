@@ -21,7 +21,7 @@ export function PillTabBar({ state, descriptors, emitter, navigateToTab }: Botto
           {state.routes.map((route, i) => {
             const { options } = descriptors[route.key];
             const focused = state.index === i;
-            const color = focused ? colors.selected : colors.textMuted;
+            const color = focused ? colors.selected : colors.textDim;
             const label = (options.title ?? route.name) as string;
             const onPress = () => {
               const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });

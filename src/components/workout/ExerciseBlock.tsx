@@ -12,10 +12,10 @@ import { ExerciseThumb } from './ExerciseThumb';
 // ---------------------------------------------------------------- set glyphs
 
 export const SET_TYPE_META: Record<SetType, { glyph: string; color: string; label: string }> = {
-  warmup: { glyph: 'W', color: logColors.warm, label: 'Warm Up Set' },
-  normal: { glyph: '1', color: colors.text, label: 'Normal Set' },
-  failure: { glyph: 'F', color: logColors.fail, label: 'Failure Set' },
-  drop: { glyph: 'D', color: logColors.drop, label: 'Drop Set' },
+  warmup: { glyph: 'W', color: logColors.warm, label: 'Warm-up set' },
+  normal: { glyph: '1', color: colors.text, label: 'Normal set' },
+  failure: { glyph: 'F', color: logColors.fail, label: 'Failure set' },
+  drop: { glyph: 'D', color: logColors.drop, label: 'Drop set' },
 };
 
 /** Working sets are numbered 1..n; W / D / F don't take a number. */
@@ -121,12 +121,12 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
       <View style={styles.restRow}>
         <Pressable onPress={() => setRestOpen(true)} hitSlop={10} style={styles.restBtn}>
           <Icon name="timer-outline" size={16} color={colors.textDim} />
-          <Text style={[styles.restText, !ex.restSec && { color: colors.textDim }]}>Rest Timer: {formatRest(ex.restSec)}</Text>
+          <Text style={[styles.restText, !ex.restSec && { color: colors.textDim }]}>Rest timer: {formatRest(ex.restSec)}</Text>
         </Pressable>
         {increased ? (
           <View style={styles.increased}>
             <Icon name="arrow-up-circle" size={15} color={logColors.done} />
-            <Text style={styles.increasedText}>Increased Weight</Text>
+            <Text style={styles.increasedText}>Increased weight</Text>
           </View>
         ) : null}
         {live && activeIdx >= 0 && ex.sets.length > 1 ? (
@@ -179,14 +179,14 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
 
       <Pressable onPress={addSet} style={({ pressed }) => [styles.addSet, pressed && { opacity: 0.7 }]}>
         <Icon name="add" size={18} color={colors.text} />
-        <Text style={styles.addSetText}>Add Set</Text>
+        <Text style={styles.addSetText}>Add set</Text>
       </Pressable>
 
       {/* per-exercise sheets */}
       <ActionSheet
         visible={!!typeFor}
         onClose={() => setTypeFor(null)}
-        title="Select Set Type"
+        title="Select set type"
         actions={[
           ...(['warmup', 'normal', 'failure', 'drop'] as SetType[]).map((t) => ({
             label: SET_TYPE_META[t].label,
@@ -195,11 +195,11 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
             selected: typeSet?.type === t,
             onPress: () => typeFor && opsUpdateSet(ops, ex.key, typeFor, { type: t }),
           })),
-          { label: 'Remove Set', icon: 'close' as const, destructive: true, onPress: () => typeFor && removeSet(typeFor) },
+          { label: 'Remove set', icon: 'close' as const, destructive: true, onPress: () => typeFor && removeSet(typeFor) },
         ]}
       />
 
-      <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Rest Timer" subtitle={meta.name} maxHeight="70%" footer={<Button label="Done" onPress={() => setRestOpen(false)} />}>
+      <Sheet visible={restOpen} onClose={() => setRestOpen(false)} title="Rest timer" subtitle={meta.name} maxHeight="70%" footer={<Button label="Done" onPress={() => setRestOpen(false)} />}>
         {REST_OPTIONS.map((sec) => {
           const on = ex.restSec === sec;
           return (
@@ -210,7 +210,7 @@ function ExerciseBlockImpl({ ex, meta, prev, rpeOn, supersetColor, mode = 'live'
         })}
       </Sheet>
 
-      <Sheet visible={!!rpeFor} onClose={() => setRpeFor(null)} title="Rate of Perceived Exertion" subtitle={meta.name}>
+      <Sheet visible={!!rpeFor} onClose={() => setRpeFor(null)} title="Rate of perceived exertion" subtitle={meta.name}>
         {RPE_OPTIONS.map(([v, hint]) => {
           const on = ex.sets.find((s) => s.id === rpeFor)?.rpe === v;
           return (

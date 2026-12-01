@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Exercise, WorkoutTemplate } from '@/data/types';
 import { colors, font, fontFamily, logColors, radius, spacing, F } from '@/theme';
+import { routineSummary } from '@/lib/routines';
 import { Icon } from '../ui';
 import { ExerciseThumb } from './ExerciseThumb';
 
@@ -26,6 +27,7 @@ export function RoutineCard({
   onOpen?: () => void;
 }) {
   const names = tpl.exercises.map((e) => exercises.find((x) => x.id === e.exerciseId)?.name ?? e.exerciseId).join(', ');
+  const summary = routineSummary(tpl);
   const shown = tpl.exercises.slice(0, 4);
   const extra = tpl.exercises.length - shown.length;
   return (
@@ -39,7 +41,7 @@ export function RoutineCard({
             {badge?.done ? <Icon name="checkmark-circle" size={14} color={colors.green} /> : null}
             <Text style={[styles.badgeText, badge?.done && { color: colors.green }, badge?.muted && { color: colors.textMuted }]}>
               {badge ? `${badge.label} · ` : ''}
-              {tpl.exercises.length} exercises · {tpl.estMinutes} min
+              {summary.exercises} exercises · {summary.sets} sets · {tpl.estMinutes} min
             </Text>
           </View>
         </View>
@@ -64,7 +66,7 @@ export function RoutineCard({
       </Text>
       <Pressable onPress={onStart} style={({ pressed }) => [styles.start, pressed && { backgroundColor: logColors.accentPressed }]} accessibilityRole="button">
         <Icon name="play" size={16} color={colors.text} />
-        <Text style={styles.startText}>Start Routine</Text>
+        <Text style={styles.startText}>Start routine</Text>
       </Pressable>
     </Pressable>
   );

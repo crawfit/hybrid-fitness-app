@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionSheet, Dialog, Sheet, type DialogButton, type SheetAction } from '@/components/sheets';
-import { Button, Field, Icon, IconButton, Loading, TAB_BAR_SPACE, TopBar, type IconName } from '@/components/ui';
+import { Button, Field, Icon, IconButton, Loading, RESUME_BAR_SPACE, TAB_BAR_SPACE, TopBar, type IconName } from '@/components/ui';
 import { RoutineCard } from '@/components/workout/RoutineCard';
 import type { AssignedWorkout, RoutineFolder, WorkoutTemplate } from '@/data';
 import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
@@ -60,8 +60,8 @@ export default function Train() {
     setMenu({
       title: r.name,
       actions: [
-        ...(a.completedLogId ? [{ label: 'View Last Workout', icon: 'time-outline' as const, onPress: () => router.push(`/workout/complete?log=${a.completedLogId}`) }] : []),
-        { label: 'Save to My Routines', icon: 'copy-outline', onPress: () => duplicate(r, null) },
+        ...(a.completedLogId ? [{ label: 'View last workout', icon: 'time-outline' as const, onPress: () => router.push(`/workout/complete?log=${a.completedLogId}`) }] : []),
+        { label: 'Save to my routines', icon: 'copy-outline', onPress: () => duplicate(r, null) },
       ],
     });
 
@@ -70,9 +70,9 @@ export default function Train() {
       title: r.name,
       actions: [
         { label: 'Duplicate', icon: 'copy-outline', onPress: () => duplicate(r, r.folderId ?? null) },
-        { label: 'Edit Routine', icon: 'create-outline', onPress: () => router.push(`/routine/${r.id}`) },
+        { label: 'Edit routine', icon: 'create-outline', onPress: () => router.push(`/routine/${r.id}`) },
         {
-          label: 'Delete Routine',
+          label: 'Delete routine',
           icon: 'trash-outline',
           destructive: true,
           onPress: () =>
@@ -82,7 +82,7 @@ export default function Train() {
                   title: `Delete “${r.name}”?`,
                   message: 'This routine will be deleted. Your workout history is kept.',
                   buttons: [
-                    { label: 'Delete Routine', style: 'destructive', onPress: () => mutate((repo) => repo.deleteRoutine(r.id)) },
+                    { label: 'Delete routine', style: 'destructive', onPress: () => mutate((repo) => repo.deleteRoutine(r.id)) },
                     { label: 'Cancel', style: 'cancel' },
                   ],
                 }),
@@ -96,10 +96,10 @@ export default function Train() {
     setMenu({
       title: f.name,
       actions: [
-        { label: 'Add New Routine', icon: 'add', onPress: () => router.push(`/routine/new?folder=${f.id}`) },
-        { label: 'Rename Folder', icon: 'pencil-outline', onPress: () => setTimeout(() => setFolderEdit({ id: f.id, name: f.name }), 50) },
+        { label: 'Add new routine', icon: 'add', onPress: () => router.push(`/routine/new?folder=${f.id}`) },
+        { label: 'Rename folder', icon: 'pencil-outline', onPress: () => setTimeout(() => setFolderEdit({ id: f.id, name: f.name }), 50) },
         {
-          label: 'Delete Folder',
+          label: 'Delete folder',
           icon: 'trash-outline',
           destructive: true,
           onPress: () =>
@@ -107,9 +107,9 @@ export default function Train() {
               () =>
                 setDialog({
                   title: `Delete “${f.name}”?`,
-                  message: 'Its routines move to My Routines.',
+                  message: 'Its routines move to My routines.',
                   buttons: [
-                    { label: 'Delete Folder', style: 'destructive', onPress: () => mutate((repo) => repo.deleteRoutineFolder(f.id)) },
+                    { label: 'Delete folder', style: 'destructive', onPress: () => mutate((repo) => repo.deleteRoutineFolder(f.id)) },
                     { label: 'Cancel', style: 'cancel' },
                   ],
                 }),
@@ -154,9 +154,9 @@ export default function Train() {
           </>
         }
       />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + (active ? 70 : 0) }]}>
-        <Text style={styles.h2}>Quick Start</Text>
-        <Tonal icon="add" label="Start Empty Workout" onPress={() => router.push('/workout/new?empty=1')} big />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + (active ? RESUME_BAR_SPACE : 0) }]}>
+        <Text style={styles.h2}>Quick start</Text>
+        <Tonal icon="add" label="Start empty workout" onPress={() => router.push('/workout/new?empty=1')} big />
 
         <View style={styles.routinesHead}>
           <Text style={styles.h2}>Routines</Text>
@@ -168,7 +168,7 @@ export default function Train() {
           </Pressable>
         </View>
         <View style={styles.pair}>
-          <Tonal icon="clipboard-outline" label="New Routine" onPress={() => router.push('/routine/new')} />
+          <Tonal icon="clipboard-outline" label="New routine" onPress={() => router.push('/routine/new')} />
           <Tonal icon="search" label="Explore" onPress={() => router.push('/routine/explore')} />
         </View>
 
@@ -193,8 +193,8 @@ export default function Train() {
           );
         })}
 
-        <Folder label="My Routines" count={unfiled.length} open={!collapsed.mine} onToggle={() => toggle('mine')}>
-          {unfiled.length === 0 ? <Text style={styles.folderEmpty}>Tap New Routine to build your own.</Text> : null}
+        <Folder label="My routines" count={unfiled.length} open={!collapsed.mine} onToggle={() => toggle('mine')}>
+          {unfiled.length === 0 ? <Text style={styles.folderEmpty}>Tap New routine to build your own.</Text> : null}
           {unfiled.map(ownCard)}
         </Folder>
       </ScrollView>
@@ -204,10 +204,10 @@ export default function Train() {
       <Sheet
         visible={!!folderEdit}
         onClose={() => setFolderEdit(null)}
-        title={folderEdit?.id ? 'Rename Folder' : 'New Folder'}
+        title={folderEdit?.id ? 'Rename folder' : 'New folder'}
         footer={
           <Button
-            label={folderEdit?.id ? 'Save' : 'Create Folder'}
+            label={folderEdit?.id ? 'Save' : 'Create folder'}
             disabled={!folderEdit?.name.trim()}
             onPress={async () => {
               if (!folderEdit) return;

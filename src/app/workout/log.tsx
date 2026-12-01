@@ -137,6 +137,10 @@ export default function WorkoutLog() {
   const stats = workoutStats(w, prefs.includeWarmups);
   const current = Math.min(page, finishPage);
   const group = pages[current] ?? [];
+  // header counts exercises (same total as the routine card / overview), not pages
+  const firstIdx = pages.slice(0, current).reduce((n, g) => n + g.length, 0) + 1;
+  const exerciseLabel =
+    group.length > 1 ? `Exercises ${firstIdx}–${firstIdx + group.length - 1} of ${w.exercises.length}` : `Exercise ${firstIdx} of ${w.exercises.length}`;
   const title = w.name === 'Workout' ? 'Workout' : w.name;
   const minimise = () => (router.canGoBack() ? router.back() : router.replace('/train'));
 
@@ -145,7 +149,7 @@ export default function WorkoutLog() {
       title: 'Discard workout?',
       message: 'This workout will be deleted. This cannot be undone.',
       buttons: [
-        { label: 'Discard Workout', style: 'destructive', onPress: () => (discardWorkout(), router.replace('/train')) },
+        { label: 'Discard workout', style: 'destructive', onPress: () => (discardWorkout(), router.replace('/train')) },
         { label: 'Cancel', style: 'cancel' },
       ],
     });
@@ -157,8 +161,8 @@ export default function WorkoutLog() {
         title: 'No completed sets',
         message: 'Check off at least one set to save this workout.',
         buttons: [
-          { label: 'Continue Workout', style: 'primary' },
-          { label: 'Discard Workout', style: 'destructive', onPress: () => setTimeout(confirmDiscard, 50) },
+          { label: 'Continue workout', style: 'primary' },
+          { label: 'Discard workout', style: 'destructive', onPress: () => setTimeout(confirmDiscard, 50) },
         ],
       });
       return;
@@ -168,8 +172,8 @@ export default function WorkoutLog() {
         title: 'You have unfinished sets',
         message: 'Unchecked sets won’t be saved.',
         buttons: [
-          { label: 'Continue Workout', style: 'default' },
-          { label: 'End Workout', style: 'primary', onPress: () => router.push('/workout/save') },
+          { label: 'Continue workout', style: 'default' },
+          { label: 'End workout', style: 'primary', onPress: () => router.push('/workout/save') },
         ],
       });
       return;
@@ -184,7 +188,7 @@ export default function WorkoutLog() {
         title: `Remove ${nameOf(ex.exerciseId)}?`,
         message: 'Its completed sets will be removed from this workout.',
         buttons: [
-          { label: 'Remove Exercise', style: 'destructive', onPress: doIt },
+          { label: 'Remove exercise', style: 'destructive', onPress: doIt },
           { label: 'Cancel', style: 'cancel' },
         ],
       });
@@ -234,7 +238,7 @@ export default function WorkoutLog() {
             </Pressable>
           </View>
           <Text style={styles.pageLabel}>
-            {current === finishPage ? 'Finish' : `Exercise ${current + 1} of ${pages.length}`} · {stats.done}/{stats.total} sets
+            {current === finishPage ? 'Finish' : exerciseLabel} · {stats.done}/{stats.total} sets
           </Text>
         </View>
 
@@ -281,7 +285,7 @@ export default function WorkoutLog() {
                   </View>
                   <Pressable onPress={() => router.push('/workout/add-exercise')} style={styles.addLink}>
                     <Icon name="add" size={18} color={colors.text} />
-                    <Text style={styles.addLinkText}>Add Exercise</Text>
+                    <Text style={styles.addLinkText}>Add exercise</Text>
                   </Pressable>
                 </>
               ) : (
@@ -316,19 +320,19 @@ export default function WorkoutLog() {
                           </Pressable>
                         ))}
                       </View>
-                      <Pressable onPress={finish} style={({ pressed }) => [styles.bigFinish, pressed && { backgroundColor: logColors.accentPressed }]} accessibilityRole="button" accessibilityLabel="Finish Workout">
+                      <Pressable onPress={finish} style={({ pressed }) => [styles.bigFinish, pressed && { backgroundColor: logColors.accentPressed }]} accessibilityRole="button" accessibilityLabel="Finish workout">
                         <Icon name="flag" size={20} color={colors.text} />
-                        <Text style={styles.bigFinishText}>Finish Workout</Text>
+                        <Text style={styles.bigFinishText}>Finish workout</Text>
                       </Pressable>
                     </>
                   )}
-                  <Button label="Add Exercise" icon="add" variant={w.exercises.length ? 'secondary' : 'primary'} onPress={() => router.push('/workout/add-exercise')} />
+                  <Button label="Add exercise" icon="add" variant={w.exercises.length ? 'secondary' : 'primary'} onPress={() => router.push('/workout/add-exercise')} />
                   <View style={styles.footerRow}>
                     <Pressable onPress={() => setSheet('settings')} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
                       <Text style={styles.tonalText}>Settings</Text>
                     </Pressable>
                     <Pressable onPress={confirmDiscard} style={({ pressed }) => [styles.tonal, pressed && { opacity: 0.7 }]}>
-                      <Text style={[styles.tonalText, { color: logColors.fail }]}>Discard Workout</Text>
+                      <Text style={[styles.tonalText, { color: logColors.fail }]}>Discard workout</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -352,7 +356,7 @@ export default function WorkoutLog() {
         <Sheet
           visible={sheet === 'rename'}
           onClose={() => setSheet(null)}
-          title="Workout Name"
+          title="Workout name"
           footer={
             <Button
               label="Save"
@@ -368,14 +372,14 @@ export default function WorkoutLog() {
         <Sheet
           visible={sheet === 'timer'}
           onClose={() => setSheet(null)}
-          title="Workout Timer"
+          title="Workout timer"
           footer={
             <View style={{ gap: spacing.sm }}>
               <Button
-                label={w.pausedAt ? 'Resume Timer' : 'Pause Timer'}
+                label={w.pausedAt ? 'Resume timer' : 'Pause timer'}
                 onPress={() => updateWorkout((x) => (x.pausedAt ? { ...x, pausedMs: x.pausedMs + (Date.now() - x.pausedAt), pausedAt: null } : { ...x, pausedAt: Date.now() }))}
               />
-              <Button variant="secondary" label="Restart Timer" onPress={() => updateWorkout((x) => ({ ...x, startedAt: Date.now(), pausedMs: 0, pausedAt: x.pausedAt ? Date.now() : null }))} />
+              <Button variant="secondary" label="Restart timer" onPress={() => updateWorkout((x) => ({ ...x, startedAt: Date.now(), pausedMs: 0, pausedAt: x.pausedAt ? Date.now() : null }))} />
             </View>
           }>
           <ElapsedText w={w} style={styles.timerBig} />
@@ -385,7 +389,7 @@ export default function WorkoutLog() {
           </Text>
         </Sheet>
 
-        <Sheet visible={sheet === 'settings'} onClose={() => setSheet(null)} title="Workout Settings" footer={<Button label="Done" onPress={() => setSheet(null)} />}>
+        <Sheet visible={sheet === 'settings'} onClose={() => setSheet(null)} title="Workout settings" footer={<Button label="Done" onPress={() => setSheet(null)} />}>
           <View style={styles.settingsGroup}>
             <ToggleRow label="RPE tracking" hint="Show the RPE column on sets" value={prefs.rpe} onChange={(v) => setPrefs({ rpe: v })} />
             <ToggleRow label="Include warm-ups in stats" hint="Volume and set count" value={prefs.includeWarmups} onChange={(v) => setPrefs({ includeWarmups: v })} />
