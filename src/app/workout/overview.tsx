@@ -7,6 +7,7 @@ import { Button, Icon, Loading, goBack } from '@/components/ui';
 import { ExerciseThumb } from '@/components/workout/ExerciseThumb';
 import type { Exercise, TemplateExercise } from '@/data';
 import { relativeDay } from '@/lib/dates';
+import { plannedSetCount, routineSummary } from '@/lib/routines';
 import { formatClock, formatRest } from '@/lib/format';
 import { useQuery } from '@/state';
 import { colors, F, logColors, spacing } from '@/theme';
@@ -42,7 +43,7 @@ export default function WorkoutOverview() {
       </View>
     );
 
-  const sets = tpl.exercises.reduce((n, e) => n + (e.setPlan?.length ?? e.sets + (e.dropSet ? 1 : 0)), 0);
+  const { sets } = routineSummary(tpl);
 
   return (
     <View style={styles.screen}>
@@ -93,7 +94,7 @@ export default function WorkoutOverview() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-        <Button label={a?.completedLogId ? 'Start again' : 'Start Workout'} icon="play" onPress={start} style={{ minHeight: 56 }} />
+        <Button label={a?.completedLogId ? 'Start again' : 'Start workout'} icon="play" onPress={start} style={{ minHeight: 56 }} />
       </View>
     </View>
   );
@@ -101,7 +102,7 @@ export default function WorkoutOverview() {
 
 /** "4 sets × 5 reps · rest 3min 0s" (or per-set plan / timed sets). */
 function planLabel(e: TemplateExercise, kind?: Exercise['kind']) {
-  const n = e.setPlan?.length ?? e.sets + (e.dropSet ? 1 : 0);
+  const n = plannedSetCount(e);
   const reps = e.setPlan?.find((p) => p.type !== 'warmup')?.reps ?? e.reps;
   const timed = kind === 'duration';
   const per = timed ? formatClock(Number(e.setPlan?.[0]?.durationSec ?? reps) || 0) : `${reps} reps`;

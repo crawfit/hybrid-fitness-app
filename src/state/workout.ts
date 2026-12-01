@@ -278,7 +278,7 @@ export function routineFromDraft(d: RoutineDraft, ownerId: string, kindOf: (id: 
       setPlan,
     };
   });
-  return { id: d.id, name: d.name.trim() || 'New Routine', focus: '', estMinutes: Math.max(10, exercises.length * 10), exercises, ownerId, folderId: d.folderId };
+  return { id: d.id, name: d.name.trim() || 'New routine', focus: '', estMinutes: Math.max(10, exercises.length * 10), exercises, ownerId, folderId: d.folderId };
 }
 
 // ---------------------------------------------------------------- builders
@@ -353,6 +353,7 @@ export function workoutFromTemplate(
       const lastTime = prev[prev.length - 1]?.durationSec;
       const isDuration = ex?.kind === 'duration';
       let sets: LiveSet[];
+      // keep in step with lib/routines.ts plannedSetCount()
       if (te.setPlan?.length) {
         // user-built routine: exact per-set plan (falls back to last weight when the plan has none)
         sets = te.setPlan.map((p) =>

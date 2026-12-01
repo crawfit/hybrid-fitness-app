@@ -146,8 +146,8 @@ export default function FoodAdd() {
           options={[
             { value: 'search', label: 'Search' },
             { value: 'scan', label: 'Scan' },
-            { value: 'quick', label: 'Quick Add' },
-            { value: 'mine', label: 'My Foods' },
+            { value: 'quick', label: 'Quick add' },
+            { value: 'mine', label: 'My foods' },
           ]}
         />
       </View>
@@ -200,13 +200,13 @@ export default function FoodAdd() {
       {plate.length && !plateOpen ? (
         <View style={[styles.tray, { paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.trayBtn}>
-            <Pressable onPress={() => setPlateOpen(true)} style={({ pressed }) => [styles.trayMain, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Your Plate, ${plate.length} items`}>
+            <Pressable onPress={() => setPlateOpen(true)} style={({ pressed }) => [styles.trayMain, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Your plate, ${plate.length} items`}>
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{plate.length}</Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Row gap={4}>
-                  <Text style={styles.trayTitle}>Your Plate</Text>
+                  <Text style={styles.trayTitle}>Your plate</Text>
                   <Icon name="chevron-up" size={14} color={colors.textDim} />
                 </Row>
                 <Text style={styles.traySub} numberOfLines={1}>
@@ -407,7 +407,7 @@ function SearchTab({
               <View style={styles.chips}>
                 {favorites.map((f) => (
                   <Pressable key={f.id} onPress={() => onOpen(f)} style={({ pressed }) => [styles.favChip, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-                    <Icon name="star" size={13} color={colors.gold} />
+                    <Icon name="star-outline" size={14} color={colors.textDim} />
                     <Text style={styles.favText} numberOfLines={1}>
                       {f.name}
                     </Text>
@@ -434,7 +434,7 @@ function SearchTab({
           ) : null}
           {sections.mine.length ? (
             <>
-              <SectionLabel title="Favorites & My Foods" />
+              <SectionLabel title="Favorites & my foods" />
               <RowGroup>{sections.mine.map((f, i) => (
                 <FoodRow divider={i > 0} key={`m-${f.id}`} food={f} portion={f.portions[0] ?? { label: '100 g', grams: 100 }} onPress={() => onOpen(f)} onAdd={() => onAdd(f)} />
               ))}</RowGroup>
@@ -531,7 +531,7 @@ function ScanTab({ onFound, onQuickAdd, onCreate }: { onFound: (f: FoodItem) => 
           <Text style={styles.cardTitle}>Not found</Text>
           <Text style={styles.muted}>Open Food Facts doesn’t know barcode {state.code} yet.</Text>
           <Row gap={spacing.sm}>
-            <Button variant="secondary" label="Quick Add" onPress={onQuickAdd} style={{ flex: 1 }} />
+            <Button variant="secondary" label="Quick add" onPress={onQuickAdd} style={{ flex: 1 }} />
             <Button label="Create food" onPress={() => onCreate(state.code!)} style={{ flex: 1 }} />
           </Row>
         </View>

@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSession } from '@/state';
+import { useActiveWorkout } from '@/state/workout';
 import { colors, F, hairline, radius, spacing, type } from '@/theme';
 import { avatarFor } from './avatars';
 import { LucideIconByName, type IconName } from './icons';
@@ -55,6 +56,8 @@ export function Txt({
 
 /** Space reserved at the bottom of tab screens for the floating pill tab bar. */
 export const TAB_BAR_SPACE = 112;
+/** Extra room when the floating active-workout pill (ResumeBar) sits above the tab bar. */
+export const RESUME_BAR_SPACE = 84;
 
 /**
  * Top bar for root tabs.
@@ -134,7 +137,10 @@ export function Screen({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   const isTab = !!title;
-  const body = <View style={[styles.content, isTab && { paddingBottom: TAB_BAR_SPACE }, contentStyle]}>{children}</View>;
+  const { session } = useSession();
+  const { workout: active } = useActiveWorkout(session?.userId ?? '');
+  const bottom = TAB_BAR_SPACE + (active ? RESUME_BAR_SPACE : 0);
+  const body = <View style={[styles.content, contentStyle, isTab && { paddingBottom: bottom }]}>{children}</View>;
   return (
     <SafeAreaView style={styles.screen} edges={stackTitle ? ['bottom'] : edges}>
       {stackTitle ? <Stack.Screen options={{ title: stackTitle }} /> : null}

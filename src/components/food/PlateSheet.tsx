@@ -67,7 +67,7 @@ export function PlateSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Your Plate"
+      title="Your plate"
       subtitle={`${items.length} item${items.length === 1 ? '' : 's'}`}
       maxHeight="90%"
       footer={

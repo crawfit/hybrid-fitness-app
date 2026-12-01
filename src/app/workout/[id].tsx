@@ -89,11 +89,11 @@ export default function StartWorkout() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.box}>
         <Text style={styles.title}>Workout in progress</Text>
-        <Text style={styles.body}>You already have “{active?.name === 'Workout' ? 'Log Workout' : active?.name}” running. Resume it, or discard it and start this one.</Text>
-        <Button label="Resume Workout" onPress={() => router.replace('/workout/log')} />
+        <Text style={styles.body}>You already have “{active?.name === 'Workout' ? 'Log workout' : active?.name}” running. Resume it, or discard it and start this one.</Text>
+        <Button label="Resume workout" onPress={() => router.replace('/workout/log')} />
         <Button
           variant="secondary"
-          label="Discard and Start New"
+          label="Discard and start new"
           onPress={() => {
             discardWorkout();
             const w = build();

@@ -121,7 +121,7 @@ export default function AddExercise() {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <Stack.Screen
         options={{
-          title: replace ? 'Replace Exercise' : 'Add Exercise',
+          title: replace ? 'Replace exercise' : 'Add exercise',
           headerLeft: () => (
             <Pressable onPress={close} hitSlop={10}>
               <Text style={styles.navText}>Cancel</Text>
@@ -145,15 +145,15 @@ export default function AddExercise() {
           ) : null}
         </View>
         <View style={styles.chips}>
-          <Chip label={equipment ?? 'All Equipment'} active={!!equipment} onPress={() => setFilterSheet('equipment')} grow />
-          <Chip label={muscle ?? 'All Muscles'} active={!!muscle} onPress={() => setFilterSheet('muscle')} grow />
+          <Chip label={equipment ?? 'All equipment'} active={!!equipment} onPress={() => setFilterSheet('equipment')} grow />
+          <Chip label={muscle ?? 'All muscles'} active={!!muscle} onPress={() => setFilterSheet('muscle')} grow />
         </View>
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
         {showRecents && recents.length ? (
           <>
-            <Text style={styles.section}>Recent Exercises</Text>
+            <Text style={styles.section}>Recent exercises</Text>
             {recents.map((e) => (
               <Row key={`r-${e.id}`} e={e} />
             ))}
@@ -175,10 +175,10 @@ export default function AddExercise() {
       <ActionSheet
         visible={!!filterSheet}
         onClose={() => setFilterSheet(null)}
-        title={filterSheet === 'equipment' ? 'Equipment' : 'Muscle Group'}
+        title={filterSheet === 'equipment' ? 'Equipment' : 'Muscle group'}
         actions={[
           {
-            label: filterSheet === 'equipment' ? 'All Equipment' : 'All Muscles',
+            label: filterSheet === 'equipment' ? 'All equipment' : 'All muscles',
             selected: filterSheet === 'equipment' ? !equipment : !muscle,
             onPress: () => (filterSheet === 'equipment' ? setEquipment(null) : setMuscle(null)),
           },
@@ -225,9 +225,9 @@ function CreateExercise({ visible, onClose, onCreated }: { visible: boolean; onC
     onCreated(e);
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title="Create Exercise" maxHeight="90%" footer={<Button label="Save" disabled={!name.trim()} onPress={save} />}>
+    <Sheet visible={visible} onClose={onClose} title="Create exercise" maxHeight="90%" footer={<Button label="Save" disabled={!name.trim()} onPress={save} />}>
       <View style={{ gap: spacing.md }}>
-        <Field label="Exercise name" value={name} onChangeText={setName} placeholder="e.g. Sandbag Lunge" />
+        <Field label="Exercise name" value={name} onChangeText={setName} placeholder="e.g. Sandbag lunge" />
         <Text style={styles.formLabel}>Type</Text>
         <Segmented value={kind} onChange={setKind} options={[{ value: 'weight_reps', label: 'Weight & Reps' }, { value: 'reps_only', label: 'Bodyweight' }, { value: 'duration', label: 'Duration' }]} />
         <Text style={styles.formLabel}>Equipment</Text>

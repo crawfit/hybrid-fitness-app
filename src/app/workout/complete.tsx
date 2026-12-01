@@ -141,9 +141,9 @@ export default function WorkoutDetail() {
         visible={menu}
         onClose={() => setMenu(false)}
         actions={[
-          { label: 'Copy Workout', icon: 'copy-outline', onPress: () => router.push(`/workout/new?copy=${log.id}`) },
+          { label: 'Copy workout', icon: 'copy-outline', onPress: () => router.push(`/workout/new?copy=${log.id}`) },
           { label: 'Share', icon: 'share-outline', onPress: () => router.push(`/share?workout=${log.id}`) },
-          { label: 'Delete Workout', icon: 'trash-outline', destructive: true, onPress: () => setTimeout(() => setConfirmDelete(true), 50) },
+          { label: 'Delete workout', icon: 'trash-outline', destructive: true, onPress: () => setTimeout(() => setConfirmDelete(true), 50) },
         ]}
       />
       <Dialog
@@ -153,7 +153,7 @@ export default function WorkoutDetail() {
         message="This removes it from your history. This cannot be undone."
         buttons={[
           {
-            label: 'Delete Workout',
+            label: 'Delete workout',
             style: 'destructive',
             onPress: async () => {
               await mutate((r) => r.deleteWorkoutLog(log.id));

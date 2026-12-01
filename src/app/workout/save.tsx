@@ -51,7 +51,7 @@ export default function SaveWorkout() {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <Stack.Screen
         options={{
-          title: 'Save Workout',
+          title: 'Save workout',
           headerRight: () => (
             <Pressable onPress={save} hitSlop={10} disabled={saving}>
               <Text style={styles.navSave}>Save</Text>
@@ -97,7 +97,7 @@ export default function SaveWorkout() {
           {assignedName ? ` Logged against your coach's routine “${assignedName}” — the routine itself won't change.` : ''}
         </Text>
 
-        <Button label={saving ? 'Saving…' : 'Save Workout'} onPress={save} disabled={saving} />
+        <Button label={saving ? 'Saving…' : 'Save workout'} onPress={save} disabled={saving} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -51,7 +51,7 @@ export default function RoutineEditor() {
     return (
       <SafeAreaView style={styles.screen}>
         <View style={{ padding: spacing.xl, gap: spacing.md }}>
-          <Text style={styles.empty}>Only your own routines can be edited. Save a copy to My Routines first.</Text>
+          <Text style={styles.empty}>Only your own routines can be edited. Save a copy to My routines first.</Text>
           <Button label="Back" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
@@ -61,7 +61,7 @@ export default function RoutineEditor() {
   const kindOf = (exId: string): Exercise['kind'] => meta.get(exId)?.kind ?? 'weight_reps';
   const nameOf = (exId: string) => meta.get(exId)?.name ?? exId;
   const colorsBySet = supersetColorMap(draft.exercises);
-  const folderName = draft.folderId ? data.folders.find((f) => f.id === draft.folderId)?.name ?? 'My Routines' : 'My Routines';
+  const folderName = draft.folderId ? data.folders.find((f) => f.id === draft.folderId)?.name ?? 'My routines' : 'My routines';
 
   const cancel = () => {
     setRoutineDraft(null);
@@ -80,7 +80,7 @@ export default function RoutineEditor() {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <Stack.Screen
         options={{
-          title: isNew ? 'Create Routine' : 'Edit Routine',
+          title: isNew ? 'Create routine' : 'Edit routine',
           headerLeft: () => (
             <Pressable onPress={cancel} hitSlop={10} style={styles.navBtn}>
               <Text style={styles.navText}>Cancel</Text>
@@ -155,9 +155,9 @@ export default function RoutineEditor() {
       <ActionSheet
         visible={folderSheet}
         onClose={() => setFolderSheet(false)}
-        title="Choose Folder"
+        title="Choose folder"
         actions={[
-          { label: 'My Routines', icon: 'folder-outline', selected: !draft.folderId, onPress: () => updateRoutineDraft((d) => ({ ...d, folderId: null })) },
+          { label: 'My routines', icon: 'folder-outline', selected: !draft.folderId, onPress: () => updateRoutineDraft((d) => ({ ...d, folderId: null })) },
           ...data.folders.map((f) => ({ label: f.name, icon: 'folder-outline' as const, selected: draft.folderId === f.id, onPress: () => updateRoutineDraft((d) => ({ ...d, folderId: f.id })) })),
         ]}
       />

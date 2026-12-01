@@ -91,17 +91,17 @@ export function ExerciseListSheets({
   if (sheet?.kind === 'menu' && current) {
     title = nameOf(current.exerciseId);
     const actions: SheetAction[] = [
-      { label: 'Reorder Exercises', icon: 'swap-vertical-outline', onPress: () => setSheet({ kind: 'reorder' }) },
-      { label: 'Replace Exercise', icon: 'repeat-outline', onPress: () => (close(), onReplace(current.key)) },
+      { label: 'Reorder exercises', icon: 'swap-vertical-outline', onPress: () => setSheet({ kind: 'reorder' }) },
+      { label: 'Replace exercise', icon: 'repeat-outline', onPress: () => (close(), onReplace(current.key)) },
       current.supersetId
         ? {
-            label: 'Remove From Superset',
+            label: 'Remove from superset',
             icon: 'remove-circle-outline',
             onPress: () => (ops.setExercises((list) => cleanSupersets(list.map((e) => (e.key === current.key ? { ...e, supersetId: undefined } : e)))), close()),
           }
-        : { label: 'Add To Superset', icon: 'add-outline', onPress: () => setSheet({ kind: 'superset', key: current.key }) },
-      ...(warmups && kindOf(current.exerciseId) === 'weight_reps' ? [{ label: 'Add Warm Up Sets', icon: 'flame-outline' as const, onPress: () => (addWarmups(current), close()) }] : []),
-      { label: 'Remove Exercise', icon: 'close', destructive: true, onPress: () => (close(), onRemove(current)) },
+        : { label: 'Add to superset', icon: 'add-outline', onPress: () => setSheet({ kind: 'superset', key: current.key }) },
+      ...(warmups && kindOf(current.exerciseId) === 'weight_reps' ? [{ label: 'Add warm-up sets', icon: 'flame-outline' as const, onPress: () => (addWarmups(current), close()) }] : []),
+      { label: 'Remove exercise', icon: 'close', destructive: true, onPress: () => (close(), onRemove(current)) },
     ];
     body = <ActionList actions={actions} />;
   } else if (sheet?.kind === 'superset' && current) {
@@ -130,7 +130,7 @@ export function ExerciseListSheets({
       );
     footer = (
       <Button
-        label="Add To Superset"
+        label="Add to superset"
         disabled={!pick}
         onPress={() => {
           const partner = exercises.find((e) => e.key === pick);
@@ -142,7 +142,7 @@ export function ExerciseListSheets({
       />
     );
   } else if (sheet?.kind === 'reorder') {
-    title = 'Reorder Exercises';
+    title = 'Reorder exercises';
     subtitle = 'Drag the handle, or long-press a row';
     scroll = false;
     body = (

@@ -241,7 +241,7 @@ export function CalendarGrid({
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row' }}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textMuted, ...F.medium, fontSize: 12 }}>
+          <Text key={i} style={{ flex: 1, textAlign: 'center', color: colors.textDim, ...F.medium, fontSize: 12 }}>
             {d}
           </Text>
         ))}
@@ -265,7 +265,7 @@ export function CalendarGrid({
                     borderWidth: isToday ? 2 : s === 'partial' ? 1 : 0,
                     borderColor: isToday ? colors.text : colors.textDim,
                   }}>
-                  <Text style={{ color: s === 'future' ? colors.textMuted : colors.text, ...F.semibold, fontSize: 13 }}>{d}</Text>
+                  <Text style={{ color: s === 'future' ? colors.textDim : colors.text, ...F.medium, fontSize: 13 }}>{d}</Text>
                 </View>
               </View>
             );
