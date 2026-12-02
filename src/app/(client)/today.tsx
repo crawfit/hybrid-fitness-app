@@ -5,9 +5,9 @@ import { ProgressBar, Ring } from '@/components/charts';
 import { PhotoCover, gymPhotoFor } from '@/components/covers';
 import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
 import { addDays, parseISODate, relativeDay } from '@/lib/dates';
-import { formatPace } from '@/lib/format';
 import { routineSummary } from '@/lib/routines';
 import { RUN_TYPE_META } from '@/lib/runs';
+import { sessionSummaryText } from '@/components/run/RunBits';
 import { mutate, useQuery, useSession, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
 import { colors, F, palette, spacing } from '@/theme';
@@ -164,14 +164,12 @@ export default function Today() {
       </View>
 
       {run ? (
-        <Card onPress={() => router.push(`/run-log?assigned=${run.id}`)}>
+        <Card onPress={() => router.push(`/run-session/${run.id}`)}>
           <Row gap={spacing.md}>
             <Icon name="walk-outline" size={22} color={colors.textDim} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h3">{RUN_TYPE_META[run.type].label} run</Txt>
-              <Txt v="small">
-                {run.targetKm} km @ {formatPace(run.targetPaceSec)}/km
-              </Txt>
+              <Txt v="h3">{run.title ?? `${RUN_TYPE_META[run.type].label} run`}</Txt>
+              <Txt v="small">{sessionSummaryText(run)}</Txt>
             </View>
             {run.completedRunId ? <Icon name="checkmark-circle" size={22} color={colors.green} /> : <Icon name="chevron-forward" size={18} color={colors.textMuted} />}
           </Row>

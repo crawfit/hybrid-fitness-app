@@ -13,8 +13,9 @@ import type {
   LeaderboardPeriod,
   Settings,
 } from '../types';
-import { COACH_ID, EXERCISES, HABITS, PROGRAMS, TEMPLATES, USERS } from './catalog';
-import { buildSeed, DB_VERSION, type MockDb } from './seed';
+import { COACH_ID, DEFAULT_CLIENT_ID, EXERCISES, HABITS, PROGRAMS, TEMPLATES, USERS } from './catalog';
+import { applyRunPlan } from './runPlan';
+import { buildSeed, DB_VERSION, prng, type MockDb } from './seed';
 
 const STORAGE_KEY = 'hybrid-fitness/mock-db';
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -44,6 +45,17 @@ function dedupeSeededFood(db: MockDb): boolean {
   return db.foodEntries.length !== before;
 }
 
+/**
+ * Stored v5 data predates run plans: give Jordan the Runna-style plan in place (only seeded
+ * runs are replaced; runs the user logged keep their ids and stay).
+ */
+function addRunPlan(db: MockDb): boolean {
+  db.runPlans ??= [];
+  if (db.runPlans.some((p) => p.clientId === DEFAULT_CLIENT_ID)) return false;
+  applyRunPlan(db, DEFAULT_CLIENT_ID, db.seededOn, prng(Number(db.seededOn.replace(/-/g, '')) + 7));
+  return true;
+}
+
 export class MockRepository implements Repository {
   private db: MockDb | null = null;
   private loading: Promise<MockDb> | null = null;
@@ -60,7 +72,8 @@ export class MockRepository implements Repository {
             const stale = parsed.seededOn < addDays(today(), -3);
             if (parsed.version === DB_VERSION && !stale) {
               this.db = parsed;
-              if (dedupeSeededFood(parsed)) await this.save();
+              const fixed = dedupeSeededFood(parsed);
+              if (addRunPlan(parsed) || fixed) await this.save();
               return parsed;
             }
             const fresh = buildSeed();
@@ -247,6 +260,21 @@ export class MockRepository implements Repository {
         .filter((a) => a.clientId === clientId && inRange(a.date, from, to))
         .sort((a, b) => a.date.localeCompare(b.date)),
     );
+  }
+  async getRunPlan(clientId: string) {
+    const db = await this.load();
+    const p = db.runPlans.find((x) => x.clientId === clientId);
+    return p ? clone(p) : null;
+  }
+  async getAssignedRun(id: string) {
+    const db = await this.load();
+    const a = db.assignedRuns.find((x) => x.id === id);
+    return a ? clone(a) : null;
+  }
+  async getRunLog(id: string) {
+    const db = await this.load();
+    const l = db.runLogs.find((x) => x.id === id);
+    return l ? clone(l) : null;
   }
   async listRunLogs(clientId: string) {
     const db = await this.load();

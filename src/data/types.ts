@@ -172,18 +172,82 @@ export interface PersonalRecord {
 
 // ---------- Running ----------
 
-export type RunType = 'easy' | 'threshold' | 'long' | 'intervals' | 'race';
+export type RunType = 'easy' | 'threshold' | 'tempo' | 'intervals' | 'long' | 'race';
 
+/** How hard a step is (drives the Runna-style step colours). */
+export type RunIntensity = 'recovery' | 'easy' | 'steady' | 'tempo' | 'threshold' | 'interval';
+
+/** One block of a structured run: a distance OR a duration, at a target pace (or range). */
+export interface RunStep {
+  id: string;
+  kind: 'warmup' | 'run' | 'interval' | 'recovery' | 'cooldown';
+  intensity: RunIntensity;
+  /** e.g. "Warm-up", "Rep", "Jog" — defaults from `kind` */
+  label?: string;
+  distanceM?: number;
+  durationSec?: number;
+  /** target pace in seconds per km (the fast end of a range) */
+  paceSec?: number;
+  /** slow end of a pace range, seconds per km */
+  paceMaxSec?: number;
+}
+
+/** `times` × the inner steps, e.g. 6 × (800 m @ 3:45 + 90 s jog). */
+export interface RunRepeat {
+  id: string;
+  kind: 'repeat';
+  times: number;
+  steps: RunStep[];
+}
+
+export type RunWorkoutItem = RunStep | RunRepeat;
+
+/** A coach's run plan (Runna-style block, e.g. "Sub-50 10K", 12 weeks). Sessions point at it via `planId`. */
+export interface RunPlan {
+  id: string;
+  clientId: string;
+  name: string;
+  goal?: string;
+  startDate: ISODate; // Monday of week 1
+  weeks: number;
+  /** non-running days shown in the week view, by weekday (0 Sun … 6 Sat), e.g. { 3: 'Hyrox' } */
+  otherDays?: Record<number, string>;
+}
+
+/** A planned run session (coach-assigned, optionally part of a plan). */
 export interface AssignedRun {
   id: string;
   clientId: string;
   date: ISODate;
   type: RunType;
   targetKm: number;
-  /** target pace in seconds per km */
+  /** target pace in seconds per km (fast end of the range) */
   targetPaceSec?: number;
+  /** slow end of the target pace range, seconds per km */
+  targetPaceMaxSec?: number;
   notes?: string;
   completedRunId?: string;
+  planId?: string;
+  /** 1-based plan week */
+  week?: number;
+  /** e.g. "CV intervals", "Long run" */
+  title?: string;
+  /** structured workout; absent → one step at targetKm / targetPace */
+  steps?: RunWorkoutItem[];
+}
+
+/** Where a completed run came from. Manual today; Apple Health / Strava imports are the next phase. */
+export type RunSource = 'manual' | 'apple_health' | 'strava' | 'garmin';
+
+/** One split (normally a whole km; the last may be partial). */
+export interface RunSplit {
+  /** 1-based */
+  index: number;
+  distanceM: number;
+  durationSec: number;
+  avgHr?: number;
+  /** metres climbed in this split (imports) */
+  elevationM?: number;
 }
 
 export interface RunLog {
@@ -195,7 +259,18 @@ export interface RunLog {
   distanceKm: number;
   durationSec: number;
   avgHr?: number;
+  maxHr?: number;
   notes?: string;
+  /** per-km splits (manual entry now; device imports later) */
+  splits?: RunSplit[];
+  source?: RunSource;
+  /** id in the source system (HealthKit workout UUID, Strava activity id) for de-duplicating imports */
+  externalId?: string;
+  /** ISO timestamp of the start, when known */
+  startedAt?: string;
+  elevationGainM?: number;
+  /** encoded route polyline from an import; the summary shows a placeholder until present */
+  routePolyline?: string;
 }
 
 // ---------- Nutrition ----------

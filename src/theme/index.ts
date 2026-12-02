@@ -112,6 +112,17 @@ export const colors = {
   mapRoute: palette.textPrimary,
   figureBase: palette.surface3,
   figureHot: palette.calories,
+
+  // run step intensity (Runna-style step bars); never the CTA red
+  intensityRecovery: '#5A5A5A',
+  intensityEasy: palette.protein,
+  intensitySteady: palette.carbs,
+  intensityTempo: palette.fat,
+  intensityThreshold: '#E08A55',
+  intensityInterval: '#A48BE0',
+  /** split verdicts */
+  onTarget: palette.success,
+  offTarget: palette.warning,
 } as const;
 
 /** Workout-logging tokens (Train tab + live log). */

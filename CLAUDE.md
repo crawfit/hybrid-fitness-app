@@ -23,7 +23,10 @@ src/
     _layout.tsx           root Stack + SessionProvider + dark theme
     index.tsx             redirects by session role → /today or /coach
     sign-in.tsx           mock: pick a demo user
-    (client)/             bottom tabs: today, train, run, food, ranks
+    (client)/             bottom tabs in this order: today, run, train, food, ranks
+    (client)/run.tsx      Runna-style plan: Week X of N header (km done / planned, plan bar, Mon–Sun strip, week ‹ ›), session rows (SessionRow), Hyrox/rest days (RunPlan.otherDays), recent runs
+    run-session/[id].tsx  workout detail: stats, StepBar (width = time, height + colour = intensity), StepList (repeat blocks), coach notes, red Log this run / View summary
+    run-summary.tsx       ?log=<runLogId>: distance/time/avg pace/avg HR, workout score ring, route-map placeholder, per-km splits vs step targets (green on target, amber fast/slow)
     (client)/train.tsx    Hevy-style Workout tab: Quick Start + routine folders (coach assignments, library)
     workout/[id].tsx      starter: /workout/<assignedId> | new?template= | new?empty=1 | new?copy=<logId>
     workout/overview.tsx  ?assigned=<id> | ?template=<id>: header photo, exercises (thumb, sets × reps), red Start Workout
@@ -37,7 +40,8 @@ src/
     routine/explore.tsx   Explore: coach library, Save to My Routines
     (client)/food.tsx     food log day view: 4-up totals bar, meals with subtotals, ⋯ / long-press = copy to Today/Tomorrow, save as meal, delete
     food-add.tsx          add food (?meal=&date= | ?entry=<id> to edit): Search / Scan / Quick Add / My Foods tabs, FoodDetailSheet, Your Plate tray
-    run-log.tsx checkin.tsx progress.tsx timer.tsx
+    run-log.tsx           manual log (?assigned=<id>) with optional per-km splits → replaces itself with /run-summary
+    checkin.tsx progress.tsx timer.tsx
     notifications.tsx settings.tsx share.tsx
     coach/index.tsx       client list with flags
     coach/client/[id].tsx client detail
@@ -55,7 +59,7 @@ src/
     food/                 common-foods.json (≈350 USDA whole foods, per 100 g + human portions; built by scripts/make-food-db.mjs),
                           common.ts (bundle search/ranking), openFoodFacts.ts (branded search + barcodes, cached, no key),
                           nutrition.ts (nutrientsFor, entryFrom, foodFromEntry, macroShort, portionText)
-  lib/                    pure logic: dates, format, scoring (points, streaks, flags), prs (PR rules), runs,
+  lib/                    pure logic: dates, format, scoring (points, streaks, flags), prs (PR rules), runs (RUN_TYPE_META, INTENSITY_META, sessionItems/flattenSteps/workoutTotals, reviewSplits/targetFor/workoutScore, sessionStatus),
                           routines (plannedSetCount / routineSummary — the one source for exercise & set counts)
   state/                  SessionProvider, useQuery/mutate/invalidate, composite hooks, plate.ts (Your Plate tray store),
                           workout.ts (active-workout store + prefs, routine-editor draft store, ExerciseOps)
@@ -75,6 +79,7 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
 - Routines: coach templates (`listTemplates`, no ownerId) vs client-built routines (`listRoutines` / `saveRoutine`, ownerId + folderId, exact per-set `setPlan`). `getTemplate(id)` resolves both. Exercise-list editing goes through an `ExerciseOps` (`workoutOps` for the live log, `draftOps` for the routine editor) so ExerciseBlock / ExerciseSheets / the picker (`?target=routine`) serve both.
 - Logging performance: nothing in the log screen ticks. Timers live in leaf components (`ElapsedText`, `RestBar`, `PRBanner`); `ExerciseBlock` is `memo`'d with stable callbacks; text inputs keep local state while focused. Keep it that way or typing will drop keystrokes.
 - **Food**: entries store kcal/macros PER UNIT (`portion` + `grams`) and `servings` = quantity; totals use `sumMacros`. Entries carry a `food` snapshot so they can be edited and re-logged. Search sections, in order: History → Favorites & My Foods → Common (offline bundle) → Branded (Open Food Facts). OFF: search `https://search.openfoodfacts.org/search?q=…&page_size=25` (world.openfoodfacts.org search returns 503), barcode `https://world.openfoodfacts.org/api/v2/product/<code>.json`; 300 ms debounce, AsyncStorage cache, errors degrade to an offline notice (the bundle keeps working). Never add a food API that needs a key in the client. Barcode camera: `components/food/BarcodeCamera.native.tsx` (expo-camera); the web build uses manual barcode entry.
+- **Running** (main focus; Runna-style). Recording happens on the Apple Watch: there is no in-app GPS. `RunPlan` (name, startDate Monday of week 1, weeks, otherDays) → `AssignedRun` sessions (`planId`, `week`, `title`, `steps: RunWorkoutItem[]` = `RunStep` | `RunRepeat`; each step has distance OR time, an intensity and a target pace or range) → `RunLog` (`splits: RunSplit[]` per km, `source` manual | apple_health | strava | garmin, `externalId`, `startedAt`, `routePolyline`). Imports later just write RunLogs with splits; the summary compares them against the steps by cumulative distance (`reviewSplits`, ±10 s/km on single-pace steps). Sessions without steps get one synthesised step (`sessionItems`). Intensity colours are theme tokens (`intensity*`, `onTarget`, `offTarget`). Demo: `data/mock/runPlan.ts` builds Jordan's "Sub-50 10K" (week 4 of 12: Mon easy, Tue CV intervals / threshold / tempo rotation, Wed Hyrox, Thu easy, Fri easy 5K, Sat long, Sun off) with split data and one missed run; stored v5 data gets it through a load-time migration (`addRunPlan`), no reseed.
 - Adding a data capability: add it to `types.ts`, then the `Repository` method, then `MockRepository` (and the seed if needed), then a `todo()` stub (or a real query) in `SupabaseRepository`, then the column in `schema.sql`.
 
 ### Conventions
@@ -90,7 +95,7 @@ scripts/                  postexport.js (PWA tags, 404.html, .nojekyll), make-ic
   - Font: **DM Sans** (`@expo-google-fonts/dm-sans`, loaded in `app/_layout.tsx`), weights **400 / 500 / 600 only** (`F.regular|medium|semibold`; there is no bold), never `fontWeight`. Sizes only 34 (big numbers), 28 (screen titles), 17, 16 (body), 13, 12 (`fontSize` tokens / `type`). Tabular numbers for all stats. **Sentence case everywhere** (buttons, tabs, sheet titles: "Start routine", "Add set", "Quick add"); no all-caps, no letter-spacing (set-table headers too: "Set · Previous · kg · Reps").
   - Layout: 4 pt grid, 20 px side padding (`spacing.page`), radii 8 / 12 / 16 + pills. Lists are rows separated by thin dividers inside ONE grouped card (`ListGroup`, food `RowGroup`), not a box per item.
   - Icons: **Lucide** (`lucide-react-native`) via `Icon` / `src/components/icons.tsx` (app names → Lucide glyphs), stroke 1.6–1.75, never on coloured tiles. No streak pills, emoji badges, gradients, glows or decorative icon tiles.
-  - Chrome: Today / Train / Food / Ranks use `Screen title large kicker=…` (28 px left title, 13 px kicker above, circle buttons + avatar right). Run keeps the centered `TopBar` (Run behaviour is frozen; styling follows the tokens). Pushed screens: centered native header with a circular back button. Bottom nav: floating `PillTabBar` (icons + labels, active tab white, inactive #A3A3A3). `Screen` adds `RESUME_BAR_SPACE` under tab content while a workout is running so the last row scrolls clear of the floating workout pill.
+  - Chrome: Today / Run / Train / Food / Ranks use `Screen title large kicker=…` (28 px left title, 13 px kicker above, circle buttons + avatar right). Pushed screens: centered native header with a circular back button. Bottom nav: floating `PillTabBar` (icons + labels, active tab white, inactive #A3A3A3). `Screen` adds `RESUME_BAR_SPACE` under tab content while a workout is running so the last row scrolls clear of the floating workout pill.
   - Home (Today): kicker "Today, <date> · Day X of N" + "Hello <name>!", ONE hero card (`PhotoCover`, name, duration / exercises / sets, red Start), then tasks (round check circles, green when done), macros (P/C/F mini rings), steps / weight, and a grouped list of links.
   - Imagery is generated, never stock: `PhotoCover` + `gymPhotoFor(name)` use `assets/images/gym/*.jpg` (placeholders from `scripts/make-gym-images.js`; swap in real photos with the same names). `ExerciseThumb` / `MuscleFigureTile` / `ExerciseMedia` (body figure, worked muscle light), `MapThumb` (dark map, light route), `LiftCover`, `MealTile` (plain line icon) in `src/components/covers.tsx`.
   - Logger (`logColors`): paged (one exercise / superset per page, segmented progress, swipe or Previous/Next, final Finish page whose Finish Workout is the one red CTA; the header Finish is neutral). Set table: Set / Previous / kg / Reps (+RPE), 44 pt cells, round check buttons that turn green, green row wash, a thin white bar on the active set, Mark all, dashed Add Set row. Rest: `RestBar` full-width panel with a white ring, -15s / Skip (white) / +15s, Hide → one-line bar (`compact` inside sheets). Saving shows `Celebration` before the summary.
