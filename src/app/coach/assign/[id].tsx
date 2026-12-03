@@ -6,7 +6,7 @@ import { Button, Card, Field, Icon, IconButton, Loading, Pill, Row, Screen, Sect
 import type { RunType } from '@/data';
 import { addDays, dowShort, formatShort, relativeDay, startOfWeek, today } from '@/lib/dates';
 import { formatPace, parseDuration } from '@/lib/format';
-import { RUN_TYPES, RUN_TYPE_META } from '@/lib/runs';
+import { ASSIGNABLE_RUN_TYPES, RUN_TYPE_META } from '@/lib/runs';
 import { mutate, useQuery } from '@/state';
 import { colors, font, fontFamily, radius, spacing, outline, F } from '@/theme';
 
@@ -151,7 +151,7 @@ function RunsTab({ clientId }: { clientId: string }) {
     <View style={{ gap: spacing.lg }}>
       <Section title="New run">
         <DateChips value={date} onChange={setDate} from={t} days={14} />
-        <Segmented value={type} onChange={setType} options={RUN_TYPES.slice(0, 4).map((r) => ({ value: r, label: RUN_TYPE_META[r].label }))} />
+        <Segmented value={type} onChange={setType} options={ASSIGNABLE_RUN_TYPES.map((r) => ({ value: r, label: RUN_TYPE_META[r].label.split(' ')[0] }))} />
         <Row gap={spacing.md}>
           <Field label="Distance (km)" value={km} onChangeText={setKm} keyboardType="decimal-pad" style={{ flex: 1 }} />
           <Field label="Target pace (/km)" value={pace} onChangeText={setPace} placeholder="5:30" style={{ flex: 1 }} />

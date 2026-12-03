@@ -86,7 +86,14 @@ const toRun = (r: Row): RunLog => ({
   distanceKm: Number(r.distance_km),
   durationSec: r.duration_sec,
   avgHr: r.avg_hr ?? undefined,
+  maxHr: r.max_hr ?? undefined,
   notes: r.notes ?? undefined,
+  splits: r.splits ?? undefined,
+  source: r.source ?? undefined,
+  externalId: r.external_id ?? undefined,
+  startedAt: r.started_at ?? undefined,
+  elevationGainM: r.elevation_gain_m ?? undefined,
+  routePolyline: r.route_polyline ?? undefined,
 });
 
 export class SupabaseRepository implements Repository {
@@ -148,7 +155,14 @@ export class SupabaseRepository implements Repository {
   deleteWorkoutLog = todo('deleteWorkoutLog');
 
   // ---- running
-  listAssignedRuns = todo('listAssignedRuns');
+  listAssignedRuns = todo('listAssignedRuns'); // assigned_runs.steps is jsonb (RunWorkoutItem[])
+  getRunPlan = todo('getRunPlan'); // run_plans where client_id = ? (latest start_date)
+  getAssignedRun = todo('getAssignedRun');
+  async getRunLog(id: string) {
+    const { data, error } = await this.sb.from('run_logs').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data ? toRun(data) : null;
+  }
   async listRunLogs(clientId: string) {
     return must(await this.sb.from('run_logs').select('*').eq('client_id', clientId).order('date', { ascending: false })).map(toRun);
   }
@@ -162,7 +176,14 @@ export class SupabaseRepository implements Repository {
       distance_km: log.distanceKm,
       duration_sec: log.durationSec,
       avg_hr: log.avgHr ?? null,
+      max_hr: log.maxHr ?? null,
       notes: log.notes ?? null,
+      splits: log.splits ?? null,
+      source: log.source ?? 'manual',
+      external_id: log.externalId ?? null,
+      started_at: log.startedAt ?? null,
+      elevation_gain_m: log.elevationGainM ?? null,
+      route_polyline: log.routePolyline ?? null,
     };
     return toRun(must(await this.sb.from('run_logs').upsert(row).select().single()));
   }

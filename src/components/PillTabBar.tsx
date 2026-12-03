@@ -3,18 +3,19 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, F, radius } from '@/theme';
+import { TAB_BAR_HEIGHT, tabBarBottom } from './tabBarMetrics';
 import { ResumeBar } from './workout/LiveBars';
 
 /**
  * Floating pill tab bar: one rounded capsule inset from the edges, five equal
  * icon + label tabs; the active tab is simply white, the rest tertiary grey.
- * Absolutely positioned so content scrolls underneath (screens reserve TAB_BAR_SPACE).
+ * Absolutely positioned so content scrolls underneath (screens reserve useTabBarSpace()).
  * The Resume-workout bar floats just above it.
  */
 export function PillTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 8) + 6 }]}>
+    <View style={[styles.wrap, { bottom: tabBarBottom(insets.bottom) }]}>
       <View style={styles.inner}>
         <ResumeBar />
         <View style={styles.pill} accessibilityRole="tablist">
@@ -56,7 +57,7 @@ const glass = Platform.select({
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 14, alignItems: 'center', pointerEvents: 'box-none' } as object,
   inner: { width: '100%', maxWidth: 520, gap: 8, pointerEvents: 'box-none' } as object,
-  pill: { flexDirection: 'row', height: 64, borderRadius: radius.pill, paddingHorizontal: 6, ...glass },
+  pill: { flexDirection: 'row', height: TAB_BAR_HEIGHT, borderRadius: radius.pill, paddingHorizontal: 6, ...glass },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { ...F.regular, fontSize: 12 },
 });

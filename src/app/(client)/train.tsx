@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionSheet, Dialog, Sheet, type DialogButton, type SheetAction } from '@/components/sheets';
-import { Button, Field, Icon, IconButton, Loading, RESUME_BAR_SPACE, TAB_BAR_SPACE, TopBar, type IconName } from '@/components/ui';
+import { Button, Field, Icon, IconButton, Loading, RESUME_BAR_SPACE, TopBar, useTabBarSpace, type IconName } from '@/components/ui';
 import { RoutineCard } from '@/components/workout/RoutineCard';
 import type { AssignedWorkout, RoutineFolder, WorkoutTemplate } from '@/data';
 import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
@@ -27,6 +27,7 @@ export default function Train() {
   const t = today();
   const wk = startOfWeek(t);
   const { workout: active } = useActiveWorkout(uid);
+  const tabSpace = useTabBarSpace();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ next: true });
   const [menu, setMenu] = useState<Menu>(null);
   const [dialog, setDialog] = useState<{ title: string; message?: string; buttons: DialogButton[] } | null>(null);
@@ -154,7 +155,7 @@ export default function Train() {
           </>
         }
       />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + (active ? RESUME_BAR_SPACE : 0) }]}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: tabSpace + (active ? RESUME_BAR_SPACE : 0) }]}>
         <Text style={styles.h2}>Quick start</Text>
         <Tonal icon="add" label="Start empty workout" onPress={() => router.push('/workout/new?empty=1')} big />
 

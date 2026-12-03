@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { ProgressView } from '@/components/ProgressView';
 import { Avatar, Badge, Button, Card, Icon, Loading, Row, Screen, Section, Stat, Txt, type IconName } from '@/components/ui';
 import { addDays, relativeDay, startOfWeek, today } from '@/lib/dates';
-import { formatPace } from '@/lib/format';
 import { RUN_TYPE_META } from '@/lib/runs';
+import { sessionSummaryText } from '@/components/run/RunBits';
 import { sumMacros } from '@/lib/scoring';
 import { useQuery, useSession } from '@/state';
 import { colors, spacing } from '@/theme';
@@ -44,7 +44,7 @@ export default function ClientDetail() {
   const n = Math.max(1, loggedDays.size);
   const sessions = [
     ...data.workouts.map((w) => ({ id: w.id, date: w.date, label: data.templates.find((x) => x.id === w.templateId)?.name ?? 'Workout', done: !!w.completedLogId, kind: 'lift' as const })),
-    ...data.runs.map((r) => ({ id: r.id, date: r.date, label: `${RUN_TYPE_META[r.type].label} run · ${r.targetKm} km @ ${formatPace(r.targetPaceSec)}`, done: !!r.completedRunId, kind: 'run' as const })),
+    ...data.runs.map((r) => ({ id: r.id, date: r.date, label: `${r.title ?? `${RUN_TYPE_META[r.type].label} run`} · ${sessionSummaryText(r)}`, done: !!r.completedRunId, kind: 'run' as const })),
   ].sort((a, b) => a.date.localeCompare(b.date));
   const lastCi = data.checkIns[0];
 
