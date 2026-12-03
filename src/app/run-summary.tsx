@@ -7,7 +7,8 @@ import { StepBar } from '@/components/run/RunBits';
 import { Empty, Icon, Loading, Row, Screen } from '@/components/ui';
 import { formatDay } from '@/lib/dates';
 import { formatDuration, formatPace, paceFrom } from '@/lib/format';
-import { RUN_TYPE_META, reviewSplits, sessionItems, workoutScore, type SplitVerdict } from '@/lib/runs';
+import { RUN_TYPE_META, reviewRun, sessionItems, stepLabel, type LapReview, type SplitVerdict } from '@/lib/runs';
+import { stepAmount } from '@/components/run/RunBits';
 import { useQuery } from '@/state';
 import { colors, F, spacing } from '@/theme';
 
@@ -45,11 +46,13 @@ export default function RunSummary() {
     );
 
   const items = a ? sessionItems(a) : null;
-  const review = reviewSplits(log, items);
-  const score = workoutScore(log, items);
+  const rr = reviewRun(log, items);
+  const review = rr.rows;
+  const score = rr.score;
+  const reps = rr.mode === 'reps';
   const pace = paceFrom(log.distanceKm, log.durationSec);
-  const onCount = review.filter((r) => r.verdict === 'on').length;
-  const judged = review.filter((r) => r.verdict !== 'none').length;
+  const judged = rr.judged;
+  const km1 = (n: number) => (Math.round(n * 10) / 10).toString();
   const meta = RUN_TYPE_META[log.type];
   const fastest = review.length ? Math.min(...review.map((r) => r.paceSec)) : 0;
   const slowest = review.length ? Math.max(...review.map((r) => r.paceSec)) : 0;
@@ -94,7 +97,11 @@ export default function RunSummary() {
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={styles.scoreTitle}>Workout score</Text>
             <Text style={styles.scoreBody}>
-              {judged ? `${onCount} of ${judged} km on target pace` : 'Add per-km splits to score pace'}
+              {!judged
+                ? 'Add splits when you log a run to score pace'
+                : reps
+                  ? `${rr.onTarget} of ${judged} reps on target pace`
+                  : `${km1(rr.onTarget)} of ${km1(judged)} km on target pace`}
               {a ? ` · ${Math.round(Math.min(1, log.distanceKm / Math.max(0.1, a.targetKm)) * 100)}% of planned distance` : ''}
             </Text>
           </View>
@@ -110,7 +117,7 @@ export default function RunSummary() {
 
       <View style={{ gap: spacing.sm + 2 }}>
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text style={styles.section}>Splits</Text>
+          <Text style={styles.section}>{reps ? 'Laps' : 'Splits'}</Text>
           {judged ? (
             <Row gap={12}>
               <Legend color={colors.onTarget} label="On target" />
@@ -121,9 +128,9 @@ export default function RunSummary() {
         {review.length ? (
           <View style={styles.group}>
             <View style={styles.splitHead}>
-              <Text style={[styles.th, { width: 30 }]}>Km</Text>
+              <Text style={[styles.th, { width: reps ? 76 : 30 }]}>{reps ? 'Lap' : 'Km'}</Text>
               <Text style={[styles.th, { flex: 1 }]}>Pace</Text>
-              <Text style={[styles.th, { width: 92, textAlign: 'right' }]}>Target</Text>
+              <Text style={[styles.th, { width: reps ? 80 : 92, textAlign: 'right' }]}>Target</Text>
               <Text style={[styles.th, { width: 44, textAlign: 'right' }]}>HR</Text>
             </View>
             {review.map((r) => {
@@ -131,23 +138,32 @@ export default function RunSummary() {
               const span = slowest - fastest || 1;
               const w = 0.35 + 0.65 * (1 - (r.paceSec - fastest) / span);
               const partial = r.split.distanceM < 950;
+              const rec = reps && (r as LapReview).step?.kind === 'recovery';
               return (
-                <View key={r.split.index} style={styles.splitRow}>
-                  <Text style={[styles.td, { width: 30, color: colors.textDim }]}>{partial ? (r.split.distanceM / 1000).toFixed(1) : r.split.index}</Text>
+                <View key={r.split.index} style={[styles.splitRow, rec && { opacity: 0.6 }]}>
+                  {reps ? (
+                    <LapName r={r as LapReview} />
+                  ) : (
+                    <Text style={[styles.td, { width: 30, color: colors.textDim }]}>{partial ? (r.split.distanceM / 1000).toFixed(1) : r.split.index}</Text>
+                  )}
                   <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                     <Row gap={6}>
                       <Text style={[styles.pace, { color: v.color }]}>{formatPace(r.paceSec)}</Text>
-                      {r.verdict === 'fast' || r.verdict === 'slow' ? <Text style={[styles.flag, { color: v.color }]}>{v.label}</Text> : null}
+                      {r.verdict === 'fast' || r.verdict === 'slow' ? <Text style={[styles.flag, { color: v.color }]} numberOfLines={1}>
+                          {v.label}
+                        </Text> : null}
                     </Row>
                     <View style={styles.track}>
                       <View style={[styles.fillBar, { width: `${w * 100}%`, backgroundColor: v.color }]} />
                     </View>
                   </View>
-                  <View style={{ width: 92, alignItems: 'flex-end', gap: 2 }}>
+                  <View style={{ width: reps ? 80 : 92, alignItems: 'flex-end', gap: 2 }}>
                     <Text style={styles.target}>{r.target.minSec != null && r.target.maxSec != null ? `${formatPace(r.target.minSec)}–${formatPace(r.target.maxSec)}` : '—'}</Text>
-                    <Text style={styles.targetLabel} numberOfLines={1}>
-                      {r.target.label}
-                    </Text>
+                    {reps ? null : (
+                      <Text style={styles.targetLabel} numberOfLines={1}>
+                        {r.target.label}
+                      </Text>
+                    )}
                   </View>
                   <Text style={[styles.td, { width: 44, textAlign: 'right', color: colors.textDim }]}>{r.split.avgHr ?? '—'}</Text>
                 </View>
@@ -156,7 +172,7 @@ export default function RunSummary() {
           </View>
         ) : (
           <View style={[styles.card, { alignItems: 'center' }]}>
-            <Text style={styles.scoreBody}>No splits for this run. Add per-km splits when you log a run to see each km against its target.</Text>
+            <Text style={styles.scoreBody}>No splits for this run. Add per-km splits (or rep times for interval sessions) when you log a run to see each against its target.</Text>
           </View>
         )}
       </View>
@@ -186,6 +202,19 @@ function Big({ value, unit, label }: { value: string; unit?: string; label: stri
         {unit ? <Text style={styles.unit}> {unit}</Text> : null}
       </Text>
       <Text style={styles.bigLabel}>{label}</Text>
+    </View>
+  );
+}
+
+/** "Rep 3" + "800 m" (recoveries: "Jog" + "90 s"). */
+function LapName({ r }: { r: LapReview }) {
+  const st = r.step;
+  return (
+    <View style={{ width: 76, gap: 2 }}>
+      <Text style={[styles.td, { color: colors.text }]} numberOfLines={1}>
+        {st ? `${stepLabel(st)}${st.rep && st.kind !== 'recovery' ? ` ${st.rep}` : ''}` : `Lap ${r.lap.index}`}
+      </Text>
+      <Text style={styles.targetLabel}>{st ? stepAmount(st) : `${r.lap.distanceM} m`}</Text>
     </View>
   );
 }

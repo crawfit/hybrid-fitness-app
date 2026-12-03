@@ -14,7 +14,7 @@ import type {
   Settings,
 } from '../types';
 import { COACH_ID, DEFAULT_CLIENT_ID, EXERCISES, HABITS, PROGRAMS, TEMPLATES, USERS } from './catalog';
-import { applyRunPlan } from './runPlan';
+import { applyRunPlan, PLAN_SEED_VERSION } from './runPlan';
 import { buildSeed, DB_VERSION, prng, type MockDb } from './seed';
 
 const STORAGE_KEY = 'hybrid-fitness/mock-db';
@@ -51,7 +51,7 @@ function dedupeSeededFood(db: MockDb): boolean {
  */
 function addRunPlan(db: MockDb): boolean {
   db.runPlans ??= [];
-  if (db.runPlans.some((p) => p.clientId === DEFAULT_CLIENT_ID)) return false;
+  if (db.runPlans.some((p) => p.clientId === DEFAULT_CLIENT_ID && p.seedVersion === PLAN_SEED_VERSION)) return false;
   applyRunPlan(db, DEFAULT_CLIENT_ID, db.seededOn, prng(Number(db.seededOn.replace(/-/g, '')) + 7));
   return true;
 }

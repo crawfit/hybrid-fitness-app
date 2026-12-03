@@ -91,7 +91,7 @@ export default function Run() {
             {Array.from({ length: plan.weeks }, (_, i) => {
               const n = i + 1;
               const cur = Math.floor(diffDays(thisWk, plan.startDate) / 7) + 1;
-              return <View key={i} style={[styles.planSeg, { backgroundColor: n < cur ? colors.chart : n === cur ? colors.textDim : colors.fill }, n === weekNo && styles.planSegSel]} />;
+              return <View key={i} style={[styles.planSeg, { backgroundColor: n < cur ? colors.text : n === cur ? colors.chart : colors.textMuted }, n === weekNo && styles.planSegSel]} />;
             })}
           </View>
         ) : null}
@@ -108,7 +108,7 @@ export default function Run() {
                 onPress={() => a && router.push(`/run-session/${a.id}`)}
                 disabled={!a}
                 style={[styles.dayCell, isToday && styles.dayToday]}
-                accessibilityLabel={`${dowShort(d)} ${a ? (a.title ?? RUN_TYPE_META[a.type].label) : 'no run'}`}>
+                accessibilityLabel={`${dowShort(d)} ${a ? (a.title ?? RUN_TYPE_META[a.type].label) : (plan?.otherDays?.[weekday(d)] ?? 'rest day')}`}>
                 <Text style={[styles.dayLetter, isToday && { color: colors.text }]}>{dowShort(d)[0]}</Text>
                 <Text style={[styles.dayNum, isToday && { color: colors.text }]}>{parseISODate(d).getDate()}</Text>
                 <View style={styles.dayMark}>
@@ -116,6 +116,8 @@ export default function Run() {
                     <Icon name="checkmark-circle" size={16} color={colors.green} />
                   ) : a ? (
                     <View style={[styles.dayDot, { backgroundColor: st === 'missed' ? 'transparent' : RUN_TYPE_META[a.type].color, borderColor: RUN_TYPE_META[a.type].color }]} />
+                  ) : plan?.otherDays?.[weekday(d)] ? (
+                    <Icon name="barbell-outline" size={14} color={colors.textDim} />
                   ) : null}
                 </View>
               </Pressable>
@@ -188,8 +190,8 @@ const styles = StyleSheet.create({
   kmOf: { color: colors.textDim, fontSize: 17, ...F.medium },
   kmMeta: { color: colors.textDim, fontSize: 13, ...F.medium, paddingBottom: 6, fontVariant: ['tabular-nums'] },
   planBar: { flexDirection: 'row', gap: 3 },
-  planSeg: { flex: 1, height: 4, borderRadius: 2 },
-  planSegSel: { height: 8, marginTop: -2 },
+  planSeg: { flex: 1, height: 6, borderRadius: 3 },
+  planSegSel: { height: 10, marginTop: -2, borderRadius: 4 },
   strip: { flexDirection: 'row', justifyContent: 'space-between' },
   dayCell: { width: 44, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 12 },
   dayToday: { backgroundColor: colors.selectedFill },

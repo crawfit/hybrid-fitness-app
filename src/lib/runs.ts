@@ -1,4 +1,4 @@
-import type { AssignedRun, RunIntensity, RunLog, RunSplit, RunStep, RunType, RunWorkoutItem } from '@/data/types';
+import type { AssignedRun, RunIntensity, RunLap, RunLog, RunSplit, RunStep, RunType, RunWorkoutItem } from '@/data/types';
 import { colors } from '@/theme';
 
 /**
@@ -177,19 +177,75 @@ export function reviewSplits(log: Pick<RunLog, 'splits'>, items: RunWorkoutItem[
   });
 }
 
+/** Sessions built around repeats (intervals, threshold reps) are judged per rep, not per km. */
+export const hasReps = (items: RunWorkoutItem[] | null) => !!items?.some((it) => it.kind === 'repeat');
+
+/** The target of one planned step (range, or single pace ± PACE_TOLERANCE). */
+export function stepTarget(st: RunStep & { rep?: number; of?: number }): SplitTarget {
+  const label = st.rep ? `${stepLabel(st)} ${st.rep} of ${st.of}` : stepLabel(st);
+  if (st.intensity === 'recovery' && !st.paceSec) return { label, intensity: st.intensity };
+  const p = stepPace(st);
+  return {
+    paceSec: p,
+    minSec: st.paceSec ? (st.paceMaxSec ? st.paceSec : st.paceSec - PACE_TOLERANCE) : undefined,
+    maxSec: st.paceMaxSec ?? (st.paceSec ? st.paceSec + PACE_TOLERANCE : undefined),
+    label,
+    intensity: st.intensity,
+  };
+}
+
+export interface LapReview extends SplitReview {
+  lap: RunLap;
+  /** the planned step's distance or time, e.g. "800 m" */
+  step?: RunStep & { rep?: number; of?: number };
+}
+
+/** Laps matched to their planned step by stepId + rep (or by order when ids are missing). */
+export function reviewLaps(log: Pick<RunLog, 'laps'>, items: RunWorkoutItem[] | null): LapReview[] {
+  const flat = items ? flattenSteps(items) : [];
+  return (log.laps ?? []).map((lap, i) => {
+    const step = (lap.stepId ? flat.find((s) => s.id === lap.stepId && (s.rep ?? undefined) === (lap.rep ?? undefined)) : undefined) ?? flat[i];
+    const target = step ? stepTarget(step) : { label: `Lap ${lap.index}`, intensity: 'easy' as const };
+    return { lap, split: lap, step, paceSec: splitPace(lap), target, verdict: verdict(lap, target) };
+  });
+}
+
+export interface RunReview {
+  /** 'reps' when judged per rep from laps, else 'km' from per-km splits */
+  mode: 'reps' | 'km' | 'none';
+  rows: SplitReview[];
+  /** judged work: reps (count) or km (distance) */
+  judged: number;
+  onTarget: number;
+  /** 0–100 or null without a plan */
+  score: number | null;
+}
+
 /**
- * Workout score 0–100: 80 % how much of the distance was run on target pace (by split),
- * 20 % how much of the planned distance was completed. Without splits, only completion counts.
+ * Workout score 0–100: 80 % how much of the work was on target pace, 20 % how much of the planned
+ * distance was completed. Rep sessions with laps: share of work reps on target (recoveries aren't
+ * judged). Otherwise: share of distance whose per-km split was on target. Without either, completion only.
  */
-export function workoutScore(log: Pick<RunLog, 'splits' | 'distanceKm'>, items: RunWorkoutItem[] | null): number | null {
-  if (!items) return null;
-  const planned = workoutTotals(items).distanceM;
+export function reviewRun(log: Pick<RunLog, 'splits' | 'laps' | 'distanceKm'>, items: RunWorkoutItem[] | null): RunReview {
+  const planned = items ? workoutTotals(items).distanceM : 0;
   const completion = planned ? Math.min(1, (log.distanceKm * 1000) / planned) : 1;
-  const rev = reviewSplits(log, items).filter((r) => r.verdict !== 'none');
-  if (!rev.length) return Math.round(completion * 100);
-  const total = rev.reduce((n, r) => n + r.split.distanceM, 0);
-  const on = rev.filter((r) => r.verdict === 'on').reduce((n, r) => n + r.split.distanceM, 0);
-  return Math.round((0.8 * (on / total) + 0.2 * completion) * 100);
+  if (hasReps(items) && log.laps?.length) {
+    const rows = reviewLaps(log, items);
+    const work = rows.filter((r) => r.step && r.step.kind === 'interval' && r.verdict !== 'none');
+    const on = work.filter((r) => r.verdict === 'on').length;
+    const score = work.length ? Math.round((0.8 * (on / work.length) + 0.2 * completion) * 100) : Math.round(completion * 100);
+    return { mode: 'reps', rows, judged: work.length, onTarget: on, score };
+  }
+  const rows = reviewSplits(log, items);
+  const judgedRows = rows.filter((r) => r.verdict !== 'none');
+  const km = judgedRows.reduce((n, r) => n + r.split.distanceM, 0) / 1000;
+  const onKm = judgedRows.filter((r) => r.verdict === 'on').reduce((n, r) => n + r.split.distanceM, 0) / 1000;
+  const score = !items ? null : km ? Math.round((0.8 * (onKm / km) + 0.2 * completion) * 100) : Math.round(completion * 100);
+  return { mode: rows.length ? 'km' : 'none', rows, judged: km, onTarget: onKm, score };
+}
+
+export function workoutScore(log: Pick<RunLog, 'splits' | 'laps' | 'distanceKm'>, items: RunWorkoutItem[] | null): number | null {
+  return reviewRun(log, items).score;
 }
 
 /** Session status relative to today. */

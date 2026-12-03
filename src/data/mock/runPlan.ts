@@ -1,6 +1,6 @@
 import { addDays, startOfWeek, weekday } from '@/lib/dates';
 import { INTENSITY_META, segments, workoutTotals } from '@/lib/runs';
-import type { AssignedRun, RunIntensity, RunLog, RunPlan, RunSplit, RunStep, RunType, RunWorkoutItem } from '../types';
+import type { AssignedRun, RunIntensity, RunLap, RunLog, RunPlan, RunSplit, RunStep, RunType, RunWorkoutItem } from '../types';
 
 /**
  * Jordan's Runna-style plan ("Sub-50 10K", 12 weeks), following Aj's weekly split:
@@ -11,6 +11,8 @@ import type { AssignedRun, RunIntensity, RunLog, RunPlan, RunSplit, RunStep, Run
  */
 
 export const PLAN_WEEKS = 12;
+/** bump to re-generate the stored demo plan (laps, splits) in place */
+export const PLAN_SEED_VERSION = 2;
 /** the plan is in its 4th week "today" */
 const CURRENT_WEEK = 4;
 
@@ -108,38 +110,58 @@ function sessionFor(clientId: string, planId: string, date: string, week: number
 
 const HR: Record<RunIntensity, number> = { recovery: 138, easy: 142, steady: 147, tempo: 166, threshold: 170, interval: 176 };
 
-/** Splits from the planned steps: each step run at its target ± a little noise, sometimes off target. */
-function splitsFor(items: RunWorkoutItem[], rand: () => number): { splits: RunSplit[]; distanceM: number; durationSec: number; avgHr: number } {
+interface Shape {
+  /** the run's last N km fade by this many s/km (long runs) */
+  fade?: { km: number; by: number };
+  /** this rep (1-based) of the first repeat block goes off target by s/km (negative = too fast) */
+  rep?: { n: number; by: number };
+}
+
+/**
+ * Splits (per km) and laps (per step, for sessions with repeats) from the planned steps:
+ * each step at its target ± a little noise, a few drifting off, plus any deliberate `shape`.
+ */
+function splitsFor(items: RunWorkoutItem[], rand: () => number, shape: Shape = {}) {
   const segs = segments(items).map((s) => {
     const target = s.step.paceSec && s.step.paceMaxSec ? (s.step.paceSec + s.step.paceMaxSec) / 2 : s.step.paceSec ?? (s.step.intensity === 'recovery' ? 420 : 350);
     const roll = rand();
-    // ~15 % of steps drift off target: reps too fast, easy running too fast, long runs fade late
-    const off = roll < 0.08 ? -(14 + rand() * 10) : roll < 0.15 ? 14 + rand() * 10 : (rand() - 0.5) * 8;
+    // ~10 % of steps drift off target, the rest within a few seconds
+    let off = roll < 0.05 ? -(14 + rand() * 8) : roll < 0.1 ? 14 + rand() * 8 : (rand() - 0.5) * 8;
+    if (shape.rep && s.step.rep === shape.rep.n && s.step.kind === 'interval') off = shape.rep.by;
     return { ...s, pace: target + off };
   });
   const total = segs.length ? segs[segs.length - 1].endM : 0;
-  const splits: RunSplit[] = [];
-  let at = 0;
-  let hrSum = 0;
-  for (let i = 1; at < total - 1; i++) {
-    const to = Math.min(total, at + 1000);
+  const fadeFrom = shape.fade ? total - shape.fade.km * 1000 : Infinity;
+  const paceAt = (s: (typeof segs)[number], m: number) => s.pace + (m >= fadeFrom ? shape.fade!.by : 0);
+
+  const window = (from: number, to: number, i: number) => {
     let dur = 0;
     let hr = 0;
     for (const s of segs) {
-      const o = Math.min(to, s.endM) - Math.max(at, s.startM);
-      if (o > 0) {
-        dur += (o / 1000) * s.pace;
-        hr += HR[s.step.intensity] * o;
-      }
+      const a = Math.max(from, s.startM);
+      const b = Math.min(to, s.endM);
+      if (b - a <= 0) continue;
+      dur += ((b - a) / 1000) * paceAt(s, a);
+      hr += HR[s.step.intensity] * (b - a);
     }
-    const d = Math.round(to - at);
-    const avgHr = Math.round(hr / (to - at) + (rand() - 0.5) * 4 + i * 0.4);
-    splits.push({ index: i, distanceM: d, durationSec: Math.round(dur), avgHr });
-    hrSum += avgHr * d;
-    at = to;
+    return { durationSec: Math.round(dur), avgHr: Math.round(hr / (to - from) + (rand() - 0.5) * 4 + i * 0.3) };
+  };
+
+  const splits: RunSplit[] = [];
+  for (let i = 1, at = 0; at < total - 1; i++, at += 1000) {
+    const to = Math.min(total, at + 1000);
+    const w = window(at, to, i);
+    // a few seconds of km-to-km wobble so splits read like a real watch
+    const jitter = Math.round(((rand() - 0.5) * 8 * (to - at)) / 1000);
+    splits.push({ index: i, distanceM: Math.round(to - at), ...w, durationSec: w.durationSec + jitter });
   }
+  const hasRepeat = items.some((it) => it.kind === 'repeat');
+  const laps: RunLap[] | undefined = hasRepeat
+    ? segs.map((s, i) => ({ index: i + 1, distanceM: Math.round(s.endM - s.startM), ...window(s.startM, s.endM, i), stepId: s.step.id, rep: s.step.rep }))
+    : undefined;
   const durationSec = splits.reduce((n, s) => n + s.durationSec, 0);
-  return { splits, distanceM: Math.round(total), durationSec, avgHr: Math.round(hrSum / Math.max(1, total)) };
+  const avgHr = Math.round(splits.reduce((n, s) => n + (s.avgHr ?? 0) * s.distanceM, 0) / Math.max(1, total));
+  return { splits, laps, distanceM: Math.round(total), durationSec, avgHr };
 }
 
 /**
@@ -153,7 +175,7 @@ export function applyRunPlan(
   rand: () => number,
 ) {
   const wk0 = addDays(startOfWeek(todayISO), -7 * (CURRENT_WEEK - 1));
-  const plan: RunPlan = { id: `plan-${clientId}`, clientId, name: 'Sub-50 10K', goal: '10K under 50 minutes', startDate: wk0, weeks: PLAN_WEEKS, otherDays: { 3: 'Hyrox' } };
+  const plan: RunPlan = { id: `plan-${clientId}`, clientId, name: 'Sub-50 10K', goal: '10K under 50 minutes', startDate: wk0, weeks: PLAN_WEEKS, otherDays: { 3: 'Hyrox' }, seedVersion: PLAN_SEED_VERSION };
   const seeded = (id: string) => id.startsWith(`ar-${clientId}-`) || id.startsWith(`ars-${clientId}-`);
   const seededLog = (id: string) => id.startsWith(`rl-${clientId}-`) || id.startsWith(`rlp-${clientId}-`);
   db.runPlans = [...db.runPlans.filter((p) => p.clientId !== clientId), plan];
@@ -169,7 +191,10 @@ export function applyRunPlan(
       const missed = w === CURRENT_WEEK - 1 && weekday(date) === 4;
       if (date < todayISO && !missed) {
         const items = s.steps ?? [];
-        const r = splitsFor(items, rand);
+        // deterministic off-target cases so the amber state always shows: the CV session's
+        // first rep goes out too fast, long runs in odd weeks fade over the last 2 km
+        const shape: Shape = s.type === 'intervals' ? { rep: { n: 1, by: -16 } } : s.type === 'long' && w % 2 === 1 ? { fade: { km: 2, by: 24 } } : {};
+        const r = splitsFor(items, rand, shape);
         const startH = 6 + Math.floor(rand() * 3);
         const log: RunLog = {
           id: `rlp-${clientId}-${date}`,
@@ -182,6 +207,7 @@ export function applyRunPlan(
           avgHr: r.avgHr,
           maxHr: r.avgHr + 12 + Math.round(INTENSITY_META[s.type === 'intervals' ? 'interval' : 'easy'].level * 2),
           splits: r.splits,
+          laps: r.laps,
           source: 'manual',
           startedAt: `${date}T0${startH}:${String(Math.floor(rand() * 50) + 10)}:00`,
         };
@@ -190,6 +216,12 @@ export function applyRunPlan(
       }
       db.assignedRuns.push(s);
     }
+  }
+  // runs the user logged against a session keep counting for it after a re-seed of the plan
+  for (const l of db.runLogs) {
+    if (l.clientId !== clientId || !l.assignedId || seededLog(l.id)) continue;
+    const a = db.assignedRuns.find((x) => x.id === l.assignedId);
+    if (a) a.completedRunId = l.id;
   }
   return plan;
 }

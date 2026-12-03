@@ -212,6 +212,8 @@ export interface RunPlan {
   weeks: number;
   /** non-running days shown in the week view, by weekday (0 Sun … 6 Sat), e.g. { 3: 'Hyrox' } */
   otherDays?: Record<number, string>;
+  /** mock only: version of the generated demo plan */
+  seedVersion?: number;
 }
 
 /** A planned run session (coach-assigned, optionally part of a plan). */
@@ -250,6 +252,16 @@ export interface RunSplit {
   elevationM?: number;
 }
 
+/**
+ * A watch lap = one workout step as recorded (Apple Watch custom workouts lap per step).
+ * `stepId` + `rep` tie it to the planned step, so reps are judged against their own target.
+ */
+export interface RunLap extends RunSplit {
+  stepId?: string;
+  /** 1-based repeat number for steps inside a repeat block */
+  rep?: number;
+}
+
 export interface RunLog {
   id: string;
   clientId: string;
@@ -263,6 +275,8 @@ export interface RunLog {
   notes?: string;
   /** per-km splits (manual entry now; device imports later) */
   splits?: RunSplit[];
+  /** per-step laps (intervals / threshold reps); same shape an Apple Health workout's segments map to */
+  laps?: RunLap[];
   source?: RunSource;
   /** id in the source system (HealthKit workout UUID, Strava activity id) for de-duplicating imports */
   externalId?: string;
