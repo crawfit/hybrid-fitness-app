@@ -109,6 +109,22 @@ create table public.run_plans (
   other_days jsonb             -- { "3": "Hyrox" }: non-running days in the week view
 );
 
+-- gamification: starting XP per pillar, the client's checklist (PillarHabit[]) and chosen title
+create table public.game_profiles (
+  client_id uuid primary key references public.profiles on delete cascade,
+  base_xp jsonb not null default '{"run":0,"lift":0,"fuel":0,"mind":0}',
+  habits jsonb not null default '[]',
+  title_id text
+);
+
+-- manual pillar checks per day (XP itself is derived, see src/lib/xp.ts)
+create table public.pillar_logs (
+  client_id uuid references public.profiles on delete cascade,
+  date date not null,
+  done text[] not null default '{}',
+  primary key (client_id, date)
+);
+
 create table public.assigned_runs (
   id text primary key,
   client_id uuid references public.profiles on delete cascade,
@@ -247,7 +263,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['challenges','habit_logs','assigned_workouts','workout_logs','run_plans','assigned_runs',
+  foreach t in array array['challenges','habit_logs','assigned_workouts','workout_logs','run_plans','game_profiles','pillar_logs','assigned_runs',
                            'run_logs','macro_targets','food_entries','favorite_foods','custom_foods','saved_meals','daily_metrics','check_ins'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format($p$create policy "%1$s_owner_or_coach" on public.%1$I

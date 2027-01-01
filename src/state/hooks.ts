@@ -1,5 +1,5 @@
-import { addDays, startOfWeek, today } from '@/lib/dates';
-import { challengeDay, computeStreak, sumMacros } from '@/lib/scoring';
+import { startOfWeek, today } from '@/lib/dates';
+import { challengeDay, sumMacros } from '@/lib/scoring';
 import { useQuery } from './index';
 
 /** Everything the Today tab (and share card) needs, in one query. */
@@ -7,10 +7,9 @@ export function useDashboard(clientId: string) {
   const t = today();
   return useQuery(
     async (r) => {
-      const [challenge, habits, habitLogs, workouts, runs, targets, food, notifications, templates] = await Promise.all([
+      const [challenge, game, workouts, runs, targets, food, notifications, templates] = await Promise.all([
         r.getChallenge(clientId),
-        r.getHabits(clientId),
-        r.listHabitLogs(clientId, addDays(t, -120), t),
+        r.getGameState(clientId, t),
         r.listAssignedWorkouts(clientId, t, t),
         r.listAssignedRuns(clientId, t, t),
         r.getMacroTargets(clientId),
@@ -18,14 +17,13 @@ export function useDashboard(clientId: string) {
         r.listNotifications(clientId),
         r.listTemplates(),
       ]);
-      const todayLog = habitLogs.find((l) => l.date === t);
       return {
         today: t,
         challenge,
         day: challenge ? challengeDay(challenge, t) : 0,
-        habits,
-        completed: todayLog?.completed ?? [],
-        streak: computeStreak(habitLogs, t, habits.length),
+        /** level, pillars, checklist and streak (lib/xp.ts) */
+        game,
+        streak: game.summary.streak,
         workout: workouts[0] ? { ...workouts[0], template: templates.find((x) => x.id === workouts[0].templateId) } : undefined,
         run: runs[0],
         targets,

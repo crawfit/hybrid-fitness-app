@@ -18,6 +18,10 @@ import type {
   Program,
   RoutineFolder,
   RunLog,
+  GameProfile,
+  GameState,
+  PillarLog,
+  XpEvent,
   RunPlan,
   SavedMeal,
   Session,
@@ -78,6 +82,18 @@ export interface Repository {
   getWorkoutLog(id: string): Promise<WorkoutLog | null>;
   saveWorkoutLog(log: WorkoutLog): Promise<WorkoutLog>;
   deleteWorkoutLog(id: string): Promise<void>;
+
+  // game: levels, pillars, XP
+  /** starting XP, the pillar checklist and chosen title (created on first read) */
+  getGameProfile(clientId: string): Promise<GameProfile>;
+  saveGameProfile(p: GameProfile): Promise<GameProfile>;
+  listPillarLogs(clientId: string, from: ISODate, to: ISODate): Promise<PillarLog[]>;
+  /** ticks / unticks a manual checklist item (challenge-mirrored items go through toggleHabit) */
+  togglePillarHabit(clientId: string, date: ISODate, habitId: string): Promise<PillarLog>;
+  /** levels, pillar scores, streak and the day's checklist, derived from the client's data (lib/xp.ts) */
+  getGameState(clientId: string, date: ISODate): Promise<GameState>;
+  /** XP events per day in [from, to] (history, feeds) */
+  listXpEvents(clientId: string, from: ISODate, to: ISODate): Promise<XpEvent[]>;
 
   // running
   listAssignedRuns(clientId: string, from: ISODate, to: ISODate): Promise<AssignedRun[]>;

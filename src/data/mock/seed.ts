@@ -18,6 +18,8 @@ import type {
   MacroTargets,
   Meal,
   RunLog,
+  GameProfile,
+  PillarLog,
   RunPlan,
   RoutineFolder,
   SavedMeal,
@@ -27,6 +29,7 @@ import type {
   WorkoutTemplate,
 } from '../types';
 import { applyRunPlan } from './runPlan';
+import { seedGame } from './game';
 import {
   BASE_WEIGHTS,
   CHECKIN_QUESTIONS,
@@ -61,6 +64,8 @@ export interface MockDb {
   checkIns: CheckIn[];
   notifications: AppNotification[];
   customExercises: Exercise[];
+  gameProfiles: GameProfile[];
+  pillarLogs: PillarLog[];
   routines: WorkoutTemplate[];
   routineFolders: RoutineFolder[];
   settings: Settings[];
@@ -134,6 +139,8 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     notifications: [],
     settings: [],
     customExercises: [],
+    gameProfiles: [],
+    pillarLogs: [],
     routineFolders: [{ id: 'fld-jordan-hyrox', ownerId: DEFAULT_CLIENT_ID, name: 'Hyrox Prep', createdAt: new Date().toISOString() }],
     routines: [
       {
@@ -452,6 +459,9 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
 
   // Jordan follows a Runna-style plan instead of the generic run pattern
   applyRunPlan(db, DEFAULT_CLIENT_ID, todayISO, prng(Number(todayISO.replace(/-/g, '')) + 7));
+
+  // levels, pillar checklists and Mind history (after all activity exists)
+  seedGame(db, todayISO, prng(Number(todayISO.replace(/-/g, '')) + 11));
 
   return db;
 }

@@ -7,11 +7,12 @@ Built with **Expo SDK 58 (React Native + TypeScript + expo-router)**, so the sam
 ## Features
 
 **Client**
-- **Today**: Day X / 75 counter, streak, 5 non-negotiables to tick, today's lift and run, macro rings, check-in/progress/timer shortcuts
+- **Today**: level and XP bar, streak, a daily checklist grouped into four pillars (Run, Lift, Fuel, Mind) that pays XP, macro rings, steps and weight
+- **Me**: title under a gold laurel, run / lift / day counters, streak dots, a score and level per pillar
 - **Train**: the week's assigned workouts, a set logger (weight, reps, RPE, drop sets, warm-ups, supersets) with an automatic rest timer, a workout-complete screen with PRs, history with best e1RMs, and an interval timer
 - **Run**: assigned easy, threshold and long runs, manual run log (distance, time, live pace, HR), weekly km against plan, last-14-days bars
 - **Food**: coach-set macro targets, a journal by meal, search through the `FoodProvider` interface, quick add, daily totals
-- **Ranks**: weekly and all-time leaderboard with a points breakdown and an opt-out toggle
+- **Leaderboard** (from Me): weekly and all-time leaderboard with a points breakdown and an opt-out toggle
 - Also: weekly check-in (weight, photo placeholders, questions), progress (body-weight chart, habit calendar), notifications, settings toggles, and a 9:16 share-to-story card
 
 **Coach** (sign in as *AJ Craw*, or use Settings → *Switch to coach mode*)
