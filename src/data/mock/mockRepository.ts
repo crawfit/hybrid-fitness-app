@@ -14,6 +14,8 @@ import type {
   Settings,
 } from '../types';
 import { COACH_ID, DEFAULT_CLIENT_ID, EXERCISES, HABITS, PROGRAMS, TEMPLATES, USERS } from './catalog';
+import { dayItems, deriveXpEvents, gameState } from '@/lib/xp';
+import { newProfile, seedGame, xpInputFor } from './game';
 import { applyRunPlan, PLAN_SEED_VERSION } from './runPlan';
 import { buildSeed, DB_VERSION, prng, type MockDb } from './seed';
 
@@ -56,6 +58,34 @@ function addRunPlan(db: MockDb): boolean {
   return true;
 }
 
+/** Stored v5 data predates gamification: seed game profiles and Mind history in place. */
+function addGame(db: MockDb): boolean {
+  if (db.gameProfiles?.length) return false;
+  seedGame(db, today(), prng(Number(db.seededOn.replace(/-/g, '')) + 11));
+  return true;
+}
+
+/**
+ * Runs a food / steps write, then mirrors a changed data-driven item (protein, steps) onto its
+ * challenge habit, the way saving a workout ticks "train". Ticks made by hand are left alone.
+ */
+function withChallengeSync(db: MockDb, clientId: string, date: ISODate, write: () => void) {
+  const hits = () => {
+    const noTicks = { ...xpInputFor(db, clientId), habitLogs: [], pillarLogs: [] };
+    return dayItems(noTicks, date).items.filter((i) => i.habit.challengeHabitId && i.habit.auto);
+  };
+  const before = new Map(hits().map((i) => [i.habit.id, i.state]));
+  write();
+  for (const i of hits()) {
+    const id = i.habit.challengeHabitId!;
+    if (before.get(i.habit.id) === i.state) continue;
+    let log = db.habitLogs.find((l) => l.clientId === clientId && l.date === date);
+    if (!log) db.habitLogs.push((log = { clientId, date, completed: [] }));
+    log.completed = log.completed.filter((x) => x !== id);
+    if (i.state === 'done') log.completed.push(id);
+  }
+}
+
 export class MockRepository implements Repository {
   private db: MockDb | null = null;
   private loading: Promise<MockDb> | null = null;
@@ -73,7 +103,8 @@ export class MockRepository implements Repository {
             if (parsed.version === DB_VERSION && !stale) {
               this.db = parsed;
               const fixed = dedupeSeededFood(parsed);
-              if (addRunPlan(parsed) || fixed) await this.save();
+              const planned = addRunPlan(parsed);
+              if (addGame(parsed) || planned || fixed) await this.save();
               return parsed;
             }
             const fresh = buildSeed();
@@ -150,6 +181,45 @@ export class MockRepository implements Repository {
       : [...log.completed, habitId];
     await this.save();
     return clone(log);
+  }
+
+  // ---------------- game ----------------
+  async getGameProfile(clientId: string) {
+    const db = await this.load();
+    let p = db.gameProfiles.find((x) => x.clientId === clientId);
+    if (!p) {
+      p = newProfile(clientId);
+      db.gameProfiles.push(p);
+    }
+    return clone(p);
+  }
+  async saveGameProfile(p: import('../types').GameProfile) {
+    const db = await this.load();
+    db.gameProfiles = db.gameProfiles.filter((x) => x.clientId !== p.clientId);
+    db.gameProfiles.push(clone(p));
+    await this.save();
+    return clone(p);
+  }
+  async listPillarLogs(clientId: string, from: ISODate, to: ISODate) {
+    const db = await this.load();
+    return clone(db.pillarLogs.filter((l) => l.clientId === clientId && inRange(l.date, from, to)));
+  }
+  async togglePillarHabit(clientId: string, date: ISODate, habitId: string) {
+    const db = await this.load();
+    let log = db.pillarLogs.find((l) => l.clientId === clientId && l.date === date);
+    if (!log) {
+      log = { clientId, date, done: [] };
+      db.pillarLogs.push(log);
+    }
+    log.done = log.done.includes(habitId) ? log.done.filter((x) => x !== habitId) : [...log.done, habitId];
+    await this.save();
+    return clone(log);
+  }
+  async getGameState(clientId: string, date: ISODate) {
+    return clone(gameState(xpInputFor(await this.load(), clientId), date));
+  }
+  async listXpEvents(clientId: string, from: ISODate, to: ISODate) {
+    return clone(deriveXpEvents(xpInputFor(await this.load(), clientId), from, to));
   }
 
   // ---------------- strength ----------------
@@ -313,18 +383,24 @@ export class MockRepository implements Repository {
   }
   async addFoodEntry(e: import('../types').FoodEntry) {
     const db = await this.load();
-    db.foodEntries.push(clone(e));
+    withChallengeSync(db, e.clientId, e.date, () => db.foodEntries.push(clone(e)));
     await this.save();
     return clone(e);
   }
   async removeFoodEntry(id: string) {
     const db = await this.load();
-    db.foodEntries = db.foodEntries.filter((f) => f.id !== id);
+    const gone = db.foodEntries.find((f) => f.id === id);
+    if (!gone) return;
+    withChallengeSync(db, gone.clientId, gone.date, () => {
+      db.foodEntries = db.foodEntries.filter((f) => f.id !== id);
+    });
     await this.save();
   }
   async updateFoodEntry(e: import('../types').FoodEntry) {
     const db = await this.load();
-    db.foodEntries = db.foodEntries.map((x) => (x.id === e.id ? clone(e) : x));
+    withChallengeSync(db, e.clientId, e.date, () => {
+      db.foodEntries = db.foodEntries.map((x) => (x.id === e.id ? clone(e) : x));
+    });
     await this.save();
     return clone(e);
   }
@@ -381,8 +457,10 @@ export class MockRepository implements Repository {
   async upsertDailyMetrics(m: import('../types').DailyMetrics) {
     const db = await this.load();
     const ex = db.metrics.find((x) => x.clientId === m.clientId && x.date === m.date);
-    if (ex) Object.assign(ex, m);
-    else db.metrics.push(clone(m));
+    withChallengeSync(db, m.clientId, m.date, () => {
+      if (ex) Object.assign(ex, m);
+      else db.metrics.push(clone(m));
+    });
     await this.save();
     return clone(ex ?? m);
   }

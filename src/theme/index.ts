@@ -7,7 +7,7 @@
  *    page #141414 → card #1F1F1F → raised #2A2A2A → chips / inputs #383838.
  *  - Dividers are 0.5 px hairlines (#2C2C2C on the page, #333333 inside cards).
  *  - Text #F2F2F2 / #A3A3A3 / #6B6B6B. Sentence case everywhere, no letter-spaced caps.
- *  - ONE accent, red #E8202A, for at most one element per screen: the main CTA.
+ *  - ONE accent, red #E8202A: the main CTA (one per screen) and the game layer (XP, checks, streak).
  *    Active tabs, selections and progress are white / neutral.
  *  - Data colours: protein #6E9BF5, carbs #5FC48A, fat #E3B95A, calories #E6E6E6;
  *    success green #4CC38A (checked sets, done tasks).
@@ -123,6 +123,17 @@ export const colors = {
   /** split verdicts */
   onTarget: palette.success,
   offTarget: palette.warning,
+
+  // gamification (Aura-style): red-to-dark gradients on XP / pillar bars and the done check
+  gradFrom: '#FF3B3B',
+  gradMid: RED,
+  gradTo: '#5C0B10',
+  xpTrack: palette.surface2,
+  /** done-check ring before it's ticked */
+  checkRing: palette.surface3,
+  laurel: palette.gold,
+  /** subtle film grain over hero areas */
+  grainOpacity: 0.07,
 } as const;
 
 /** Workout-logging tokens (Train tab + live log). */
@@ -172,12 +183,15 @@ export const FONT_FILES = {
   DMSans_400Regular: require('@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf'),
   DMSans_500Medium: require('@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf'),
   DMSans_600SemiBold: require('@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf'),
+  InstrumentSerif_400Regular_Italic: require('@expo-google-fonts/instrument-serif/400Regular_Italic/InstrumentSerif_400Regular_Italic.ttf'),
 };
 
 export const F = {
   regular: { fontFamily: 'DMSans_400Regular' },
   medium: { fontFamily: 'DMSans_500Medium' },
   semibold: { fontFamily: 'DMSans_600SemiBold' },
+  /** Aura-style display: Instrument Serif italic, for screen titles, pillar names, levels */
+  serif: { fontFamily: 'InstrumentSerif_400Regular_Italic' },
 } as const;
 
 /** Body family name (for places that only take a family, e.g. SVG text). */
@@ -196,7 +210,11 @@ export const fontSize = { big: 34, title: 28, lg: 17, body: 16, sm: 13, xs: 12 }
  *  h1/h2/h3, stat / statLabel, body 16, small 13, label, caption 12
  */
 export const type = {
-  page: { ...F.semibold, fontSize: 28, lineHeight: 34, color: colors.text },
+  page: { ...F.serif, fontSize: 34, lineHeight: 40, color: colors.text },
+  /** "Lvl 31" on the level hero */
+  level: { ...F.serif, fontSize: 56, lineHeight: 60, color: colors.text },
+  /** serif italic section head (pillar names) */
+  pillar: { ...F.serif, fontSize: 28, lineHeight: 32, color: colors.text },
   kicker: { ...F.medium, fontSize: 13, color: colors.textDim },
   hero: { ...F.semibold, fontSize: 34, lineHeight: 40, color: colors.text, ...TAB },
   display: { ...F.semibold, fontSize: 34, color: colors.text, ...TAB },

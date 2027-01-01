@@ -13,7 +13,7 @@ const TABS: { name: string; title: string; icon: [IconName, IconName] }[] = [
   { name: 'run', title: 'Run', icon: ['walk-outline', 'walk'] },
   { name: 'train', title: 'Train', icon: ['barbell-outline', 'barbell'] },
   { name: 'food', title: 'Food', icon: ['nutrition-outline', 'nutrition'] },
-  { name: 'ranks', title: 'Ranks', icon: ['trophy-outline', 'trophy'] },
+  { name: 'me', title: 'Me', icon: ['person-outline', 'person'] },
 ];
 
 export default function ClientTabs() {

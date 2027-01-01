@@ -474,3 +474,120 @@ export interface ClientSummary {
   lastCheckIn?: ISODate;
   flags: ClientFlag[];
 }
+
+// ---------- Gamification (Aura-style levels, pillars, XP) ----------
+
+/** The four pillars every day is scored on. */
+export type Pillar = 'run' | 'lift' | 'fuel' | 'mind';
+
+/** Checklist items that complete themselves from data already in the app. */
+export type PillarAuto = 'planned_run' | 'steps' | 'workout' | 'protein' | 'meals';
+
+/** One item in the daily pillar checklist. */
+export interface PillarHabit {
+  id: string;
+  pillar: Pillar;
+  label: string;
+  /** XP for completing it (bonuses, e.g. target paces or PRs, come as separate events) */
+  xp: number;
+  /** completes itself from run / workout / food / step data */
+  auto?: PillarAuto;
+  /** mirrors an ALL-IN challenge habit (HabitLog), so ticking it here also counts for the challenge */
+  challengeHabitId?: string;
+  /** added by the client (can be deleted) */
+  custom?: boolean;
+  /** first day it is on the checklist (default: always), so a new habit doesn't lower past scores */
+  addedOn?: ISODate;
+  /** off the checklist from this day (kept in the profile so XP already earned stays) */
+  removedOn?: ISODate;
+}
+
+/** A client's game state that isn't derived: starting XP, their checklist and chosen title. */
+export interface GameProfile {
+  clientId: string;
+  /** XP carried in from before the tracked history, per pillar */
+  baseXp: Record<Pillar, number>;
+  habits: PillarHabit[];
+  /** chosen title id (must be unlocked); default = highest unlocked */
+  titleId?: string;
+}
+
+/** Manual pillar checks for one day (items not mirrored to a challenge habit). */
+export interface PillarLog {
+  clientId: string;
+  date: ISODate;
+  done: string[]; // PillarHabit ids
+}
+
+/**
+ * XP earned for one thing on one day. Derived from the data (runs, workouts, food, steps,
+ * checks) by lib/xp.ts, so the mock and a future SQL view agree; never stored by screens.
+ */
+export interface XpEvent {
+  id: string;
+  clientId: string;
+  date: ISODate;
+  pillar: Pillar;
+  xp: number;
+  label: string;
+  /** the checklist item it belongs to, if any */
+  habitId?: string;
+  /** what it came from: a run log, workout log … */
+  refId?: string;
+  bonus?: boolean;
+}
+
+export interface LevelInfo {
+  level: number;
+  /** XP into the current level */
+  into: number;
+  /** XP the current level needs */
+  need: number;
+  total: number;
+}
+
+export type PillarItemState = 'done' | 'open' | 'na';
+
+/** One checklist item on one day, as the data says. */
+export interface PillarDayItem {
+  habit: PillarHabit;
+  /** what to show (a rest day relabels the workout item) */
+  label: string;
+  /** 'na' = nothing to do today (no planned run / workout) */
+  state: PillarItemState;
+  /** XP it gave that day (base + bonuses) */
+  xp: number;
+  /** where tapping goes instead of a manual tick */
+  ref?: { kind: 'run' | 'workout'; id: string; logId?: string };
+  /** progress text for auto items, e.g. "6,420 / 10,000" */
+  detail?: string;
+}
+
+export interface PillarStat {
+  pillar: Pillar;
+  xp: number;
+  level: LevelInfo;
+  /** 0–100: share of this pillar's items done over the last 14 days */
+  score: number;
+}
+
+export interface GameSummary {
+  total: LevelInfo;
+  title: { id: string; label: string; level: number };
+  pillars: PillarStat[];
+  streak: number;
+  /** last 7 days, oldest first: did the day count for the streak? */
+  week: { date: ISODate; hit: boolean }[];
+  todayXp: number;
+}
+
+/** Everything the game screens need for a client on a day (computed through lib/xp.ts). */
+export interface GameState {
+  profile: GameProfile;
+  summary: GameSummary;
+  /** the day's checklist */
+  items: PillarDayItem[];
+  /** the day's XP events */
+  events: XpEvent[];
+  counts: { runs: number; lifts: number; daysLogged: number };
+}

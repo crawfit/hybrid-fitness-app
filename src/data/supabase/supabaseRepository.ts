@@ -154,6 +154,14 @@ export class SupabaseRepository implements Repository {
   saveWorkoutLog = todo('saveWorkoutLog'); // store `exercises` as jsonb
   deleteWorkoutLog = todo('deleteWorkoutLog');
 
+  // ---- game (XP is derived: port lib/xp.ts to a SQL view or an edge function)
+  getGameProfile = todo('getGameProfile');
+  saveGameProfile = todo('saveGameProfile');
+  listPillarLogs = todo('listPillarLogs');
+  togglePillarHabit = todo('togglePillarHabit');
+  getGameState = todo('getGameState');
+  listXpEvents = todo('listXpEvents');
+
   // ---- running
   listAssignedRuns = todo('listAssignedRuns'); // assigned_runs.steps is jsonb (RunWorkoutItem[])
   getRunPlan = todo('getRunPlan'); // run_plans where client_id = ? (latest start_date)

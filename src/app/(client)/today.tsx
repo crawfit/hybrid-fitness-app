@@ -1,53 +1,64 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ProgressBar, Ring } from '@/components/charts';
-import { PhotoCover, gymPhotoFor } from '@/components/covers';
-import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Txt, type IconName } from '@/components/ui';
-import { addDays, parseISODate, relativeDay } from '@/lib/dates';
-import { routineSummary } from '@/lib/routines';
-import { RUN_TYPE_META } from '@/lib/runs';
+import { gymPhotoFor } from '@/components/covers';
+import { ChecklistItem, HeroCover, XpBar } from '@/components/game/GameBits';
+import { HabitEditor } from '@/components/game/HabitEditor';
 import { sessionSummaryText } from '@/components/run/RunBits';
+import { Button, Card, Icon, IconButton, ListGroup, ListRow, Loading, Row, Screen, Txt } from '@/components/ui';
+import type { PillarDayItem } from '@/data';
+import { addDays, parseISODate } from '@/lib/dates';
+import { RUN_TYPE_META } from '@/lib/runs';
+import { PILLAR_META, PILLARS, pillarPercent, TRAIN_HABIT, XP } from '@/lib/xp';
 import { mutate, useQuery, useSession, useUserId } from '@/state';
 import { useDashboard } from '@/state/hooks';
-import { colors, F, palette, spacing } from '@/theme';
+import { colors, F, spacing, type } from '@/theme';
 
 const KICKER_DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const STEP_GOAL = 10000;
 
 /**
- * Today (Everfit-style home): kicker + big greeting, ONE hero card for today's workout
- * (photo, name, duration/exercises, big red Start), then compact cards for tasks,
- * macros and steps/weight. Lots of space, one focal action.
+ * Today (Aura-style): the level hero with its XP bar, then the day's checklist grouped by pillar
+ * (Run, Lift, Fuel, Mind), then macros, steps and weight.
  */
 export default function Today() {
   const uid = useUserId();
   const { user } = useSession();
+  const [editing, setEditing] = useState(false);
   const { data } = useDashboard(uid);
   const { data: extra } = useQuery(
     async (r) => {
       const t = data?.today ?? '';
-      const [upcoming, templates, metrics] = await Promise.all([
-        r.listAssignedWorkouts(uid, t, addDays(t, 7)),
-        r.listTemplates(),
-        r.listDailyMetrics(uid, addDays(t, -30), t),
-      ]);
-      return { upcoming, templates, metrics };
+      return { metrics: t ? await r.listDailyMetrics(uid, addDays(t, -30), t) : [] };
     },
     [uid, data?.today],
   );
   if (!data || !extra) return <Loading />;
 
-  const { challenge, day, habits, completed, streak, workout, run, targets, totals } = data;
+  const { challenge, day, game, workout, run, targets, totals } = data;
+  const { summary } = game;
   const t = data.today;
   const first = user?.name.split(' ')[0] ?? '';
 
-  // hero: today's workout, else the next assigned one this week
-  const next = workout ?? extra.upcoming.find((a) => a.date > t && !a.completedLogId);
-  const tpl = next ? (workout?.template ?? extra.templates.find((x) => x.id === next.templateId)) : undefined;
-  const isToday = !!next && next.date === t;
-  const doneToday = isToday && !!next?.completedLogId;
-  const sets = tpl ? routineSummary(tpl).sets : 0;
+  /** Data-driven items open the place that completes them; the rest tick in place. */
+  const action = (i: PillarDayItem): { tick: boolean; onPress?: () => void } => {
+    const { habit, ref } = i;
+    if (ref?.kind === 'run') return { tick: false, onPress: () => router.push(ref.logId ? `/run-summary?log=${ref.logId}` : `/run-session/${ref.id}`) };
+    if (ref?.kind === 'workout') return { tick: false, onPress: () => router.push(ref.logId ? `/workout/complete?log=${ref.logId}` : `/workout/overview?assigned=${ref.id}`) };
+    if (habit.auto === 'protein' || habit.auto === 'meals') return { tick: false, onPress: () => router.push('/food') };
+    // steps already at goal: done by the data, nothing to untick
+    if (habit.auto === 'steps' && steps >= XP.STEP_GOAL) return { tick: true };
+    const mirrored = habit.auto === 'workout' ? TRAIN_HABIT : habit.challengeHabitId;
+    return { tick: true, onPress: () => mutate((r) => (mirrored ? r.toggleHabit(uid, t, mirrored) : r.togglePillarHabit(uid, t, habit.id)).then(() => undefined)) };
+  };
+  const detail = (i: PillarDayItem) => {
+    if (i.ref?.kind === 'run' && run) return `${run.title ?? RUN_TYPE_META[run.type].label} · ${sessionSummaryText(run)}`;
+    if (i.ref?.kind === 'workout' && workout?.template) return `${workout.template.name} · ${workout.template.estMinutes} min`;
+    // ticked by hand before the step count caught up: don't show a number that disagrees
+    if (i.habit.auto === 'steps' && i.state === 'done' && steps < XP.STEP_GOAL) return undefined;
+    return i.detail;
+  };
 
   const todayMetrics = extra.metrics.find((m) => m.date === t);
   const steps = todayMetrics?.steps ?? 0;
@@ -62,70 +73,45 @@ export default function Today() {
       kicker={`Today, ${KICKER_DATE.format(parseISODate(t))}${challenge ? ` · Day ${day} of ${challenge.lengthDays}` : ''}`}
       right={<IconButton circle name="notifications-outline" label="Notifications" badge={data.unread} onPress={() => router.push('/notifications')} />}
       contentStyle={{ gap: spacing.xl }}>
-      {/* Hero: the one focal action */}
-      {next && tpl ? (
-        <Pressable
-          onPress={() => router.push(doneToday ? `/workout/complete?log=${next.completedLogId}` : `/workout/overview?assigned=${next.id}`)}
-          accessibilityRole="button"
-          accessibilityLabel={`${tpl.name} overview`}>
-          <PhotoCover source={gymPhotoFor(tpl.name)} height={380} rounded={16}>
-            <View style={styles.heroBottom}>
-              <Text style={styles.heroCoach}>{isToday ? "Today's workout" : `Up next · ${relativeDay(next.date, t)}`} · From Coach AJ</Text>
-              <Text style={styles.heroTitle} numberOfLines={2}>
-                {tpl.name}
-              </Text>
-              <Row gap={spacing.md}>
-                <HeroMeta icon="time-outline" label={`${tpl.estMinutes} min`} />
-                <HeroMeta icon="barbell-outline" label={`${tpl.exercises.length} exercises`} />
-                <HeroMeta icon="layers-outline" label={`${sets} sets`} />
-              </Row>
-              {doneToday ? (
-                <Button label="Completed · View summary" icon="checkmark-circle" variant="secondary" onPress={() => router.push(`/workout/complete?log=${next.completedLogId}`)} />
-              ) : (
-                <Button label={isToday ? 'Start' : 'Start early'} icon="play" onPress={() => router.push(`/workout/${next.id}`)} style={styles.heroBtn} />
-              )}
+      {/* Level hero */}
+      <Pressable onPress={() => router.push('/me')} accessibilityRole="button" accessibilityLabel={`Level ${summary.total.level}, ${summary.title.label}. Open profile`}>
+        <HeroCover source={gymPhotoFor('engine')} height={208}>
+          <View style={styles.hero}>
+            <View style={styles.heroTop}>
+              <View>
+                <Text style={type.level}>Lvl {summary.total.level}</Text>
+                <Text style={styles.heroTitle}>{summary.title.label}</Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={styles.big}>{summary.streak}</Text>
+                <Text style={styles.heroTitle}>day streak</Text>
+              </View>
             </View>
-          </PhotoCover>
-        </Pressable>
-      ) : (
-        <Card>
-          <Row gap={spacing.md}>
-            <Icon name="bed-outline" size={22} color={colors.textDim} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h3">Rest day</Txt>
-              <Txt v="small">Walk, mobility, sleep. Your tasks still count.</Txt>
-            </View>
-          </Row>
-        </Card>
-      )}
+            <XpBar level={summary.total} todayXp={summary.todayXp} />
+          </View>
+        </HeroCover>
+      </Pressable>
 
-      {/* Tasks */}
-      <View style={{ gap: spacing.md }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Txt v="title">Today's tasks</Txt>
-          <Text style={styles.count}>
-            {completed.length}/{habits.length}
-          </Text>
-        </Row>
-        <Card style={{ paddingVertical: 6, gap: 0 }}>
-          {habits.map((h, i) => {
-            const on = completed.includes(h.id);
-            return (
-              <Pressable
-                key={h.id}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={h.label}
-                onPress={() => mutate((r) => r.toggleHabit(uid, t, h.id))}
-                style={({ pressed }) => [styles.task, i > 0 && styles.taskDivider, pressed && { opacity: 0.6 }]}>
-                <View style={[styles.circle, on && styles.circleOn]}>{on ? <Icon name="checkmark" size={16} color={colors.bg} /> : null}</View>
-                <Text style={[styles.taskText, on && styles.taskDone]}>{h.label}</Text>
-                <Icon name={`${h.icon}-outline` as IconName} size={18} color={on ? colors.green : colors.textMuted} />
-              </Pressable>
-            );
-          })}
-        </Card>
-      </View>
+      {/* Checklist by pillar */}
+      {PILLARS.map((p) => {
+        const items = game.items.filter((i) => i.habit.pillar === p && i.state !== 'na');
+        if (!items.length) return null;
+        return (
+          <View key={p} style={{ gap: spacing.sm }}>
+            <View style={styles.pillarHead}>
+              <Text style={type.pillar} accessibilityRole="header">
+                {PILLAR_META[p].label}
+              </Text>
+              <Text style={styles.pct}>{pillarPercent(game.items, p)}%</Text>
+            </View>
+            {items.map((i) => {
+              const a = action(i);
+              return <ChecklistItem key={i.habit.id} item={i} detail={detail(i)} onPress={a.onPress} tick={a.tick} />;
+            })}
+          </View>
+        );
+      })}
+      <Button variant="secondary" icon="pencil-outline" label="Edit checklist" onPress={() => setEditing(true)} />
 
       {/* Macros + steps / weight */}
       <View style={styles.pair}>
@@ -147,9 +133,9 @@ export default function Today() {
           <Txt v="kicker">Steps</Txt>
           <View>
             <Text style={styles.big}>{steps.toLocaleString('en-US')}</Text>
-            <Txt v="small">of {STEP_GOAL.toLocaleString('en-US')}</Txt>
+            <Txt v="small">of {XP.STEP_GOAL.toLocaleString('en-US')}</Txt>
           </View>
-          <ProgressBar progress={steps / STEP_GOAL} height={6} color={colors.kcal} />
+          <ProgressBar progress={steps / XP.STEP_GOAL} height={6} color={colors.kcal} />
           <View style={styles.weightRow}>
             <Icon name="scale-outline" size={15} color={colors.textDim} />
             <Text style={styles.weight}>{lastWeight ? `${lastWeight} kg` : '—'}</Text>
@@ -163,41 +149,20 @@ export default function Today() {
         </Card>
       </View>
 
-      {run ? (
-        <Card onPress={() => router.push(`/run-session/${run.id}`)}>
-          <Row gap={spacing.md}>
-            <Icon name="walk-outline" size={22} color={colors.textDim} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h3">{run.title ?? `${RUN_TYPE_META[run.type].label} run`}</Txt>
-              <Txt v="small">{sessionSummaryText(run)}</Txt>
-            </View>
-            {run.completedRunId ? <Icon name="checkmark-circle" size={22} color={colors.green} /> : <Icon name="chevron-forward" size={18} color={colors.textMuted} />}
-          </Row>
-        </Card>
-      ) : null}
-
       <ListGroup>
         <ListRow icon="clipboard-outline" label="Weekly check-in" onPress={() => router.push('/checkin')} />
         <ListRow icon="stats-chart-outline" label="Progress" onPress={() => router.push('/progress')} />
         <ListRow icon="share-outline" label="Share your day" onPress={() => router.push('/share')} />
       </ListGroup>
+      <HabitEditor visible={editing} onClose={() => setEditing(false)} profile={game.profile} today={t} />
     </Screen>
-  );
-}
-
-function HeroMeta({ icon, label }: { icon: IconName; label: string }) {
-  return (
-    <Row gap={5}>
-      <Icon name={icon} size={15} color={colors.onPhoto} />
-      <Text style={styles.heroMeta}>{label}</Text>
-    </Row>
   );
 }
 
 function MiniRing({ letter, value, target, color }: { letter: string; value: number; target: number; color: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 4 }}>
-      <Ring progress={target ? value / target : 0} size={42} stroke={5} color={color}>
+      <Ring progress={target ? value / target : 0} size={38} stroke={5} color={color}>
         <Text style={[styles.ringLetter, { color }]}>{letter}</Text>
       </Ring>
       <Text style={styles.ringVal}>{Math.round(value)}g</Text>
@@ -206,18 +171,11 @@ function MiniRing({ letter, value, target, color }: { letter: string; value: num
 }
 
 const styles = StyleSheet.create({
-  heroBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 10 },
-  heroCoach: { color: colors.onPhotoDim, fontSize: 13, ...F.medium },
-  heroTitle: { color: colors.text, fontSize: 28, lineHeight: 34, ...F.semibold },
-  heroMeta: { color: colors.onPhoto, fontSize: 13, ...F.medium, fontVariant: ['tabular-nums'] },
-  heroBtn: { marginTop: 6, minHeight: 54 },
-  count: { color: colors.textDim, fontSize: 16, ...F.semibold, fontVariant: ['tabular-nums'] },
-  task: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 },
-  taskDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
-  circle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.fillHigh, alignItems: 'center', justifyContent: 'center' },
-  circleOn: { backgroundColor: colors.green, borderColor: colors.green },
-  taskText: { flex: 1, color: colors.text, fontSize: 16, ...F.medium },
-  taskDone: { color: colors.textDim, textDecorationLine: 'line-through' },
+  hero: { flex: 1, padding: spacing.page, justifyContent: 'space-between' },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  heroTitle: { color: colors.onPhotoDim, fontSize: 13, ...F.medium },
+  pillarHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 },
+  pct: { color: colors.textDim, fontSize: 16, ...F.medium, fontVariant: ['tabular-nums'] },
   pair: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1, minWidth: 0, gap: 14 },
   big: { color: colors.text, fontSize: 28, ...F.semibold, fontVariant: ['tabular-nums'] },

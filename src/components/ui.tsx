@@ -66,10 +66,10 @@ export const RESUME_BAR_SPACE = 84;
  *  - `large` (Everfit-style): optional uppercase kicker over a big left-aligned page title,
  *    circular buttons + avatar on the right.
  */
-export function TopBar({ title, subtitle, right, large, kicker }: { title: string; subtitle?: string; right?: React.ReactNode; large?: boolean; kicker?: string }) {
-  const { user } = useSession();
-  const avatar = user ? (
-    <Pressable onPress={() => router.push('/settings')} accessibilityLabel="Profile and settings" style={styles.topAvatar}>
+export function TopBar({ title, subtitle, right, large, kicker, hideAvatar }: { hideAvatar?: boolean; title: string; subtitle?: string; right?: React.ReactNode; large?: boolean; kicker?: string }) {
+  const { user, session } = useSession();
+  const avatar = user && !hideAvatar ? (
+    <Pressable onPress={() => router.push(session?.role === 'client' ? '/me' : '/settings')} accessibilityLabel="Profile" style={styles.topAvatar}>
       <Avatar id={user.id} name={user.name} color={user.avatarColor} size={36} />
     </Pressable>
   ) : null;
@@ -119,6 +119,7 @@ export function Screen({
   subtitle,
   right,
   large,
+  hideAvatar,
   kicker,
   stackTitle,
   scroll = true,
@@ -132,6 +133,8 @@ export function Screen({
   /** Everfit-style big left-aligned page title (with optional `kicker`). */
   large?: boolean;
   kicker?: string;
+  /** the Me tab shows its own, bigger avatar */
+  hideAvatar?: boolean;
   stackTitle?: string;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
@@ -145,7 +148,7 @@ export function Screen({
   return (
     <SafeAreaView style={styles.screen} edges={stackTitle ? ['bottom'] : edges}>
       {stackTitle ? <Stack.Screen options={{ title: stackTitle }} /> : null}
-      {isTab ? <TopBar title={title!} subtitle={subtitle} right={right} large={large} kicker={kicker} /> : null}
+      {isTab ? <TopBar title={title!} subtitle={subtitle} right={right} large={large} kicker={kicker} hideAvatar={hideAvatar} /> : null}
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {body}
