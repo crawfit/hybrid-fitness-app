@@ -10,8 +10,8 @@ import { colors, font, fontFamily, F } from '@/theme';
 // [inactive outline, active filled]
 const TABS: { name: string; title: string; icon: [IconName, IconName] }[] = [
   { name: 'today', title: 'Today', icon: ['home-outline', 'home'] },
-  { name: 'train', title: 'Train', icon: ['barbell-outline', 'barbell'] },
   { name: 'run', title: 'Run', icon: ['walk-outline', 'walk'] },
+  { name: 'train', title: 'Train', icon: ['barbell-outline', 'barbell'] },
   { name: 'food', title: 'Food', icon: ['nutrition-outline', 'nutrition'] },
   { name: 'ranks', title: 'Ranks', icon: ['trophy-outline', 'trophy'] },
 ];

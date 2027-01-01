@@ -22,6 +22,7 @@ import { useActiveWorkout } from '@/state/workout';
 import { colors, F, hairline, radius, spacing, type } from '@/theme';
 import { avatarFor } from './avatars';
 import { LucideIconByName, type IconName } from './icons';
+import { useTabBarSpace } from './tabBarMetrics';
 
 export type { IconName } from './icons';
 
@@ -55,7 +56,7 @@ export function Txt({
 // ---------------------------------------------------------------- chrome
 
 /** Space reserved at the bottom of tab screens for the floating pill tab bar. */
-export const TAB_BAR_SPACE = 112;
+export { TAB_BAR_SPACE, useTabBarSpace } from './tabBarMetrics';
 /** Extra room when the floating active-workout pill (ResumeBar) sits above the tab bar. */
 export const RESUME_BAR_SPACE = 84;
 
@@ -139,7 +140,7 @@ export function Screen({
   const isTab = !!title;
   const { session } = useSession();
   const { workout: active } = useActiveWorkout(session?.userId ?? '');
-  const bottom = TAB_BAR_SPACE + (active ? RESUME_BAR_SPACE : 0);
+  const bottom = useTabBarSpace() + (active ? RESUME_BAR_SPACE : 0);
   const body = <View style={[styles.content, contentStyle, isTab && { paddingBottom: bottom }]}>{children}</View>;
   return (
     <SafeAreaView style={styles.screen} edges={stackTitle ? ['bottom'] : edges}>

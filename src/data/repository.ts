@@ -18,6 +18,7 @@ import type {
   Program,
   RoutineFolder,
   RunLog,
+  RunPlan,
   SavedMeal,
   Session,
   Settings,
@@ -80,7 +81,12 @@ export interface Repository {
 
   // running
   listAssignedRuns(clientId: string, from: ISODate, to: ISODate): Promise<AssignedRun[]>;
+  /** the client's current run plan (Runna-style block: name, start date, weeks) */
+  getRunPlan(clientId: string): Promise<RunPlan | null>;
+  getAssignedRun(id: string): Promise<AssignedRun | null>;
+  getRunLog(id: string): Promise<RunLog | null>;
   listRunLogs(clientId: string): Promise<RunLog[]>;
+  /** splits / HR may come from an import later (RunLog.source = 'apple_health' | 'strava'); same shape as manual logs */
   saveRunLog(log: RunLog): Promise<RunLog>;
 
   // nutrition

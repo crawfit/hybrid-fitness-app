@@ -18,6 +18,7 @@ import type {
   MacroTargets,
   Meal,
   RunLog,
+  RunPlan,
   RoutineFolder,
   SavedMeal,
   SetLog,
@@ -25,6 +26,7 @@ import type {
   WorkoutLog,
   WorkoutTemplate,
 } from '../types';
+import { applyRunPlan } from './runPlan';
 import {
   BASE_WEIGHTS,
   CHECKIN_QUESTIONS,
@@ -49,6 +51,7 @@ export interface MockDb {
   workoutLogs: WorkoutLog[];
   assignedRuns: AssignedRun[];
   runLogs: RunLog[];
+  runPlans: RunPlan[];
   macroTargets: MacroTargets[];
   foodEntries: FoodEntry[];
   favoriteFoods: { clientId: string; food: FoodItem; addedAt: string }[];
@@ -66,7 +69,7 @@ export interface MockDb {
 export const DB_VERSION = 5;
 
 /** Mulberry32 — tiny seeded PRNG so demo data is stable per day. */
-function prng(seed: number) {
+export function prng(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -120,6 +123,7 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     workoutLogs: [],
     assignedRuns: [],
     runLogs: [],
+    runPlans: [],
     macroTargets: [],
     foodEntries: [],
     favoriteFoods: [],
@@ -445,6 +449,9 @@ export function buildSeed(todayISO: string = todayFn()): MockDb {
     { id: 'n-coach-1', userId: COACH_ID, title: 'Leo Martins needs attention', body: 'No food logs in 3 days and 3 missed sessions.', createdAt: new Date(Date.now() - 3600_000).toISOString(), read: false, kind: 'coach' },
     { id: 'n-coach-2', userId: COACH_ID, title: 'New check-in: Maya Chen', body: 'Weight 63.1 kg, 3 photos.', createdAt: new Date(Date.now() - 3600_000 * 30).toISOString(), read: false, kind: 'checkin' },
   );
+
+  // Jordan follows a Runna-style plan instead of the generic run pattern
+  applyRunPlan(db, DEFAULT_CLIENT_ID, todayISO, prng(Number(todayISO.replace(/-/g, '')) + 7));
 
   return db;
 }

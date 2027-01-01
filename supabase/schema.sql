@@ -98,13 +98,29 @@ create table public.workout_logs (
   notes text
 );
 
+-- Runna-style training block; sessions (assigned_runs) point at it
+create table public.run_plans (
+  id text primary key,
+  client_id uuid references public.profiles on delete cascade,
+  name text not null,
+  goal text,
+  start_date date not null,
+  weeks int not null,
+  other_days jsonb             -- { "3": "Hyrox" }: non-running days in the week view
+);
+
 create table public.assigned_runs (
   id text primary key,
   client_id uuid references public.profiles on delete cascade,
   date date not null,
-  type text not null check (type in ('easy','threshold','long','intervals','race')),
+  type text not null check (type in ('easy','threshold','tempo','long','intervals','race')),
   target_km numeric not null,
   target_pace_sec int,
+  target_pace_max_sec int,
+  title text,
+  plan_id text references public.run_plans on delete set null,
+  week int,
+  steps jsonb,                 -- RunWorkoutItem[]: steps and repeat blocks with distance/time + pace targets
   notes text,
   completed_run_id text
 );
@@ -118,7 +134,15 @@ create table public.run_logs (
   distance_km numeric not null,
   duration_sec int not null,
   avg_hr int,
-  notes text
+  max_hr int,
+  notes text,
+  splits jsonb,                -- RunSplit[] per km (manual entry now; Apple Health / Strava import later)
+  source text not null default 'manual' check (source in ('manual','apple_health','strava','garmin')),
+  external_id text,            -- id in the source system, for de-duplicating imports
+  started_at timestamptz,
+  elevation_gain_m numeric,
+  route_polyline text,
+  unique (client_id, source, external_id)
 );
 
 create table public.macro_targets (
@@ -223,7 +247,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['challenges','habit_logs','assigned_workouts','workout_logs','assigned_runs',
+  foreach t in array array['challenges','habit_logs','assigned_workouts','workout_logs','run_plans','assigned_runs',
                            'run_logs','macro_targets','food_entries','favorite_foods','custom_foods','saved_meals','daily_metrics','check_ins'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format($p$create policy "%1$s_owner_or_coach" on public.%1$I
